@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+ <modelVersion>4.0.0</modelVersion><groupId>ro.fr33styler.arcade</groupId><artifactId>arcadegames-parent</artifactId><version>2.19f-reconstructed</version><packaging>pom</packaging>
+ <properties><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding><maven.compiler.release>17</maven.compiler.release><reconstruction.variant>latest</reconstruction.variant></properties>
+ <modules><module>common</module><module>build-support/modules/jdk21</module><module>build-support/modules/platform-api-latest</module><module>build-support/modules/platforms/latest-v1_18_R2</module><module>build-support/modules/platforms/latest-v1_19_R3</module><module>build-support/modules/platforms/latest-v1_20_R4</module><module>build-support/modules/platforms/latest-v1_21_R7</module><module>build-support/modules/platforms/latest-modern-a</module><module>build-support/modules/platforms/latest-modern-b</module><module>build-support/modules/platform-api-legacy</module><module>build-support/modules/platforms/legacy-v1_8_R3</module><module>build-support/modules/platforms/legacy-v1_12_R1</module><module>latest</module><module>legacy</module></modules>
+ <dependencies><dependency><groupId>local.compile-only</groupId><artifactId>provided-api-stubs</artifactId><version>2.19f</version><scope>system</scope><systemPath>${maven.multiModuleProjectDirectory}/build-support/deps/provided-api-stubs.jar</systemPath></dependency></dependencies>
+ <build><directory>${maven.multiModuleProjectDirectory}/build-support/target/${project.artifactId}</directory><plugins>
+  <plugin>
+   <groupId>org.apache.maven.plugins</groupId><artifactId>maven-antrun-plugin</artifactId><version>3.1.0</version>
+   <dependencies>
+    <dependency><groupId>org.ow2.asm</groupId><artifactId>asm</artifactId><version>9.9.1</version></dependency>
+    <dependency><groupId>org.ow2.asm</groupId><artifactId>asm-tree</artifactId><version>9.9.1</version></dependency>
+   </dependencies>
+   <executions><execution><id>link-source-compatibility</id><phase>compile</phase><goals><goal>run</goal></goals><configuration><target>
+    <mkdir dir="${project.build.directory}/reconstruction-tools"/>
+    <javac srcdir="${maven.multiModuleProjectDirectory}/build-support/tools/build" includes="FinalizeClasses.java" destdir="${project.build.directory}/reconstruction-tools" source="17" target="17" encoding="UTF-8" includeantruntime="false"><classpath refid="maven.plugin.classpath"/></javac>
+    <java classname="FinalizeClasses" fork="true" failonerror="true">
+     <classpath><pathelement location="${project.build.directory}/reconstruction-tools"/><path refid="maven.plugin.classpath"/></classpath>
+     <arg value="${maven.multiModuleProjectDirectory}/build-support/abi-${reconstruction.variant}.tsv"/>
+     <arg value="${maven.multiModuleProjectDirectory}/build-support/tools/dependencies/external-reserved-names.tsv"/>
+     <arg value="${project.build.outputDirectory}"/>
+    </java>
+   </target></configuration></execution></executions>
+  </plugin>
+ </plugins><pluginManagement><plugins>
+  <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-clean-plugin</artifactId><version>3.2.0</version></plugin>
+  <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-resources-plugin</artifactId><version>3.3.1</version></plugin>
+  <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.3.0</version></plugin>
+  <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.2.5</version></plugin>
+  <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version><configuration><release>${maven.compiler.release}</release><encoding>UTF-8</encoding><proc>none</proc><compilerArgs><arg>-implicit:none</arg><arg>-Xpkginfo:always</arg></compilerArgs></configuration></plugin>
+ </plugins></pluginManagement></build>
+</project>

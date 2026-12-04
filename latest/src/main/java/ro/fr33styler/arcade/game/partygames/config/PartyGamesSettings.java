@@ -1,0 +1,111 @@
+package ro.fr33styler.arcade.game.partygames.config;
+
+import ro.fr33styler.arcade.engine.game.BaseGameSettings;
+import ro.fr33styler.arcade.platform.api.npc.NpcEquipment;
+import ro.fr33styler.arcade.platform.api.npc.SkinTexture;
+
+import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
+import ro.fr33styler.arcade.api.engine.config.annotation.bounded.BoundedDouble;
+import ro.fr33styler.arcade.api.engine.config.annotation.bounded.BoundedInteger;
+
+public class PartyGamesSettings extends BaseGameSettings {
+   @BoundedInteger(min = 30)
+   @Setting("animal-slaughter-play-time")
+   private int b = 60;
+   @BoundedInteger(min = 30)
+   @Setting("punch-the-bats-play-time")
+   private int c = 60;
+   @BoundedInteger(min = 30)
+   @Setting("parkour-play-time")
+   private int d = 90;
+   @BoundedInteger(min = 30)
+   @Setting("hoe-hoe-hoe-play-time")
+   private int e = 60;
+   @BoundedInteger(min = 1)
+   @Setting("volcano-blocks-per-second")
+   private int f = 20;
+   @BoundedInteger(min = 5)
+   @Setting("trampolino-score-to-win")
+   private int g = 40;
+   @BoundedInteger(min = 30)
+   @Setting("frozen-floor-play-time")
+   private int h = 60;
+   @BoundedDouble(min = 0.1)
+   @Setting("minecart-racing-speed")
+   private double i = 0.15;
+   @BoundedInteger(min = 30)
+   @Setting("pig-fishing-play-time")
+   private int j = 60;
+   @BoundedInteger(min = 30)
+   @Setting("trampolino-play-time")
+   private int k = 60;
+   @BoundedInteger(min = 1)
+   @Setting("max-party-games")
+   private int l = 8;
+   @Setting("npc-skin")
+   private SkinTexture m = new SkinTexture(
+      "eyJ0aW1lc3RhbXAiOjE1NzI5MTE2ODQ3NzQsInByb2ZpbGVJZCI6IjkzNzllNGRkZDE1NjRhYzViZjg2YTJlYWZlZTIxYTIyIiwicHJvZmlsZU5hbWUiOiIwMEhhcHB5TWFuMDAiLCJzaWduYXR1cmVSZXF1aXJlZCI6dHJ1ZSwidGV4dHVyZXMiOnsiU0tJTiI6eyJ1cmwiOiJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2UzN2JiOWM2MGU0OGM5MTZhMzM4YzZiMzZiMDQzNDJkNWNmMjlmZDdlOTE2YzU2ZmNmNjRmOGI1ZWMyMDhiYzMifX19",
+      "a/+GoOE7Kk2sFt8fJfSDDNcABY6ioss6UBLBwpKr6/jYHwXfamOpeAIvdbM9BV8/AlWPb8gThO08j49vJrrYtqY/i12ubJgS+UasO6O0Ol4RdwFNM3lfVyU/cy61RGqIS3X//QnuelWJS5q4YZSZMN1a18ONznJ7YKGa6woitg9o4BRV+fEzCqKdqd+TyzfV/HRb12BPJRpqILkNj03zT50XPZtcBpGRPf3lpkUGMV1jenGVV/Dxa91vdmc6VlsuQ+qA1lgFNnQemVWdDYVE9mjFTiu9rpXyMLovYU2hkc0xtKgG/cw0uFXH8Kp45bP1Jwv5IG/tdckBCzeOT4e9OOTDItni1ICEDYOKOUYDMDnvmGdKiisQCHU00Kd1fsJfg7CcfFHA6c6aojFhhj4T17AXTVqdd8Bh6wB8e+xktRSlQDH4NEiMmAtjaRkgnH3pxhlDqRMn+3TyH5/C2V34AO73jHbY4rUHpMD16377Un1hJGAKXB/AOtVm8AGZJQdp9TzRE0LrNqdQldnOA2gxtPGNoebE0//gCt2JCSNsa8LucE9CsP2BdYpap//wFNfkAeyGygtL5N56TV48Soqit+6obbS1nvXEUv6yOrvdq6yJgF5NbrR1XkhANht622bVs1iFCA8jIhV2MQLpfLqh/67CapZrTQARIjt9mqdSSms="
+   );
+   @Setting("npc-equipment")
+   private NpcEquipment n = new NpcEquipment();
+
+   public PartyGamesSettings() {
+      this.l().add("partygames");
+      this.l().add("pg");
+   }
+
+   public int o() {
+      return this.b;
+   }
+
+   public int p() {
+      return this.c;
+   }
+
+   public int q() {
+      return this.d;
+   }
+
+   public int r() {
+      return this.e;
+   }
+
+   public int s() {
+      return this.f;
+   }
+
+   public int t() {
+      return this.g;
+   }
+
+   public int u() {
+      return this.h;
+   }
+
+   public double v() {
+      return this.i;
+   }
+
+   public int w() {
+      return this.j;
+   }
+
+   public int x() {
+      return this.k;
+   }
+
+   public int y() {
+      return this.l;
+   }
+
+   @Override
+   public SkinTexture m() {
+      return this.m;
+   }
+
+   @Override
+   public NpcEquipment n() {
+      return this.n;
+   }
+}

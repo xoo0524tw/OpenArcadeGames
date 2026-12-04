@@ -1,0 +1,25 @@
+# Download it here: https://black-minecraft.com/resources/10880/
+name: ArcadeGames
+version: 2.19f-LEGACY
+main: ro.fr33styler.arcade.Arcade
+api-version: 1.17
+author: Fr33styler
+softdepend:
+  - WorldLoader
+  - MultiWorld
+  - PlaceholderAPI
+  - Multiverse-Core
+  - MyWorlds
+  - My_Worlds
+  - SlimeWorldManager
+  - ASPaperPlugin
+  - Parties
+  - PartyAndFriends
+  - NoteBlockAPI
+  - Spigot-Party-API-PAF
+  - Voxy
+commands:
+  start:
+  leave:
+  rejoin:
+  shout:

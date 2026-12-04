@@ -1,0 +1,20 @@
+package ro.fr33styler.arcade.platform.v1_19_r3.entity.prophunt;
+
+import ro.fr33styler.arcade.game.prophunt.platform.PropHuntPropFactory;
+import ro.fr33styler.arcade.platform.version.VersionFactory;
+
+import org.bukkit.Server;
+
+public class PropHuntV1_19_4PropFactorySelector implements VersionFactory<PropHuntPropFactory> {
+   public String a() {
+      return "1.19.4";
+   }
+
+   public boolean a(String var1) {
+      return var1.equals("1.19.4");
+   }
+
+   public PropHuntPropFactory a(Server var1) {
+      return new PropHuntV1_19_4PropFactory();
+   }
+}

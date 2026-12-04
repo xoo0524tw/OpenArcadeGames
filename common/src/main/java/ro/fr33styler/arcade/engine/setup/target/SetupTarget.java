@@ -1,0 +1,26 @@
+package ro.fr33styler.arcade.engine.setup.target;
+
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+public enum SetupTarget {
+   MAP("map"),
+   TEMPLATE("template");
+
+   private static final Map<String, SetupTarget> c = Map.of("map", MAP, "template", TEMPLATE);
+   private final String d;
+   private static final SetupTarget[] e = {MAP, TEMPLATE};
+
+   SetupTarget(String var3) {
+      this.d = var3;
+   }
+
+   public static Set<String> a() {
+      return c.keySet();
+   }
+
+   public static SetupTarget a(String var0) {
+      return c.get(var0.toLowerCase(Locale.ROOT));
+   }
+}

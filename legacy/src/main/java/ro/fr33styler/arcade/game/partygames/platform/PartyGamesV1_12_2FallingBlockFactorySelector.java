@@ -1,0 +1,20 @@
+package ro.fr33styler.arcade.game.partygames.platform;
+
+import ro.fr33styler.arcade.platform.v1_12_r1.entity.partygames.PartyGamesV1_12_2FallingBlockFactory;
+import ro.fr33styler.arcade.platform.version.VersionFactory;
+
+import org.bukkit.Server;
+
+public class PartyGamesV1_12_2FallingBlockFactorySelector implements VersionFactory<PartyGamesFallingBlockFactory> {
+   public String a() {
+      return "1.12.2";
+   }
+
+   public boolean a(String var1) {
+      return var1.equals("1.12.2");
+   }
+
+   public PartyGamesFallingBlockFactory a(Server var1) {
+      return new PartyGamesV1_12_2FallingBlockFactory();
+   }
+}
