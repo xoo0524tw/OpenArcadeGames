@@ -8,97 +8,97 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TextParser {
-   public static Text a(String var0) {
-      return a(var0.toCharArray(), 0, '\u0000').text();
+   public static Text a(String text) {
+      return a(text.toCharArray(), 0, '\u0000').text();
    }
 
-   public static List<Text> a(String... var0) {
-      ArrayList var1 = new ArrayList(var0.length);
+   public static List<Text> a(String... texts) {
+      ArrayList list = new ArrayList(texts.length);
 
-      for (String var5 : var0) {
-         var1.add(a(var5));
+      for (String text : texts) {
+         list.add(a(text));
       }
 
-      return var1;
+      return list;
    }
 
-   private static TextParseResult a(char[] var0, int var1) {
-      StringBuilder var2 = new StringBuilder();
+   private static TextParseResult a(char[] chs, int index) {
+      StringBuilder stringBuilder = new StringBuilder();
 
-      for (int var3 = var1; var3 < var0.length; var3++) {
-         char var4 = var0[var3];
-         if (var4 == ' ') {
+      for (int index2 = index; index2 < chs.length; index2++) {
+         char ch = chs[index2];
+         if (ch == ' ') {
             return null;
          }
 
-         if (var1 != var3 && var4 == TextSyntaxSettings.a.a()) {
-            return new TextParseResult(new LiteralText(var2.toString()), var3);
+         if (index != index2 && ch == TextSyntaxSettings.a.getPlaceholderDelimiter()) {
+            return new TextParseResult(new LiteralText(stringBuilder.toString()), index2);
          }
 
-         var2.append(var4);
+         stringBuilder.append(ch);
       }
 
       return null;
    }
 
-   private static TextParseResult a(StringBuilder var0, char[] var1, int var2) {
-      TextParseResult var3 = a(var1, var2 + 1, TextSyntaxSettings.a.d());
-      if (var3 == null) {
+   private static TextParseResult a(StringBuilder stringBuilder, char[] chs, int index) {
+      TextParseResult textParseResult = a(chs, index + 1, TextSyntaxSettings.a.getConditionSeparator());
+      if (textParseResult == null) {
          return null;
       }
 
-      TextParseResult var4 = a(var1, var3.position() + 1, TextSyntaxSettings.a.e());
-      return var4 == null ? null : new TextParseResult(new ConditionalText(var0.toString(), var3.text(), var4.text()), var4.position());
+      TextParseResult textParseResult2 = a(chs, textParseResult.position() + 1, TextSyntaxSettings.a.getConditionEndDelimiter());
+      return textParseResult2 == null ? null : new TextParseResult(new ConditionalText(stringBuilder.toString(), textParseResult.text(), textParseResult2.text()), textParseResult2.position());
    }
 
-   private static TextParseResult b(char[] var0, int var1) {
-      StringBuilder var2 = new StringBuilder();
+   private static TextParseResult b(char[] chs, int index) {
+      StringBuilder stringBuilder = new StringBuilder();
 
-      for (int var3 = var1 + 1; var3 < var0.length; var3++) {
-         char var4 = var0[var3];
-         if (var4 == TextSyntaxSettings.a.c()) {
-            return a(var2, var0, var3);
+      for (int index2 = index + 1; index2 < chs.length; index2++) {
+         char ch = chs[index2];
+         if (ch == TextSyntaxSettings.a.getConditionPlaceholderDelimiter()) {
+            return a(stringBuilder, chs, index2);
          }
 
-         var2.append(var4);
+         stringBuilder.append(ch);
       }
 
       return null;
    }
 
-   private static TextParseResult c(char[] var0, int var1) {
-      char var2 = var0[var1];
-      if (var2 == TextSyntaxSettings.a.a()) {
-         return a(var0, var1 + 1);
+   private static TextParseResult c(char[] chs, int index) {
+      char ch = chs[index];
+      if (ch == TextSyntaxSettings.a.getPlaceholderDelimiter()) {
+         return a(chs, index + 1);
       } else {
-         return var2 == TextSyntaxSettings.a.b() ? b(var0, var1) : null;
+         return ch == TextSyntaxSettings.a.getConditionStartDelimiter() ? b(chs, index) : null;
       }
    }
 
-   private static int a(char[] var0, int var1, StringBuilder var2, List<Text> var3) {
-      TextParseResult var4 = c(var0, var1);
-      if (var4 == null) {
-         var2.append(var0[var1]);
-         return var1;
+   private static int a(char[] chs, int index, StringBuilder stringBuilder, List<Text> list) {
+      TextParseResult textParseResult = c(chs, index);
+      if (textParseResult == null) {
+         stringBuilder.append(chs[index]);
+         return index;
       } else {
-         TextRenderer.a(var2, var3);
-         var3.add(var4.text());
-         return var4.position();
+         TextRenderer.a(stringBuilder, list);
+         list.add(textParseResult.text());
+         return textParseResult.position();
       }
    }
 
-   private static TextParseResult a(char[] var0, int var1, char var2) {
-      ArrayList var3 = new ArrayList();
-      StringBuilder var4 = new StringBuilder();
+   private static TextParseResult a(char[] chs, int index, char ch) {
+      ArrayList list = new ArrayList();
+      StringBuilder stringBuilder = new StringBuilder();
 
-      for (int var6 = var1; var6 < var0.length; var6++) {
-         if (var2 != 0 && var0[var6] == var2) {
-            return TextRenderer.a(var4, var3, var6);
+      for (int index2 = index; index2 < chs.length; index2++) {
+         if (ch != 0 && chs[index2] == ch) {
+            return TextRenderer.a(stringBuilder, list, index2);
          }
 
-         var6 = a(var0, var6, var4, var3);
+         index2 = a(chs, index2, stringBuilder, list);
       }
 
-      return var2 == 0 ? TextRenderer.a(var4, var3, var0.length - 1) : null;
+      return ch == 0 ? TextRenderer.a(stringBuilder, list, chs.length - 1) : null;
    }
 }

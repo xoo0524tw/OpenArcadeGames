@@ -10,54 +10,54 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class TempleRunMap extends BaseGameMap {
    @Setting("spawn")
-   private Location a;
+   private Location spawn;
    @Setting("spectator")
-   private Location b;
+   private Location spectator;
    @Setting("play-zone")
-   private Cuboid c;
+   private Cuboid playZone;
    @Setting("finish-zone")
-   private Cuboid d;
+   private Cuboid finishZone;
    @Setting("coin-locations")
-   private List<Location> e = new ArrayList<>();
+   private List<Location> coinLocations = new ArrayList<>();
 
    @Override
-   public String a() {
+   public String getMode() {
       return "TempleRun";
    }
 
-   public Location e() {
-      return this.a;
+   public Location getSpawn() {
+      return this.spawn;
    }
 
-   public void b(Location var1) {
-      this.a = var1;
+   public void setSpawn(Location spawn2) {
+      this.spawn = spawn2;
    }
 
-   public Location f() {
-      return this.b;
+   public Location getSpectator() {
+      return this.spectator;
    }
 
-   public void c(Location var1) {
-      this.b = var1;
+   public void setSpectator(Location spectator2) {
+      this.spectator = spectator2;
    }
 
-   public Cuboid g() {
-      return this.c;
+   public Cuboid getPlayZone() {
+      return this.playZone;
    }
 
-   public void b(Cuboid var1) {
-      this.c = var1;
+   public void setPlayZone(Cuboid playZone2) {
+      this.playZone = playZone2;
    }
 
-   public Cuboid h() {
-      return this.d;
+   public Cuboid getFinishZone() {
+      return this.finishZone;
    }
 
-   public void c(Cuboid var1) {
-      this.d = var1;
+   public void setFinishZone(Cuboid finishZone2) {
+      this.finishZone = finishZone2;
    }
 
-   public List<Location> i() {
-      return this.e;
+   public List<Location> getCoinLocations() {
+      return this.coinLocations;
    }
 }

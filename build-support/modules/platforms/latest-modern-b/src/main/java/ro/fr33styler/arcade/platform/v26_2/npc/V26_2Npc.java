@@ -41,11 +41,11 @@ public class V26_2Npc extends ServerPlayer implements Npc {
       this.a = var4;
    }
 
-   public int a() {
+   public int getEntityId() {
       return this.getId();
    }
 
-   public Location b() {
+   public Location getLocation() {
       return this.a;
    }
 
@@ -53,7 +53,7 @@ public class V26_2Npc extends ServerPlayer implements Npc {
       this.b = var1;
    }
 
-   public void a(Player var1, boolean var2) {
+   public void setVisible(Player var1, boolean var2) {
       this.connection = this.b(var1);
       if (var2) {
          this.connection.send(new ClientboundPlayerInfoUpdatePacket(Action.ADD_PLAYER, this));
@@ -79,7 +79,7 @@ public class V26_2Npc extends ServerPlayer implements Npc {
             this.connection.send(new ClientboundSetEquipmentPacket(this.getId(), this.b));
          }
 
-         if (ServerVersion.b < 27 && ServerVersion.c < 3) {
+         if (ServerVersion.MAJOR_VERSION < 27 && ServerVersion.MINOR_VERSION < 3) {
             this.connection.send(new ClientboundAnimatePacket(this, 0));
          } else {
             this.connection.send(new ClientboundSwingAnimationPacket(this, InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT));
@@ -93,7 +93,7 @@ public class V26_2Npc extends ServerPlayer implements Npc {
       return ((CraftPlayer)var1).getHandle().connection;
    }
 
-   public void a(Player var1) {
+   public void removeFromTabList(Player var1) {
       this.b(var1).send(new ClientboundPlayerInfoRemovePacket(List.of(this.uuid)));
    }
 }

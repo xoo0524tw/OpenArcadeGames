@@ -7,8 +7,8 @@ import ro.fr33styler.arcade.api.engine.text.Context;
 public class VariableText implements Text {
    private final String a;
 
-   public VariableText(String var1) {
-      this.a = Strings.a(var1);
+   public VariableText(String text) {
+      this.a = Strings.a(text);
    }
 
    @Override
@@ -16,7 +16,7 @@ public class VariableText implements Text {
       return Strings.c(this.a).replace('§', '&');
    }
 
-   public String a(Context var1) {
+   public String a(Context context) {
       return this.a;
    }
 }

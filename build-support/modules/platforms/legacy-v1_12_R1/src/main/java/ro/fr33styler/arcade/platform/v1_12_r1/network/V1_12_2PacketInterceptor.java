@@ -19,7 +19,7 @@ public class V1_12_2PacketInterceptor implements PacketInterceptor {
       }
    }
 
-   public void a(String var1, Player var2) {
+   public void inject(String var1, Player var2) {
       try {
          ChannelPipeline var3 = this.a(var2).pipeline();
          this.a(var3, var1);
@@ -28,7 +28,7 @@ public class V1_12_2PacketInterceptor implements PacketInterceptor {
       }
    }
 
-   public void b(String var1, Player var2) {
+   public void eject(String var1, Player var2) {
       Channel var3 = this.a(var2);
       var3.eventLoop().execute(() -> this.a(var3.pipeline(), var1));
    }

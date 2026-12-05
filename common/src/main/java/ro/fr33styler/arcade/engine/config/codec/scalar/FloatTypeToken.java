@@ -9,29 +9,29 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeContext;
 import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class FloatTypeToken implements TypeToken {
-   public Object serialize(TypeContext var1, Object var2) {
-      return var2;
+   public Object serialize(TypeContext typeContext, Object obj) {
+      return obj;
    }
 
-   public Object deserialize(TypeContext var1, Object var2) {
-      if (var2 instanceof String var6) {
+   public Object deserialize(TypeContext typeContext, Object obj) {
+      if (obj instanceof String var6) {
          try {
             return Float.valueOf(var6);
-         } catch (NumberFormatException var5) {
-            throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", var5));
+         } catch (NumberFormatException ex) {
+            throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", ex));
          }
       } else {
-         return var2 instanceof Number var3 ? var3.floatValue() : var1.getField().get();
+         return obj instanceof Number var3 ? var3.floatValue() : typeContext.getField().get();
       }
    }
 
-   public boolean canModify(SettingField var1, Object var2) {
-      BoundedFloat var3 = (BoundedFloat)var1.getAnnotation(BoundedFloat.class);
-      if (var3 == null) {
+   public boolean canModify(SettingField settingField, Object obj) {
+      BoundedFloat boundedFloat = (BoundedFloat)settingField.getAnnotation(BoundedFloat.class);
+      if (boundedFloat == null) {
          return true;
       }
 
-      float var4 = ((Number)var2).floatValue();
-      return var3.min() <= var4 && var3.max() >= var4;
+      float floatVal = ((Number)obj).floatValue();
+      return boundedFloat.min() <= floatVal && boundedFloat.max() >= floatVal;
    }
 }

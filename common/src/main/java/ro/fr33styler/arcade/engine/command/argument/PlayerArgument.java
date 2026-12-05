@@ -12,10 +12,10 @@ public class PlayerArgument extends StringArgument {
    }
 
    @Override
-   public void getSuggestions(String var1, Collection<String> var2) {
-      for (Player var4 : Bukkit.getOnlinePlayers()) {
-         if (Strings.a(var4.getName(), var1, true)) {
-            var2.add(var4.getName());
+   public void getSuggestions(String text, Collection<String> collection) {
+      for (Player player : Bukkit.getOnlinePlayers()) {
+         if (Strings.a(player.getName(), text, true)) {
+            collection.add(player.getName());
          }
       }
    }

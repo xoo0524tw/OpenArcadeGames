@@ -11,37 +11,37 @@ import org.bukkit.scoreboard.Scoreboard;
 public class ScoreboardObjective {
    private final Objective a;
    private final DisplaySlot b;
-   private final Set<String> c = new HashSet<>();
+   private final Set<String> set = new HashSet<>();
 
-   ScoreboardObjective(Objective var1, DisplaySlot var2) {
-      this.a = var1;
-      this.b = var2;
+   ScoreboardObjective(Objective objective, DisplaySlot displaySlot) {
+      this.a = objective;
+      this.b = displaySlot;
    }
 
-   public void a(boolean var1) {
+   public void a(boolean flag) {
       this.a();
-      if (var1) {
+      if (flag) {
          this.a.setDisplaySlot(this.b);
       } else {
          this.a.setDisplaySlot(null);
       }
    }
 
-   public void a(String var1) {
-      this.a.setDisplayName(var1);
+   public void a(String text) {
+      this.a.setDisplayName(text);
    }
 
-   public void a(String var1, double var2) {
-      this.a.getScore(var1).setScore(DoubleMath.roundToInt(var2, RoundingMode.HALF_UP));
-      this.c.add(var1);
+   public void a(String text, double doubleVal) {
+      this.a.getScore(text).setScore(DoubleMath.roundToInt(doubleVal, RoundingMode.HALF_UP));
+      this.set.add(text);
    }
 
    public void a() {
-      Scoreboard var1 = this.a.getScoreboard();
-      if (var1 != null) {
-         this.c.forEach(var1::resetScores);
+      Scoreboard scoreboard = this.a.getScoreboard();
+      if (scoreboard != null) {
+         this.set.forEach(scoreboard::resetScores);
       }
 
-      this.c.clear();
+      this.set.clear();
    }
 }

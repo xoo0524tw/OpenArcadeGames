@@ -6,8 +6,8 @@ public class PartyInvitation {
    private final UUID a;
    private int b = 60;
 
-   public PartyInvitation(UUID var1) {
-      this.a = var1;
+   public PartyInvitation(UUID uuid) {
+      this.a = uuid;
    }
 
    public UUID a() {
@@ -18,7 +18,7 @@ public class PartyInvitation {
       return this.b;
    }
 
-   public void a(int var1) {
-      this.b = var1;
+   public void a(int index) {
+      this.b = index;
    }
 }

@@ -8,25 +8,25 @@ import java.util.UUID;
 import ro.fr33styler.arcade.api.engine.party.Party;
 
 public class VoxyParty implements Party {
-   private final dev.iiahmed.voxy.player.party.Party a;
+   private final dev.iiahmed.voxy.player.party.Party party;
 
-   public VoxyParty(dev.iiahmed.voxy.player.party.Party var1) {
-      this.a = var1;
+   public VoxyParty(dev.iiahmed.voxy.player.party.Party party2) {
+      this.party = party2;
    }
 
    public UUID getLeader() {
-      return this.a.getLeaderID();
+      return this.party.getLeaderID();
    }
 
    public Collection<UUID> getMembers() {
-      ArrayList<UUID> var1 = new ArrayList<>();
+      ArrayList<UUID> list = new ArrayList<>();
 
-      for (PartyMember var3 : (Collection<PartyMember>)this.a.getMembers()) {
-         if (var3.getRole() != PartyRole.LEADER) {
-            var1.add(var3.getUniqueID());
+      for (PartyMember partyMember : (Collection<PartyMember>)this.party.getMembers()) {
+         if (partyMember.getRole() != PartyRole.LEADER) {
+            list.add(partyMember.getUniqueID());
          }
       }
 
-      return var1;
+      return list;
    }
 }

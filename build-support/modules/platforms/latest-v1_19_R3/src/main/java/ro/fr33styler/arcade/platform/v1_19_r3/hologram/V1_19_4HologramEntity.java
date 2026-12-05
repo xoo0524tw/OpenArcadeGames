@@ -22,22 +22,22 @@ public class V1_19_4HologramEntity extends EntityArmorStand implements HologramE
       super.j(true);
    }
 
-   public void a(String var1) {
+   public void setText(String var1) {
       super.b(CraftChatMessage.fromStringOrNull(var1));
       if (super.aa()) {
          super.n(true);
       }
    }
 
-   public void a(Player var1) {
+   public void updateMetadata(Player var1) {
       this.a(this.b(var1));
    }
 
-   public LivingEntity a() {
+   public LivingEntity getEntity() {
       return (LivingEntity)this.getBukkitEntity();
    }
 
-   public void a(Player var1, boolean var2) {
+   public void setVisible(Player var1, boolean var2) {
       PlayerConnection var3 = this.b(var1);
       if (var2) {
          var3.a(new PacketPlayOutSpawnEntity(this));

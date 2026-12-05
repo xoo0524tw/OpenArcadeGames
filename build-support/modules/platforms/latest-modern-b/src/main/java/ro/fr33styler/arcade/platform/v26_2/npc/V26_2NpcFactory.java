@@ -28,7 +28,7 @@ public class V26_2NpcFactory implements NpcFactory {
       this.a = var1;
    }
 
-   public V26_2Npc a(Location var1, Player var2) {
+   public V26_2Npc createPlayerNpc(Location var1, Player var2) {
       ServerPlayer var3 = ((CraftPlayer)var2).getHandle();
       GameProfile var4 = new GameProfile(UUID.randomUUID(), var2.getName(), var3.getGameProfile().properties());
       return new V26_2Npc(((CraftServer)this.a).getServer(), var3.level(), var4, var1);
@@ -36,20 +36,20 @@ public class V26_2NpcFactory implements NpcFactory {
 
    public V26_2Npc a(Location var1, String var2, SkinTexture var3) {
       CraftWorld var4 = (CraftWorld)var1.getWorld();
-      ImmutableMultimap var5 = ImmutableMultimap.of("textures", new Property("textures", var3.a(), var3.b()));
+      ImmutableMultimap var5 = ImmutableMultimap.of("textures", new Property("textures", var3.getValue(), var3.getSignature()));
       GameProfile var6 = new GameProfile(UUID.randomUUID(), var2, new PropertyMap(var5));
       return new V26_2Npc(((CraftServer)this.a).getServer(), var4.getHandle(), var6, var1);
    }
 
-   public V26_2Npc a(Location var1, String var2, SkinTexture var3, NpcEquipment var4) {
+   public V26_2Npc createNpc(Location var1, String var2, SkinTexture var3, NpcEquipment var4) {
       V26_2Npc var5 = this.a(var1, var2, var3);
       ArrayList var6 = new ArrayList();
-      var6.add(new Pair(EquipmentSlot.MAINHAND, CraftItemStack.asNMSCopy(var4.a())));
-      var6.add(new Pair(EquipmentSlot.OFFHAND, CraftItemStack.asNMSCopy(var4.b())));
-      var6.add(new Pair(EquipmentSlot.HEAD, CraftItemStack.asNMSCopy(var4.c())));
-      var6.add(new Pair(EquipmentSlot.CHEST, CraftItemStack.asNMSCopy(var4.d())));
-      var6.add(new Pair(EquipmentSlot.LEGS, CraftItemStack.asNMSCopy(var4.e())));
-      var6.add(new Pair(EquipmentSlot.FEET, CraftItemStack.asNMSCopy(var4.f())));
+      var6.add(new Pair(EquipmentSlot.MAINHAND, CraftItemStack.asNMSCopy(var4.getMainHandItem())));
+      var6.add(new Pair(EquipmentSlot.OFFHAND, CraftItemStack.asNMSCopy(var4.getOffHandItem())));
+      var6.add(new Pair(EquipmentSlot.HEAD, CraftItemStack.asNMSCopy(var4.getHelmetItem())));
+      var6.add(new Pair(EquipmentSlot.CHEST, CraftItemStack.asNMSCopy(var4.getChestplateItem())));
+      var6.add(new Pair(EquipmentSlot.LEGS, CraftItemStack.asNMSCopy(var4.getLeggingsItem())));
+      var6.add(new Pair(EquipmentSlot.FEET, CraftItemStack.asNMSCopy(var4.getBootsItem())));
       var5.a(var6);
       return var5;
    }

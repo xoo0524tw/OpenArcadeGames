@@ -10,19 +10,19 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class BombLobbersTeamSettings implements Configuration {
    @Setting("play-zone")
-   private Cuboid a;
+   private Cuboid playZone;
    @Setting("spawns")
-   private List<Location> b = new ArrayList<>();
+   private List<Location> spawns = new ArrayList<>();
 
-   public Cuboid a() {
-      return this.a;
+   public Cuboid getPlayZone() {
+      return this.playZone;
    }
 
-   public void a(Cuboid var1) {
-      this.a = var1;
+   public void setPlayZone(Cuboid playZone2) {
+      this.playZone = playZone2;
    }
 
-   public List<Location> b() {
-      return this.b;
+   public List<Location> getSpawns() {
+      return this.spawns;
    }
 }

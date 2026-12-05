@@ -10,11 +10,11 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 
 public class BlockDistanceIndex {
-   private final Location a;
+   private final Location location;
    private final NavigableMap<Integer, Set<Block>> b = new TreeMap<>();
 
-   public BlockDistanceIndex(Location var1) {
-      this.a = var1;
+   public BlockDistanceIndex(Location location2) {
+      this.location = location2;
    }
 
    public void a() {
@@ -25,26 +25,26 @@ public class BlockDistanceIndex {
       return this.b.size();
    }
 
-   private int d(Block var1) {
-      int var2 = var1.getX() - this.a.getBlockX();
-      int var3 = var1.getZ() - this.a.getBlockZ();
-      return var2 * var2 + var3 * var3;
+   private int d(Block block) {
+      int index = block.getX() - this.location.getBlockX();
+      int index2 = block.getZ() - this.location.getBlockZ();
+      return index * index + index2 * index2;
    }
 
-   public void a(Block var1) {
-      this.b.computeIfAbsent(this.d(var1), var0 -> new LinkedHashSet<>()).add(var1);
+   public void a(Block block) {
+      this.b.computeIfAbsent(this.d(block), integer -> new LinkedHashSet<>()).add(block);
    }
 
-   public void b(Block var1) {
-      Integer var2 = this.d(var1);
-      Set var3 = this.b.get(var2);
-      if (var3 != null && var3.remove(var1) && var3.isEmpty()) {
-         this.b.remove(var2);
+   public void b(Block block) {
+      Integer integer = this.d(block);
+      Set set = this.b.get(integer);
+      if (set != null && set.remove(block) && set.isEmpty()) {
+         this.b.remove(integer);
       }
    }
 
-   public boolean c(Block var1) {
-      return !this.b.isEmpty() && this.b.lastKey() < this.d(var1);
+   public boolean c(Block block) {
+      return !this.b.isEmpty() && this.b.lastKey() < this.d(block);
    }
 
    public Collection<Block> c() {

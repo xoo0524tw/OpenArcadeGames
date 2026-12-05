@@ -3,27 +3,27 @@ package ro.fr33styler.arcade.engine.text;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class ConditionalText implements Text {
-   private final Text a;
-   private final Text b;
+   private final Text text;
+   private final Text text3;
    private final String c;
 
-   public ConditionalText(String var1, Text var2, Text var3) {
-      this.a = var2;
-      this.b = var3;
-      this.c = var1;
+   public ConditionalText(String text2, Text text4, Text text32) {
+      this.text = text4;
+      this.text3 = text32;
+      this.c = text2;
    }
 
    @Override
    public String toString() {
-      return "<" + this.c + "=" + this.a.toString() + "#" + this.b.toString() + ">";
+      return "<" + this.c + "=" + this.text.toString() + "#" + this.text3.toString() + ">";
    }
 
-   public String a(Context var1) {
-      Boolean var2 = var1.getCondition(this.c);
-      if (var2 == null) {
+   public String a(Context context) {
+      Boolean booleanValue = context.getCondition(this.c);
+      if (booleanValue == null) {
          return this.toString();
       } else {
-         return var2 ? this.a.a(var1) : this.b.a(var1);
+         return booleanValue ? this.text.a(context) : this.text3.a(context);
       }
    }
 }

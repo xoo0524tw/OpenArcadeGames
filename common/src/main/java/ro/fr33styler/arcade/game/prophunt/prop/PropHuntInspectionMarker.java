@@ -3,23 +3,23 @@ package ro.fr33styler.arcade.game.prophunt.prop;
 import ro.fr33styler.arcade.platform.api.hologram.HologramEntity;
 
 public class PropHuntInspectionMarker {
-   private final HologramEntity a;
-   private PropHuntInspection b;
+   private final HologramEntity hologramEntity;
+   private PropHuntInspection propHuntInspection;
 
-   public PropHuntInspectionMarker(HologramEntity var1, PropHuntInspection var2) {
-      this.a = var1;
-      this.b = var2;
+   public PropHuntInspectionMarker(HologramEntity hologramEntity2, PropHuntInspection propHuntInspection2) {
+      this.hologramEntity = hologramEntity2;
+      this.propHuntInspection = propHuntInspection2;
    }
 
-   public HologramEntity a() {
-      return this.a;
+   public HologramEntity getHologramEntity() {
+      return this.hologramEntity;
    }
 
-   public PropHuntInspection b() {
-      return this.b;
+   public PropHuntInspection getPropHuntInspection() {
+      return this.propHuntInspection;
    }
 
-   public void a(PropHuntInspection var1) {
-      this.b = var1;
+   public void setPropHuntInspection(PropHuntInspection propHuntInspection2) {
+      this.propHuntInspection = propHuntInspection2;
    }
 }

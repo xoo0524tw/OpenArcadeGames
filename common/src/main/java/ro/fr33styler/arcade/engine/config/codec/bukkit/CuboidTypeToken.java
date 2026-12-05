@@ -11,41 +11,41 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeContext;
 import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class CuboidTypeToken implements TypeToken {
-   public Object serialize(TypeContext var1, Object var2) {
-      Cuboid var3 = (Cuboid)var2;
-      Location var4 = var3.b();
-      Location var5 = var3.c();
-      String var6 = var4.getWorld().getName();
-      int var7 = var4.getBlockX();
-      int var8 = var4.getBlockY();
-      int var9 = var4.getBlockZ();
-      int var10 = var5.getBlockX();
-      int var11 = var5.getBlockY();
-      int var12 = var5.getBlockZ();
-      return var6 + "," + var7 + "," + var8 + "," + var9 + "," + var10 + "," + var11 + "," + var12;
+   public Object serialize(TypeContext typeContext, Object obj) {
+      Cuboid cuboid = (Cuboid)obj;
+      Location location = cuboid.b();
+      Location location2 = cuboid.c();
+      String text = location.getWorld().getName();
+      int index = location.getBlockX();
+      int index2 = location.getBlockY();
+      int index3 = location.getBlockZ();
+      int index4 = location2.getBlockX();
+      int index5 = location2.getBlockY();
+      int index6 = location2.getBlockZ();
+      return text + "," + index + "," + index2 + "," + index3 + "," + index4 + "," + index5 + "," + index6;
    }
 
-   public Object deserialize(TypeContext var1, Object var2) {
-      String[] var3 = var2.toString().split(",");
-      if (var3.length != 7) {
+   public Object deserialize(TypeContext typeContext, Object obj) {
+      String[] texts = obj.toString().split(",");
+      if (texts.length != 7) {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("Must have 7 elements!"));
       }
 
-      World var4 = Bukkit.getWorld(var3[0]);
-      if (var4 == null) {
+      World world = Bukkit.getWorld(texts[0]);
+      if (world == null) {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("The world is invalid!"));
       }
 
       try {
-         int var5 = Integer.parseInt(var3[1]);
-         int var6 = Integer.parseInt(var3[2]);
-         int var7 = Integer.parseInt(var3[3]);
-         int var8 = Integer.parseInt(var3[4]);
-         int var9 = Integer.parseInt(var3[5]);
-         int var10 = Integer.parseInt(var3[6]);
-         return new Cuboid(new Location(var4, var5, var6, var7), new Location(var4, var8, var9, var10));
-      } catch (NumberFormatException var11) {
-         throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", var11));
+         int index = Integer.parseInt(texts[1]);
+         int index2 = Integer.parseInt(texts[2]);
+         int index3 = Integer.parseInt(texts[3]);
+         int index4 = Integer.parseInt(texts[4]);
+         int index5 = Integer.parseInt(texts[5]);
+         int index6 = Integer.parseInt(texts[6]);
+         return new Cuboid(new Location(world, index, index2, index3), new Location(world, index4, index5, index6));
+      } catch (NumberFormatException ex) {
+         throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", ex));
       }
    }
 }

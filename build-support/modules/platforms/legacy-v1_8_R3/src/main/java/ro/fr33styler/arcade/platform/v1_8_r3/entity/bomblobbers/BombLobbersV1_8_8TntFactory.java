@@ -11,7 +11,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.util.Vector;
 
 public class BombLobbersV1_8_8TntFactory implements BombLobbersTntFactory {
-   public TNTPrimed a(Player var1, Color var2, Vector var3) {
+   public TNTPrimed spawnTnt(Player var1, Color var2, Vector var3) {
       EntityPlayer var4 = ((CraftPlayer)var1).getHandle();
       BombLobbersV1_8_8TntEntity var5 = new BombLobbersV1_8_8TntEntity(var4, var2, var3);
       var4.world.addEntity(var5, SpawnReason.CUSTOM);

@@ -11,155 +11,155 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class MiniWallsMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String f = "MiniWalls";
+   private String displayName = "MiniWalls";
    @Setting("color-blue")
-   private String g = Strings.a("Blue");
+   private String colorBlue = Strings.a("Blue");
    @Setting("color-green")
-   private String h = Strings.a("Green");
+   private String colorGreen = Strings.a("Green");
    @Setting("color-red")
-   private String i = Strings.a("Red");
+   private String colorRed = Strings.a("Red");
    @Setting("color-yellow")
-   private String j = Strings.a("Yellow");
+   private String colorYellow = Strings.a("Yellow");
    @Setting("color-spectator")
-   private String k = Strings.a("Spectator");
+   private String colorSpectator = Strings.a("Spectator");
    @Setting("statistic-wins")
-   private String l = Strings.a("Wins");
+   private String statisticWins = Strings.a("Wins");
    @Setting("statistic-win-streak")
-   private String m = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.a("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String n = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
    @Setting("statistic-loses")
-   private String o = Strings.a("Loses");
+   private String statisticLoses = Strings.a("Loses");
    @Setting("statistic-kills")
-   private String p = Strings.a("Kills");
+   private String statisticKills = Strings.a("Kills");
    @Setting("statistic-kills-final")
-   private String q = Strings.a("Final Kills");
+   private String statisticKillsFinal = Strings.a("Final Kills");
    @Setting("statistic-deaths")
-   private String r = Strings.a("Deaths");
+   private String statisticDeaths = Strings.a("Deaths");
    @Setting("statistic-arrows-hit")
-   private String s = Strings.a("Arrows Hit");
+   private String statisticArrowsHit = Strings.a("Arrows Hit");
    @Setting("statistic-arrows-shot")
-   private String t = Strings.a("Arrows Shot");
+   private String statisticArrowsShot = Strings.a("Arrows Shot");
    @Setting("statistic-wither-kills")
-   private String u = Strings.a("Wither Kills");
+   private String statisticWitherKills = Strings.a("Wither Kills");
    @Setting("statistic-wither-damage")
-   private String v = Strings.a("Wither Damage");
+   private String statisticWitherDamage = Strings.a("Wither Damage");
    @Setting("walls-fall")
-   private Text w = TextParser.a("&7The Walls fall in %duration%");
+   private Text wallsFall = TextParser.a("&7The Walls fall in %duration%");
    @Setting("walls-fallen")
-   private String x = Strings.a("&eThe Walls have fallen!");
+   private String wallsFallen = Strings.a("&eThe Walls have fallen!");
    @Setting("stage-walls-fall")
-   private String y = Strings.a("Walls Fall");
+   private String stageWallsFall = Strings.a("Walls Fall");
    @Setting("stage-midgame")
-   private String z = Strings.a("Deathmatch");
+   private String stageMidgame = Strings.a("Deathmatch");
    @Setting("stage-deathmatch")
-   private String A = Strings.a("Time Left");
+   private String stageDeathmatch = Strings.a("Time Left");
    @Setting("gui-kit-format")
-   private Text B = TextParser.a("&a&l%kit% Kit &7(Right Click)");
+   private Text guiKitFormat = TextParser.a("&a&l%kit% Kit &7(Right Click)");
    @Setting("gui-kit-selected")
-   private Text C = TextParser.a("&eYou selected the &a%kit% Kit&e!");
+   private Text guiKitSelected = TextParser.a("&eYou selected the &a%kit% Kit&e!");
    @Setting("gui-kit-already")
-   private String D = Strings.a("&aYou already have that kit selected!");
+   private String guiKitAlready = Strings.a("&aYou already have that kit selected!");
    @Setting("gui-team-format")
-   private Text E = TextParser.a("%color%&l%team% Team &7(Right Click)");
+   private Text guiTeamFormat = TextParser.a("%color%&l%team% Team &7(Right Click)");
    @Setting("gui-team-already")
-   private String F = Strings.a("&aYou already joined that team!");
+   private String guiTeamAlready = Strings.a("&aYou already joined that team!");
    @Setting("gui-team-selected")
-   private Text G = TextParser.a("&eYou have joined the %color%%team%&e team!");
+   private Text guiTeamSelected = TextParser.a("&eYou have joined the %color%%team%&e team!");
    @Setting("kit-soldier")
-   private String H = Strings.a("Soldier");
+   private String kitSoldier = Strings.a("Soldier");
    @Setting("kit-archer")
-   private String I = Strings.a("Archer");
+   private String kitArcher = Strings.a("Archer");
    @Setting("kit-builder")
-   private String J = Strings.a("Builder");
+   private String kitBuilder = Strings.a("Builder");
    @Setting("deathmatch-start-title")
-   private String K = Strings.a("&cDeathmatch");
+   private String deathmatchStartTitle = Strings.a("&cDeathmatch");
    @Setting("deathmatch-start-subtitle")
-   private String L = Strings.a("&7Watch your step!");
+   private String deathmatchStartSubtitle = Strings.a("&7Watch your step!");
    @Setting("respawn-title")
-   private String M = Strings.a("&c&lYOU DIED!");
+   private String respawnTitle = Strings.a("&c&lYOU DIED!");
    @Setting("respawn-subtitle")
-   private Text N = TextParser.a("&7Respawning in %respawn%");
+   private Text respawnSubtitle = TextParser.a("&7Respawning in %respawn%");
    @Setting("block-break-wall")
-   private String O = Strings.a("&cDo not break the wall!");
+   private String blockBreakWall = Strings.a("&cDo not break the wall!");
    @Setting("block-break-generic")
-   private String P = Strings.a("&cYou cannot break blocks there.");
+   private String blockBreakGeneric = Strings.a("&cYou cannot break blocks there.");
    @Setting("block-break-mini-wither")
-   private String Q = Strings.a("&cYou cannot break blocks that close to the Mini Wither!");
+   private String blockBreakMiniWither = Strings.a("&cYou cannot break blocks that close to the Mini Wither!");
    @Setting("block-place-wall")
-   private String R = Strings.a("&cYou cannot build that close to the wall.");
+   private String blockPlaceWall = Strings.a("&cYou cannot build that close to the wall.");
    @Setting("block-place-generic")
-   private String S = Strings.a("&cYou cannot place blocks there.");
+   private String blockPlaceGeneric = Strings.a("&cYou cannot place blocks there.");
    @Setting("block-place-mini-wither")
-   private String T = Strings.a("&cYou cannot place that close to the Mini Wither!");
+   private String blockPlaceMiniWither = Strings.a("&cYou cannot place that close to the Mini Wither!");
    @Setting("player-killed-by-you")
-   private Text U = TextParser.a("&7You killed %damaged_color%%damaged%!");
+   private Text playerKilledByYou = TextParser.a("&7You killed %damaged_color%%damaged%!");
    @Setting("player-killed-by-player")
-   private Text V = TextParser.a("%color%%player% &7was killed by %damager_color%%damager%");
+   private Text playerKilledByPlayer = TextParser.a("%color%%player% &7was killed by %damager_color%%damager%");
    @Setting("player-killed-you")
-   private Text W = TextParser.a("&7You were killed by %damager_color%%damager%!");
+   private Text playerKilledYou = TextParser.a("&7You were killed by %damager_color%%damager%!");
    @Setting("player-shot-by-you")
-   private Text X = TextParser.a("&7You shot %damager_color%%damager%");
+   private Text playerShotByYou = TextParser.a("&7You shot %damager_color%%damager%");
    @Setting("player-shot-by-you-hp")
-   private Text Y = TextParser.a("&7%player% is on &c%health% &7HP!");
+   private Text playerShotByYouHp = TextParser.a("&7%player% is on &c%health% &7HP!");
    @Setting("player-shot-by-player")
-   private Text Z = TextParser.a("%color%%player% &7was shot by %damager_color%%damager%");
+   private Text playerShotByPlayer = TextParser.a("%color%%player% &7was shot by %damager_color%%damager%");
    @Setting("player-shot-you")
-   private Text aa = TextParser.a("&7You were shot by %damager_color%%damager%&7!");
+   private Text playerShotYou = TextParser.a("&7You were shot by %damager_color%%damager%&7!");
    @Setting("player-void-by-you")
-   private Text ab = TextParser.a("&7You knocked %color%%player%&7 into the void!");
+   private Text playerVoidByYou = TextParser.a("&7You knocked %color%%player%&7 into the void!");
    @Setting("player-void-by-player")
-   private Text ac = TextParser.a("%color%%player% &7was knocked into the void by %damager_color%%damager%");
+   private Text playerVoidByPlayer = TextParser.a("%color%%player% &7was knocked into the void by %damager_color%%damager%");
    @Setting("player-void-you")
-   private Text ad = TextParser.a("&7You were knocked into the void by %damager_color%%damager%&7!");
+   private Text playerVoidYou = TextParser.a("&7You were knocked into the void by %damager_color%%damager%&7!");
    @Setting("player-fell-you")
-   private String ae = Strings.a("&7You fell to your death.");
+   private String playerFellYou = Strings.a("&7You fell to your death.");
    @Setting("player-fell")
-   private Text af = TextParser.a("%color%%player% &7fell to their death.");
+   private Text playerFell = TextParser.a("%color%%player% &7fell to their death.");
    @Setting("player-died")
-   private Text ag = TextParser.a("%color%%player% &7died.");
+   private Text playerDied = TextParser.a("%color%%player% &7died.");
    @Setting("player-died-you")
-   private String ah = Strings.a("&7You died.");
+   private String playerDiedYou = Strings.a("&7You died.");
    @Setting("end-draw")
-   private String ai = Strings.a("&eDRAW!");
+   private String endDraw = Strings.a("&eDRAW!");
    @Setting("end-win")
-   private String aj = Strings.a("&aYou Win!");
+   private String endWin = Strings.a("&aYou Win!");
    @Setting("end-lose")
-   private String ak = Strings.a("&cYou Lose!");
+   private String endLose = Strings.a("&cYou Lose!");
    @Setting("wither-died")
-   private Text al = TextParser.a("%color%%team% Mini Wither died!");
+   private Text witherDied = TextParser.a("%color%%team% Mini Wither died!");
    @Setting("wither-low-hp")
-   private String am = Strings.a("&cYour wither is at low HP!");
+   private String witherLowHp = Strings.a("&cYour wither is at low HP!");
    @Setting("wither-died-title")
-   private String an = Strings.a("&c&lYour Mini Wither died!");
+   private String witherDiedTitle = Strings.a("&c&lYour Mini Wither died!");
    @Setting("wither-died-subtitle")
-   private String ao = Strings.a("&7You can no longer respawn!");
+   private String witherDiedSubtitle = Strings.a("&7You can no longer respawn!");
    @Setting("wither-killed-by-you")
-   private Text ap = TextParser.a("&7You killed the %color%%team% Mini Wither&7!");
+   private Text witherKilledByYou = TextParser.a("&7You killed the %color%%team% Mini Wither&7!");
    @Setting("wither-killed-by-player")
-   private Text aq = TextParser.a("%damager_color%%damager% &7killed the %color%%team% Mini Wither&7!");
+   private Text witherKilledByPlayer = TextParser.a("%damager_color%%damager% &7killed the %color%%team% Mini Wither&7!");
    @Setting("wither-killed-you")
-   private Text ar = TextParser.a("&7You were killed by the %color%%team% Mini Wither&7");
+   private Text witherKilledYou = TextParser.a("&7You were killed by the %color%%team% Mini Wither&7");
    @Setting("wither-killed-you-with-help")
-   private Text as = TextParser.a("&7You were killed by the %damager_color%%damager% &7with help from the %color%%team% Mini Wither&7!");
+   private Text witherKilledYouWithHelp = TextParser.a("&7You were killed by the %damager_color%%damager% &7with help from the %color%%team% Mini Wither&7!");
    @Setting("wither-killed-player")
-   private Text at = TextParser.a("%player_color%%player% was killed by the %color%%team% Mini Wither&7!");
+   private Text witherKilledPlayer = TextParser.a("%player_color%%player% was killed by the %color%%team% Mini Wither&7!");
    @Setting("wither-killed-player-with-help")
-   private Text au = TextParser.a("%player_color%%player% &7was killed by %damager_color%%damager% &7with help from the %color%%team% Mini Wither&7!");
+   private Text witherKilledPlayerWithHelp = TextParser.a("%player_color%%player% &7was killed by %damager_color%%damager% &7with help from the %color%%team% Mini Wither&7!");
    @Setting("wither-damage-by-arrow")
-   private String av = Strings.a("&cYou cannot damage Mini Withers with arrows!");
+   private String witherDamageByArrow = Strings.a("&cYou cannot damage Mini Withers with arrows!");
    @Setting("wither-actionbar-dead")
-   private Text aw = TextParser.a("%color%YOUR WITHER IS DEAD!");
+   private Text witherActionbarDead = TextParser.a("%color%YOUR WITHER IS DEAD!");
    @Setting("wither-actionbar-alive")
-   private Text ax = TextParser.a("%color%YOUR WITHER&7: ");
+   private Text witherActionbarAlive = TextParser.a("%color%YOUR WITHER&7: ");
    @Setting("team-health")
-   private String ay = Strings.a("&c ❤");
+   private String teamHealth = Strings.a("&c ❤");
    @Setting("team-start")
-   private Text az = TextParser.a("%color%You are %team%");
+   private Text teamStart = TextParser.a("%color%You are %team%");
    @Setting("team-wither-name")
-   private Text aA = TextParser.a("%color%%team% Mini Wither");
+   private Text teamWitherName = TextParser.a("%color%%team% Mini Wither");
    @Setting("start")
-   private List<Text> aB = TextParser.a(
+   private List<Text> start = TextParser.a(
       new String[]{
          "&a%line%",
          "     &lMiniWalls",
@@ -171,7 +171,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("ending-top")
-   private List<Text> aC = TextParser.a(
+   private List<Text> endingTop = TextParser.a(
       new String[]{
          "&a%line%",
          "    &lMiniWalls",
@@ -184,7 +184,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> aD = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.a(
       new String[]{
          "&7%month%/%day%/%year% ",
          " ",
@@ -204,7 +204,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("kit-soldier-lore")
-   private List<String> aE = Strings.a(
+   private List<String> kitSoldierLore = Strings.a(
       new String[]{
          "&7Stone Sword",
          "&7Stone Pickaxe",
@@ -220,7 +220,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("kit-archer-lore")
-   private List<String> aF = Strings.a(
+   private List<String> kitArcherLore = Strings.a(
       new String[]{
          "&7Wood Sword",
          "&7Stone Pickaxe",
@@ -236,7 +236,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("kit-builder-lore")
-   private List<String> aG = Strings.a(
+   private List<String> kitBuilderLore = Strings.a(
       new String[]{
          "&7Wood Sword",
          "&7Iron Pickaxe",
@@ -253,9 +253,9 @@ public class MiniWallsMessages extends BaseGameMessages {
    );
 
    public MiniWallsMessages() {
-      this.d = TextParser.a("%color%[%team%%color%] &7%player%&f: %message%");
-      this.b = new ArrayList<>(TextParser.a(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
-      this.c = TextParser.a(
+      this.chatInGame = TextParser.a("%color%[%team%%color%] &7%player%&f: %message%");
+      this.spectatorTargetLore = new ArrayList<>(TextParser.a(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
+      this.statisticsView = TextParser.a(
          new String[]{
             "  ",
             "   &l%display_name% Statistics",
@@ -275,323 +275,323 @@ public class MiniWallsMessages extends BaseGameMessages {
    }
 
    @Override
-   public String a() {
-      return this.f;
+   public String getDisplayName() {
+      return this.displayName;
    }
 
-   public String af() {
-      return this.g;
+   public String getColorBlue() {
+      return this.colorBlue;
    }
 
-   public String ag() {
-      return this.h;
+   public String getColorGreen() {
+      return this.colorGreen;
    }
 
-   public String ah() {
-      return this.i;
+   public String getColorRed() {
+      return this.colorRed;
    }
 
-   public String ai() {
-      return this.j;
+   public String getColorYellow() {
+      return this.colorYellow;
    }
 
-   public String aj() {
-      return this.k;
+   public String getColorSpectator() {
+      return this.colorSpectator;
    }
 
-   public String ak() {
-      return this.l;
+   public String getStatisticWins() {
+      return this.statisticWins;
    }
 
-   public String al() {
-      return this.m;
+   public String getStatisticWinStreak() {
+      return this.statisticWinStreak;
    }
 
-   public String am() {
-      return this.n;
+   public String getStatisticCurrentWinStreak() {
+      return this.statisticCurrentWinStreak;
    }
 
-   public String an() {
-      return this.o;
+   public String getStatisticLoses() {
+      return this.statisticLoses;
    }
 
-   public String ao() {
-      return this.p;
+   public String getStatisticKills() {
+      return this.statisticKills;
    }
 
-   public String ap() {
-      return this.q;
+   public String getStatisticKillsFinal() {
+      return this.statisticKillsFinal;
    }
 
-   public String aq() {
-      return this.r;
+   public String getStatisticDeaths() {
+      return this.statisticDeaths;
    }
 
-   public String ar() {
-      return this.s;
+   public String getStatisticArrowsHit() {
+      return this.statisticArrowsHit;
    }
 
-   public String as() {
-      return this.t;
+   public String getStatisticArrowsShot() {
+      return this.statisticArrowsShot;
    }
 
-   public String at() {
-      return this.u;
+   public String getStatisticWitherKills() {
+      return this.statisticWitherKills;
    }
 
-   public String au() {
-      return this.v;
+   public String getStatisticWitherDamage() {
+      return this.statisticWitherDamage;
    }
 
-   public Text av() {
-      return this.w;
+   public Text getWallsFall() {
+      return this.wallsFall;
    }
 
-   public String aw() {
-      return this.x;
+   public String getWallsFallen() {
+      return this.wallsFallen;
    }
 
-   public String ax() {
-      return this.y;
+   public String getStageWallsFall() {
+      return this.stageWallsFall;
    }
 
-   public String ay() {
-      return this.z;
+   public String getStageMidgame() {
+      return this.stageMidgame;
    }
 
-   public String az() {
-      return this.A;
+   public String getStageDeathmatch() {
+      return this.stageDeathmatch;
    }
 
-   public Text aA() {
-      return this.B;
+   public Text getGuiKitFormat() {
+      return this.guiKitFormat;
    }
 
-   public Text aB() {
-      return this.C;
+   public Text getGuiKitSelected() {
+      return this.guiKitSelected;
    }
 
-   public String aC() {
-      return this.D;
+   public String getGuiKitAlready() {
+      return this.guiKitAlready;
    }
 
-   public Text aD() {
-      return this.E;
+   public Text getGuiTeamFormat() {
+      return this.guiTeamFormat;
    }
 
-   public String aE() {
-      return this.F;
+   public String getGuiTeamAlready() {
+      return this.guiTeamAlready;
    }
 
-   public Text aF() {
-      return this.G;
+   public Text getGuiTeamSelected() {
+      return this.guiTeamSelected;
    }
 
-   public String aG() {
-      return this.H;
+   public String getKitSoldier() {
+      return this.kitSoldier;
    }
 
-   public String aH() {
-      return this.I;
+   public String getKitArcher() {
+      return this.kitArcher;
    }
 
-   public String aI() {
-      return this.J;
+   public String getKitBuilder() {
+      return this.kitBuilder;
    }
 
-   public String aJ() {
-      return this.K;
+   public String getDeathmatchStartTitle() {
+      return this.deathmatchStartTitle;
    }
 
-   public String aK() {
-      return this.L;
+   public String getDeathmatchStartSubtitle() {
+      return this.deathmatchStartSubtitle;
    }
 
-   public String aL() {
-      return this.M;
+   public String getRespawnTitle() {
+      return this.respawnTitle;
    }
 
-   public Text aM() {
-      return this.N;
+   public Text getRespawnSubtitle() {
+      return this.respawnSubtitle;
    }
 
-   public String aN() {
-      return this.O;
+   public String getBlockBreakWall() {
+      return this.blockBreakWall;
    }
 
-   public String aO() {
-      return this.P;
+   public String getBlockBreakGeneric() {
+      return this.blockBreakGeneric;
    }
 
-   public String aP() {
-      return this.Q;
+   public String getBlockBreakMiniWither() {
+      return this.blockBreakMiniWither;
    }
 
-   public String aQ() {
-      return this.R;
+   public String getBlockPlaceWall() {
+      return this.blockPlaceWall;
    }
 
-   public String aR() {
-      return this.S;
+   public String getBlockPlaceGeneric() {
+      return this.blockPlaceGeneric;
    }
 
-   public String aS() {
-      return this.T;
+   public String getBlockPlaceMiniWither() {
+      return this.blockPlaceMiniWither;
    }
 
-   public Text aT() {
-      return this.U;
+   public Text getPlayerKilledByYou() {
+      return this.playerKilledByYou;
    }
 
-   public Text aU() {
-      return this.V;
+   public Text getPlayerKilledByPlayer() {
+      return this.playerKilledByPlayer;
    }
 
-   public Text aV() {
-      return this.W;
+   public Text getPlayerKilledYou() {
+      return this.playerKilledYou;
    }
 
-   public Text aW() {
-      return this.X;
+   public Text getPlayerShotByYou() {
+      return this.playerShotByYou;
    }
 
-   public Text aX() {
-      return this.Y;
+   public Text getPlayerShotByYouHp() {
+      return this.playerShotByYouHp;
    }
 
-   public Text aY() {
-      return this.Z;
+   public Text getPlayerShotByPlayer() {
+      return this.playerShotByPlayer;
    }
 
-   public Text aZ() {
-      return this.aa;
+   public Text getPlayerShotYou() {
+      return this.playerShotYou;
    }
 
-   public Text ba() {
-      return this.ab;
+   public Text getPlayerVoidByYou() {
+      return this.playerVoidByYou;
    }
 
-   public Text bb() {
-      return this.ac;
+   public Text getPlayerVoidByPlayer() {
+      return this.playerVoidByPlayer;
    }
 
-   public Text bc() {
-      return this.ad;
+   public Text getPlayerVoidYou() {
+      return this.playerVoidYou;
    }
 
-   public String bd() {
-      return this.ae;
+   public String getPlayerFellYou() {
+      return this.playerFellYou;
    }
 
-   public Text be() {
-      return this.af;
+   public Text getPlayerFell() {
+      return this.playerFell;
    }
 
-   public Text bf() {
-      return this.ag;
+   public Text getPlayerDied() {
+      return this.playerDied;
    }
 
-   public String bg() {
-      return this.ah;
+   public String getPlayerDiedYou() {
+      return this.playerDiedYou;
    }
 
-   public String bh() {
-      return this.ai;
+   public String getEndDraw() {
+      return this.endDraw;
    }
 
-   public String bi() {
-      return this.aj;
+   public String getEndWin() {
+      return this.endWin;
    }
 
-   public String bj() {
-      return this.ak;
+   public String getEndLose() {
+      return this.endLose;
    }
 
-   public Text bk() {
-      return this.al;
+   public Text getWitherDied() {
+      return this.witherDied;
    }
 
-   public String bl() {
-      return this.am;
+   public String getWitherLowHp() {
+      return this.witherLowHp;
    }
 
-   public String bm() {
-      return this.an;
+   public String getWitherDiedTitle() {
+      return this.witherDiedTitle;
    }
 
-   public String bn() {
-      return this.ao;
+   public String getWitherDiedSubtitle() {
+      return this.witherDiedSubtitle;
    }
 
-   public Text bo() {
-      return this.ap;
+   public Text getWitherKilledByYou() {
+      return this.witherKilledByYou;
    }
 
-   public Text bp() {
-      return this.aq;
+   public Text getWitherKilledByPlayer() {
+      return this.witherKilledByPlayer;
    }
 
-   public Text bq() {
-      return this.ar;
+   public Text getWitherKilledYou() {
+      return this.witherKilledYou;
    }
 
-   public Text br() {
-      return this.as;
+   public Text getWitherKilledYouWithHelp() {
+      return this.witherKilledYouWithHelp;
    }
 
-   public Text bs() {
-      return this.at;
+   public Text getWitherKilledPlayer() {
+      return this.witherKilledPlayer;
    }
 
-   public Text bt() {
-      return this.au;
+   public Text getWitherKilledPlayerWithHelp() {
+      return this.witherKilledPlayerWithHelp;
    }
 
-   public String bu() {
-      return this.av;
+   public String getWitherDamageByArrow() {
+      return this.witherDamageByArrow;
    }
 
-   public Text bv() {
-      return this.aw;
+   public Text getWitherActionbarDead() {
+      return this.witherActionbarDead;
    }
 
-   public Text bw() {
-      return this.ax;
+   public Text getWitherActionbarAlive() {
+      return this.witherActionbarAlive;
    }
 
-   public String bx() {
-      return this.ay;
+   public String getTeamHealth() {
+      return this.teamHealth;
    }
 
-   public Text by() {
-      return this.az;
+   public Text getTeamStart() {
+      return this.teamStart;
    }
 
-   public Text bz() {
-      return this.aA;
+   public Text getTeamWitherName() {
+      return this.teamWitherName;
    }
 
-   public List<Text> bA() {
-      return this.aB;
+   public List<Text> getStart() {
+      return this.start;
    }
 
-   public List<Text> bB() {
-      return this.aC;
+   public List<Text> getEndingTop() {
+      return this.endingTop;
    }
 
-   public List<Text> bC() {
-      return this.aD;
+   public List<Text> getSidebarPlaying() {
+      return this.sidebarPlaying;
    }
 
-   public List<String> bD() {
-      return this.aE;
+   public List<String> getKitSoldierLore() {
+      return this.kitSoldierLore;
    }
 
-   public List<String> bE() {
-      return this.aF;
+   public List<String> getKitArcherLore() {
+      return this.kitArcherLore;
    }
 
-   public List<String> bF() {
-      return this.aG;
+   public List<String> getKitBuilderLore() {
+      return this.kitBuilderLore;
    }
 }

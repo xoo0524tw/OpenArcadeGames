@@ -37,60 +37,60 @@ public class MetricsBase {
    private final boolean k;
    private final boolean l;
    private final boolean m;
-   private final Set<CustomChart> n = new HashSet<>();
+   private final Set<CustomChart> set = new HashSet<>();
    private final boolean o;
 
    public MetricsBase(
-      String var1,
-      String var2,
-      int var3,
-      boolean var4,
-      Consumer<JsonObjectBuilder> var5,
-      Consumer<JsonObjectBuilder> var6,
-      Consumer<Runnable> var7,
-      Supplier<Boolean> var8,
-      BiConsumer<String, Throwable> var9,
-      Consumer<String> var10,
-      boolean var11,
-      boolean var12,
-      boolean var13,
-      boolean var14
+      String text,
+      String text2,
+      int index,
+      boolean flag,
+      Consumer<JsonObjectBuilder> consumer,
+      Consumer<JsonObjectBuilder> consumer2,
+      Consumer<Runnable> consumer3,
+      Supplier<Boolean> supplier,
+      BiConsumer<String, Throwable> biConsumer,
+      Consumer<String> consumer4,
+      boolean flag2,
+      boolean flag3,
+      boolean flag4,
+      boolean flag5
    ) {
-      ScheduledThreadPoolExecutor var15 = new ScheduledThreadPoolExecutor(1, var0 -> {
-         Thread var1x = new Thread(var0, "bStats-Metrics");
-         var1x.setDaemon(true);
-         return var1x;
+      ScheduledThreadPoolExecutor scheduledThreadPoolExecutor = new ScheduledThreadPoolExecutor(1, runnable -> {
+         Thread thread = new Thread(runnable, "bStats-Metrics");
+         thread.setDaemon(true);
+         return thread;
       });
-      var15.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
-      this.a = var15;
-      this.b = var1;
-      this.c = var2;
-      this.d = var3;
-      this.o = var4;
-      this.e = var5;
-      this.f = var6;
-      this.g = var7;
-      this.h = var8;
-      this.i = var9;
-      this.j = var10;
-      this.k = var11;
-      this.l = var12;
-      this.m = var13;
-      if (!var14) {
+      scheduledThreadPoolExecutor.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
+      this.a = scheduledThreadPoolExecutor;
+      this.b = text;
+      this.c = text2;
+      this.d = index;
+      this.o = flag;
+      this.e = consumer;
+      this.f = consumer2;
+      this.g = consumer3;
+      this.h = supplier;
+      this.i = biConsumer;
+      this.j = consumer4;
+      this.k = flag2;
+      this.l = flag3;
+      this.m = flag4;
+      if (!flag5) {
          this.c();
       }
 
-      if (var4) {
+      if (flag) {
          this.a();
       }
    }
 
-   public void a(CustomChart var1) {
-      this.n.add(var1);
+   public void a(CustomChart customChart) {
+      this.set.add(customChart);
    }
 
    private void a() {
-      Runnable var1 = () -> {
+      Runnable runnable = () -> {
          if (!this.o || !this.h.get()) {
             this.a.shutdown();
             return;
@@ -101,121 +101,121 @@ public class MetricsBase {
             this.b();
          }
       };
-      long var2 = (long)(60000.0 * (3.0 + Math.random() * 3.0));
-      long var4 = (long)(60000.0 * (Math.random() * 30.0));
-      this.a.schedule(var1, var2, TimeUnit.MILLISECONDS);
-      this.a.scheduleAtFixedRate(var1, var2 + var4, 1800000L, TimeUnit.MILLISECONDS);
+      long longVal = (long)(60000.0 * (3.0 + Math.random() * 3.0));
+      long longVal2 = (long)(60000.0 * (Math.random() * 30.0));
+      this.a.schedule(runnable, longVal, TimeUnit.MILLISECONDS);
+      this.a.scheduleAtFixedRate(runnable, longVal + longVal2, 1800000L, TimeUnit.MILLISECONDS);
    }
 
    private void b() {
-      JsonObjectBuilder var1 = new JsonObjectBuilder();
-      this.e.accept(var1);
-      JsonObjectBuilder var2 = new JsonObjectBuilder();
-      this.f.accept(var2);
-      JsonObject[] var3 = this.n.stream().map(var1x -> var1x.a(this.i, this.k)).filter(Objects::nonNull).toArray(JsonObject[]::new);
-      var2.a("id", this.d);
-      var2.a("customCharts", var3);
-      var1.a("service", var2.a());
-      var1.a("serverUUID", this.c);
-      var1.a("metricsVersion", "3.1.0");
-      JsonObject var4 = var1.a();
+      JsonObjectBuilder jsonObjectBuilder = new JsonObjectBuilder();
+      this.e.accept(jsonObjectBuilder);
+      JsonObjectBuilder jsonObjectBuilder2 = new JsonObjectBuilder();
+      this.f.accept(jsonObjectBuilder2);
+      JsonObject[] jsonObjects = this.set.stream().map(customChart -> customChart.a(this.i, this.k)).filter(Objects::nonNull).toArray(JsonObject[]::new);
+      jsonObjectBuilder2.a("id", this.d);
+      jsonObjectBuilder2.a("customCharts", jsonObjects);
+      jsonObjectBuilder.a("service", jsonObjectBuilder2.a());
+      jsonObjectBuilder.a("serverUUID", this.c);
+      jsonObjectBuilder.a("metricsVersion", "3.1.0");
+      JsonObject jsonObject = jsonObjectBuilder.a();
       this.a.execute(() -> {
          try {
-            this.a(var4);
-         } catch (Exception var3x) {
+            this.a(jsonObject);
+         } catch (Exception ex) {
             if (this.k) {
-               this.i.accept("Could not submit bStats metrics data", var3x);
+               this.i.accept("Could not submit bStats metrics data", ex);
             }
          }
       });
    }
 
-   private void a(JsonObject var1) throws IOException {
+   private void a(JsonObject jsonObject) throws IOException {
       if (this.l) {
-         this.j.accept("Sent bStats metrics data: " + var1.toString());
+         this.j.accept("Sent bStats metrics data: " + jsonObject.toString());
       }
 
-      String var2 = String.format("https://bStats.org/api/v2/data/%s", this.b);
-      HttpsURLConnection var3 = (HttpsURLConnection)new URL(var2).openConnection();
-      byte[] var4 = a(var1.toString());
-      var3.setRequestMethod("POST");
-      var3.addRequestProperty("Accept", "application/json");
-      var3.addRequestProperty("Connection", "close");
-      var3.addRequestProperty("Content-Encoding", "gzip");
-      var3.addRequestProperty("Content-Length", String.valueOf(var4.length));
-      var3.setRequestProperty("Content-Type", "application/json");
-      var3.setRequestProperty("User-Agent", "Metrics-Service/1");
-      var3.setDoOutput(true);
-      DataOutputStream var5 = new DataOutputStream(var3.getOutputStream());
+      String text = String.format("https://bStats.org/api/v2/data/%s", this.b);
+      HttpsURLConnection httpsURLConnection = (HttpsURLConnection)new URL(text).openConnection();
+      byte[] byteVals = a(jsonObject.toString());
+      httpsURLConnection.setRequestMethod("POST");
+      httpsURLConnection.addRequestProperty("Accept", "application/json");
+      httpsURLConnection.addRequestProperty("Connection", "close");
+      httpsURLConnection.addRequestProperty("Content-Encoding", "gzip");
+      httpsURLConnection.addRequestProperty("Content-Length", String.valueOf(byteVals.length));
+      httpsURLConnection.setRequestProperty("Content-Type", "application/json");
+      httpsURLConnection.setRequestProperty("User-Agent", "Metrics-Service/1");
+      httpsURLConnection.setDoOutput(true);
+      DataOutputStream dataOutputStream = new DataOutputStream(httpsURLConnection.getOutputStream());
 
       try {
-         var5.write(var4);
-      } catch (Throwable var11) {
+         dataOutputStream.write(byteVals);
+      } catch (Throwable ex) {
          try {
-            var5.close();
-         } catch (Throwable var10) {
-            var11.addSuppressed(var10);
+            dataOutputStream.close();
+         } catch (Throwable ex2) {
+            ex.addSuppressed(ex2);
          }
 
-         throw var11;
+         throw ex;
       }
 
-      var5.close();
-      StringBuilder var13 = new StringBuilder();
-      BufferedReader var6 = new BufferedReader(new InputStreamReader(var3.getInputStream()));
+      dataOutputStream.close();
+      StringBuilder stringBuilder = new StringBuilder();
+      BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(httpsURLConnection.getInputStream()));
 
-      String var7;
+      String text2;
       try {
-         while ((var7 = var6.readLine()) != null) {
-            var13.append(var7);
+         while ((text2 = bufferedReader.readLine()) != null) {
+            stringBuilder.append(text2);
          }
-      } catch (Throwable var12) {
+      } catch (Throwable ex3) {
          try {
-            var6.close();
-         } catch (Throwable var9) {
-            var12.addSuppressed(var9);
+            bufferedReader.close();
+         } catch (Throwable ex4) {
+            ex3.addSuppressed(ex4);
          }
 
-         throw var12;
+         throw ex3;
       }
 
-      var6.close();
+      bufferedReader.close();
       if (this.m) {
-         this.j.accept("Sent data to bStats and received response: " + var13);
+         this.j.accept("Sent data to bStats and received response: " + stringBuilder);
       }
    }
 
    private void c() {
       if (System.getProperty("bstats.relocatecheck") == null || !System.getProperty("bstats.relocatecheck").equals("false")) {
-         String var1 = new String(new byte[]{111, 114, 103, 46, 98, 115, 116, 97, 116, 115});
-         String var2 = new String(new byte[]{121, 111, 117, 114, 46, 112, 97, 99, 107, 97, 103, 101});
-         if (MetricsBase.class.getPackage().getName().startsWith(var1) || MetricsBase.class.getPackage().getName().startsWith(var2)) {
+         String text = new String(new byte[]{111, 114, 103, 46, 98, 115, 116, 97, 116, 115});
+         String text2 = new String(new byte[]{121, 111, 117, 114, 46, 112, 97, 99, 107, 97, 103, 101});
+         if (MetricsBase.class.getPackage().getName().startsWith(text) || MetricsBase.class.getPackage().getName().startsWith(text2)) {
             throw new IllegalStateException("bStats Metrics class has not been relocated correctly!");
          }
       }
    }
 
-   private static byte[] a(String var0) throws IOException {
-      if (var0 == null) {
+   private static byte[] a(String text) throws IOException {
+      if (text == null) {
          return null;
       }
 
-      ByteArrayOutputStream var1 = new ByteArrayOutputStream();
-      GZIPOutputStream var2 = new GZIPOutputStream(var1);
+      ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+      GZIPOutputStream gZIPOutputStream = new GZIPOutputStream(byteArrayOutputStream);
 
       try {
-         var2.write(var0.getBytes(StandardCharsets.UTF_8));
-      } catch (Throwable var6) {
+         gZIPOutputStream.write(text.getBytes(StandardCharsets.UTF_8));
+      } catch (Throwable ex) {
          try {
-            var2.close();
-         } catch (Throwable var5) {
-            var6.addSuppressed(var5);
+            gZIPOutputStream.close();
+         } catch (Throwable ex2) {
+            ex.addSuppressed(ex2);
          }
 
-         throw var6;
+         throw ex;
       }
 
-      var2.close();
-      return var1.toByteArray();
+      gZIPOutputStream.close();
+      return byteArrayOutputStream.toByteArray();
    }
 }

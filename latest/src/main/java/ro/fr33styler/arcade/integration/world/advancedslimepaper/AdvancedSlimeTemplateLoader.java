@@ -10,46 +10,46 @@ import java.io.IOException;
 import java.util.List;
 
 public class AdvancedSlimeTemplateLoader implements SlimeLoader {
-   private final AbstractGameManager a;
+   private final AbstractGameManager manager;
 
-   public AdvancedSlimeTemplateLoader(AbstractGameManager var1) {
-      this.a = var1;
+   public AdvancedSlimeTemplateLoader(AbstractGameManager manager2) {
+      this.manager = manager2;
    }
 
-   public byte[] readWorld(String var1) {
-      GameTemplate var2 = this.a.getSessions().e(var1);
-      if (var2 == null) {
-         throw GenericTypeValidation.re$propagate(new UnknownWorldException(var1));
+   public byte[] readWorld(String text) {
+      GameTemplate gameTemplate = this.manager.getSessions().e(text);
+      if (gameTemplate == null) {
+         throw GenericTypeValidation.re$propagate(new UnknownWorldException(text));
       } else {
-         return var2.c();
+         return gameTemplate.c();
       }
    }
 
-   public boolean worldExists(String var1) {
-      GameTemplate var2 = this.a.getSessions().e(var1);
-      return var2 != null && var2.c() != null;
+   public boolean worldExists(String text) {
+      GameTemplate gameTemplate = this.manager.getSessions().e(text);
+      return gameTemplate != null && gameTemplate.c() != null;
    }
 
    public List<String> listWorlds() {
-      return this.a.getSessions().h();
+      return this.manager.getSessions().h();
    }
 
-   public void saveWorld(String var1, byte[] var2) {
-      GameTemplate var3 = this.a.getSessions().e(var1);
-      if (var3 == null) {
+   public void saveWorld(String text, byte[] byteVals) {
+      GameTemplate gameTemplate = this.manager.getSessions().e(text);
+      if (gameTemplate == null) {
          throw GenericTypeValidation.re$propagate(new IOException("Template not found!"));
       }
 
-      var3.a(var2);
-      this.a.BAsBombLobbersStorage().f().a(var3);
+      gameTemplate.a(byteVals);
+      this.manager.getStorage().getStorage5().a(gameTemplate);
    }
 
-   public void deleteWorld(String var1) {
-      GameTemplate var2 = this.a.getSessions().e(var1);
-      if (var2 == null) {
-         throw GenericTypeValidation.re$propagate(new UnknownWorldException(var1));
+   public void deleteWorld(String text) {
+      GameTemplate gameTemplate = this.manager.getSessions().e(text);
+      if (gameTemplate == null) {
+         throw GenericTypeValidation.re$propagate(new UnknownWorldException(text));
       }
 
-      this.a.getSessions().f(var2.a());
+      this.manager.getSessions().f(gameTemplate.a());
    }
 }

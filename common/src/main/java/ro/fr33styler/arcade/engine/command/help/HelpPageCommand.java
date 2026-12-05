@@ -9,23 +9,23 @@ import ro.fr33styler.arcade.api.engine.command.argument.Argument;
 import ro.fr33styler.arcade.api.engine.command.argument.ArgumentSet;
 
 public class HelpPageCommand extends HelpCommand {
-   private final CommandNode a;
-   private final ArgumentSet b = new DefaultArgumentSet(new Argument[]{new StringArgument("page")});
+   private final CommandNode commandNode;
+   private final ArgumentSet arguments = new DefaultArgumentSet(new Argument[]{new StringArgument("page")});
 
-   public HelpPageCommand(CommandNode var1) {
-      this.a = var1;
+   public HelpPageCommand(CommandNode commandNode2) {
+      this.commandNode = commandNode2;
    }
 
    public ArgumentSet getArguments() {
-      return this.b;
+      return this.arguments;
    }
 
-   public void execute(CommandSender var1, String var2, String[] var3, int var4) {
+   public void execute(CommandSender sender, String text, String[] texts, int index) {
       try {
-         int var5 = Integer.parseInt(var3[var4]);
-         this.a(var1, this.a, var2, var5);
-      } catch (NumberFormatException var6) {
-         var1.sendMessage("§cThe page must be a number!");
+         int index2 = Integer.parseInt(texts[index]);
+         this.a(sender, this.commandNode, text, index2);
+      } catch (NumberFormatException ex) {
+         sender.sendMessage("§cThe page must be a number!");
       }
    }
 }

@@ -11,105 +11,105 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 public class DefaultViewerManager implements ViewerManager {
-   private final Map<UUID, List<Viewable>> a = new LinkedHashMap<>();
+   private final Map<UUID, List<Viewable>> map = new LinkedHashMap<>();
 
-   public void a(Viewable var1) {
-      World var2 = var1.c().getWorld();
-      if (var2 != null) {
-         this.a.computeIfAbsent(var2.getUID(), var0 -> new ArrayList<>()).add(var1);
+   public void a(Viewable viewable) {
+      World world = viewable.getLocation().getWorld();
+      if (world != null) {
+         this.map.computeIfAbsent(world.getUID(), uuid -> new ArrayList<>()).add(viewable);
       }
    }
 
-   public void b(Viewable var1) {
-      World var2 = var1.c().getWorld();
-      if (var2 != null) {
-         this.a(var2.getUID(), var1);
+   public void b(Viewable viewable) {
+      World world = viewable.getLocation().getWorld();
+      if (world != null) {
+         this.a(world.getUID(), viewable);
       }
    }
 
-   private void a(UUID var1, Viewable var2) {
-      List<Viewable> var3 = this.a.get(var1);
-      if (var3 != null) {
-         this.a(var1, var2, var3);
+   private void a(UUID uuid, Viewable viewable) {
+      List<Viewable> list = this.map.get(uuid);
+      if (list != null) {
+         this.a(uuid, viewable, list);
       }
    }
 
-   private void a(UUID var1, Viewable var2, List<Viewable> var3) {
-      var3.remove(var2);
-      this.c(var2);
-      if (var3.isEmpty()) {
-         this.a.remove(var1);
+   private void a(UUID uuid, Viewable viewable, List<Viewable> list) {
+      list.remove(viewable);
+      this.c(viewable);
+      if (list.isEmpty()) {
+         this.map.remove(uuid);
       }
    }
 
    public void a() {
-      for (List<Viewable> var2 : this.a.values()) {
-         for (Viewable var4 : var2) {
-            this.c(var4);
+      for (List<Viewable> list : this.map.values()) {
+         for (Viewable viewable : list) {
+            this.c(viewable);
          }
       }
 
-      this.a.clear();
+      this.map.clear();
    }
 
-   public void c(Viewable var1) {
-      for (UUID var3 : var1.d()) {
-         Player var4 = Bukkit.getPlayer(var3);
-         if (var4 != null) {
-            var1.a(var4, false);
+   public void c(Viewable viewable) {
+      for (UUID uuid : viewable.getSet()) {
+         Player player = Bukkit.getPlayer(uuid);
+         if (player != null) {
+            viewable.a(player, false);
          }
       }
    }
 
-   public void a(Player var1) {
-      this.a(var1, var1.getWorld().getUID());
+   public void a(Player player) {
+      this.a(player, player.getWorld().getUID());
    }
 
-   public void a(Player var1, UUID var2) {
-      List<Viewable> var3 = this.a.get(var2);
-      if (var3 != null) {
-         this.a(var1, var3);
+   public void a(Player player, UUID uuid) {
+      List<Viewable> list = this.map.get(uuid);
+      if (list != null) {
+         this.a(player, list);
       }
    }
 
-   private void a(Player var1, List<Viewable> var2) {
-      for (Viewable var4 : var2) {
-         this.b(var1, var4);
+   private void a(Player player, List<Viewable> list) {
+      for (Viewable viewable : list) {
+         this.b(player, viewable);
       }
    }
 
-   private void a(Player var1, Viewable var2) {
-      var2.a(var1, true);
-      var2.d().add(var1.getUniqueId());
+   private void a(Player player, Viewable viewable) {
+      viewable.a(player, true);
+      viewable.getSet().add(player.getUniqueId());
    }
 
-   private void b(Player var1, Viewable var2) {
-      var2.a(var1, false);
-      var2.d().remove(var1.getUniqueId());
+   private void b(Player player, Viewable viewable) {
+      viewable.a(player, false);
+      viewable.getSet().remove(player.getUniqueId());
    }
 
-   public void b(Player var1) {
-      List<Viewable> var2 = this.a.get(var1.getWorld().getUID());
-      if (var2 != null) {
-         this.b(var1, var2);
+   public void b(Player player) {
+      List<Viewable> list = this.map.get(player.getWorld().getUID());
+      if (list != null) {
+         this.b(player, list);
       }
    }
 
-   private void b(Player var1, List<Viewable> var2) {
-      Location var3 = var1.getLocation();
+   private void b(Player player, List<Viewable> list) {
+      Location location = player.getLocation();
 
-      for (Viewable var5 : var2) {
-         this.a(var1, var3, var5);
+      for (Viewable viewable : list) {
+         this.a(player, location, viewable);
       }
    }
 
-   private void a(Player var1, Location var2, Viewable var3) {
-      double var4 = var2.distanceSquared(var3.c());
-      boolean var6 = var3.d().contains(var1.getUniqueId());
-      if (var6 && var4 > 3025.0) {
-         this.b(var1, var3);
-      } else if (!var6 && var4 <= 3025.0) {
-         this.a(var1, var3);
+   private void a(Player player, Location location, Viewable viewable) {
+      double doubleVal = location.distanceSquared(viewable.getLocation());
+      boolean flag = viewable.getSet().contains(player.getUniqueId());
+      if (flag && doubleVal > 3025.0) {
+         this.b(player, viewable);
+      } else if (!flag && doubleVal <= 3025.0) {
+         this.a(player, viewable);
       }
    }
 }

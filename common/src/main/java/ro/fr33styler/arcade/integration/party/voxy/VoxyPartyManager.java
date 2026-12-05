@@ -18,13 +18,13 @@ public class VoxyPartyManager implements PartyManager {
       return Bukkit.getPluginManager().isPluginEnabled("Voxy");
    }
 
-   public VoxyParty getParty(UUID var1) {
-      PlayerData var2 = VoxyAPI.getAPI().getDataManager().getOrNull(var1);
-      if (var2 == null) {
+   public VoxyParty getParty(UUID uuid) {
+      PlayerData playerData = VoxyAPI.getAPI().getDataManager().getOrNull(uuid);
+      if (playerData == null) {
          return null;
       }
 
-      Party var3 = var2.getParty();
-      return var3 == null ? null : new VoxyParty(var3);
+      Party party = playerData.getParty();
+      return party == null ? null : new VoxyParty(party);
    }
 }

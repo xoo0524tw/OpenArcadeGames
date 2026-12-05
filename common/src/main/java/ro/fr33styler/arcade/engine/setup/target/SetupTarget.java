@@ -8,19 +8,19 @@ public enum SetupTarget {
    MAP("map"),
    TEMPLATE("template");
 
-   private static final Map<String, SetupTarget> c = Map.of("map", MAP, "template", TEMPLATE);
+   private static final Map<String, SetupTarget> map = Map.of("map", MAP, "template", TEMPLATE);
    private final String d;
    private static final SetupTarget[] e = {MAP, TEMPLATE};
 
-   SetupTarget(String var3) {
-      this.d = var3;
+   SetupTarget(String text) {
+      this.d = text;
    }
 
    public static Set<String> a() {
-      return c.keySet();
+      return map.keySet();
    }
 
-   public static SetupTarget a(String var0) {
-      return c.get(var0.toLowerCase(Locale.ROOT));
+   public static SetupTarget a(String text) {
+      return map.get(text.toLowerCase(Locale.ROOT));
    }
 }

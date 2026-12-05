@@ -9,11 +9,11 @@ public enum MiniWallsStage {
 
    private static final MiniWallsStage[] d = {WALLS_FALL, MID_GAME, DEATH_MATCH};
 
-   public String a(MiniWallsMessages var1) {
+   public String a(MiniWallsMessages miniWallsMessages) {
       return switch (this) {
-         case WALLS_FALL -> var1.ax();
-         case MID_GAME -> var1.ay();
-         case DEATH_MATCH -> var1.az();
+         case WALLS_FALL -> miniWallsMessages.getStageWallsFall();
+         case MID_GAME -> miniWallsMessages.getStageMidgame();
+         case DEATH_MATCH -> miniWallsMessages.getStageDeathmatch();
       };
    }
 }

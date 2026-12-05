@@ -9,25 +9,25 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class NpcStorage implements Configuration {
-   private final File a;
-   private final ConfigManager b;
+   private final File file;
+   private final ConfigManager configManager;
    @Setting("npcs")
-   private List<Location> c = new ArrayList<>();
+   private List<Location> npcs = new ArrayList<>();
 
-   public NpcStorage(ConfigManager var1, File var2) {
-      this.b = var1;
-      this.a = new File(var2, "npcs.yml");
+   public NpcStorage(ConfigManager configManager2, File file2) {
+      this.configManager = configManager2;
+      this.file = new File(file2, "npcs.yml");
    }
 
-   public List<Location> a() {
-      return this.c;
+   public List<Location> getNpcs() {
+      return this.npcs;
    }
 
    public void b() {
-      this.b.tryLoad(this, this.a);
+      this.configManager.tryLoad(this, this.file);
    }
 
    public void c() {
-      this.b.trySave(this, this.a);
+      this.configManager.trySave(this, this.file);
    }
 }

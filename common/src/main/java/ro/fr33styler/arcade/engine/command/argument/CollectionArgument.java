@@ -8,17 +8,17 @@ public class CollectionArgument extends StringArgument {
    private final Collection<String> a;
    private final String b;
 
-   public CollectionArgument(String var1, String var2, Collection<String> var3) {
-      super(var1);
-      this.b = var2;
-      this.a = var3;
+   public CollectionArgument(String text, String text2, Collection<String> collection) {
+      super(text);
+      this.b = text2;
+      this.a = collection;
    }
 
    @Override
-   public boolean isMatching(String var1) {
+   public boolean isMatching(String text) {
       if (this.b == null) {
-         for (String var3 : this.a) {
-            if (var3.equalsIgnoreCase(var1)) {
+         for (String text2 : this.a) {
+            if (text2.equalsIgnoreCase(text)) {
                return true;
             }
          }
@@ -30,15 +30,15 @@ public class CollectionArgument extends StringArgument {
    }
 
    @Override
-   public void getSuggestions(String var1, Collection<String> var2) {
-      for (String var4 : this.a) {
-         if (Strings.a(var4, var1, true)) {
-            var2.add(var4);
+   public void getSuggestions(String text, Collection<String> collection) {
+      for (String text2 : this.a) {
+         if (Strings.a(text2, text, true)) {
+            collection.add(text2);
          }
       }
 
       if (this.b != null) {
-         var2.add(this.b);
+         collection.add(this.b);
       }
    }
 }

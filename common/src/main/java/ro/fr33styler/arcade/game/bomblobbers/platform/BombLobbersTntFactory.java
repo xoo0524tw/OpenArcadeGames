@@ -6,5 +6,5 @@ import org.bukkit.entity.TNTPrimed;
 import org.bukkit.util.Vector;
 
 public interface BombLobbersTntFactory {
-   TNTPrimed a(Player var1, Color var2, Vector var3);
+   TNTPrimed spawnTnt(Player var1, Color var2, Vector var3);
 }

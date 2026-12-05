@@ -6,15 +6,15 @@ import ro.fr33styler.arcade.platform.version.VersionFactory;
 import org.bukkit.Server;
 
 public class BombLobbersV1_8_8TntFactorySelector implements VersionFactory<BombLobbersTntFactory> {
-   public String a() {
+   public String getVersionLabel() {
       return "1.8.8";
    }
 
-   public boolean a(String var1) {
+   public boolean supports(String var1) {
       return var1.equals("1.8.8") || var1.equals("1.8.9");
    }
 
-   public BombLobbersTntFactory a(Server var1) {
+   public BombLobbersTntFactory create(Server var1) {
       return new BombLobbersV1_8_8TntFactory();
    }
 }

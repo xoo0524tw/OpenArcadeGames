@@ -11,21 +11,21 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeContext;
 import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class EnumTypeToken implements TypeToken {
-   public Object serialize(TypeContext var1, Object var2) {
-      return ((Enum)var2).name();
+   public Object serialize(TypeContext typeContext, Object obj) {
+      return ((Enum)obj).name();
    }
 
-   public Object deserialize(TypeContext var1, Object var2) {
+   public Object deserialize(TypeContext typeContext, Object obj) {
       try {
-         Class var3 = ConfigurationReflection.a(var1.getField().getGenericType());
-         return Enum.valueOf(var3, var2.toString());
-      } catch (IllegalArgumentException var4) {
-         throw GenericTypeValidation.re$propagate(new InvalidConfigException("The enum is invalid!", var4));
+         Class clazz = ConfigurationReflection.a(typeContext.getField().getGenericType());
+         return Enum.valueOf(clazz, obj.toString());
+      } catch (IllegalArgumentException ex) {
+         throw GenericTypeValidation.re$propagate(new InvalidConfigException("The enum is invalid!", ex));
       }
    }
 
-   public boolean canModify(SettingField var1, Object var2) {
-      AllowedStrings var3 = (AllowedStrings)var1.getAnnotation(AllowedStrings.class);
-      return var3 == null || ArrayUtils.contains(var3.value(), ((Enum)var2).name());
+   public boolean canModify(SettingField settingField, Object obj) {
+      AllowedStrings allowedStrings = (AllowedStrings)settingField.getAnnotation(AllowedStrings.class);
+      return allowedStrings == null || ArrayUtils.contains(allowedStrings.value(), ((Enum)obj).name());
    }
 }

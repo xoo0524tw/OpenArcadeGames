@@ -4,37 +4,37 @@ import java.io.IOException;
 import java.io.InputStream;
 
 public class ClassResourceReader {
-   public static String a(Class<?> var0) {
-      return var0.getCanonicalName().replace('.', '/') + ".class";
+   public static String a(Class<?> clazz) {
+      return clazz.getCanonicalName().replace('.', '/') + ".class";
    }
 
-   public static int a(InputStream var0) {
+   public static int a(InputStream inputStream) {
       try {
-         return b(var0);
-      } catch (IOException var2) {
-         var2.printStackTrace();
+         return b(inputStream);
+      } catch (IOException ex) {
+         ex.printStackTrace();
          return -1;
       }
    }
 
-   private static int b(InputStream var0) throws IOException {
-      int var1 = 0;
-      boolean var2 = false;
+   private static int b(InputStream inputStream) throws IOException {
+      int index = 0;
+      boolean flag = false;
 
-      int var3;
-      while ((var3 = var0.read()) != -1) {
-         if (var3 == 45) {
-            var2 = true;
+      int index2;
+      while ((index2 = inputStream.read()) != -1) {
+         if (index2 == 45) {
+            flag = true;
          } else {
-            if (!Character.isDigit(var3)) {
+            if (!Character.isDigit(index2)) {
                break;
             }
 
-            var1 *= 10;
-            var1 += Character.getNumericValue(var3);
+            index *= 10;
+            index += Character.getNumericValue(index2);
          }
       }
 
-      return var2 ? -var1 : var1;
+      return flag ? -index : index;
    }
 }

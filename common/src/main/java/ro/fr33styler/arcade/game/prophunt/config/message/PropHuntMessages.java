@@ -12,115 +12,115 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class PropHuntMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String f = Strings.a("Prop Hunt");
+   private String displayName = Strings.a("Prop Hunt");
    @Setting("title-seekers-won")
-   private String g = Strings.a("&cSeekers WIN!");
+   private String titleSeekersWon = Strings.a("&cSeekers WIN!");
    @Setting("subtitle-seekers-won")
-   private String h = Strings.a("&eAll Hiders have been found!");
+   private String subtitleSeekersWon = Strings.a("&eAll Hiders have been found!");
    @Setting("title-hiders-won")
-   private String i = Strings.a("&bHiders WIN!");
+   private String titleHidersWon = Strings.a("&bHiders WIN!");
    @Setting("title-hiders-won-on-time")
-   private String j = Strings.a("&eThe Seekers ran out of time!");
+   private String titleHidersWonOnTime = Strings.a("&eThe Seekers ran out of time!");
    @Setting("title-hiders-won-on-quit")
-   private String k = Strings.a("&eAll Seekers have left!");
+   private String titleHidersWonOnQuit = Strings.a("&eAll Seekers have left!");
    @Setting("title-seeker-start")
-   private String l = Strings.a("&aYou are the Seeker!");
+   private String titleSeekerStart = Strings.a("&aYou are the Seeker!");
    @Setting("subtitle-seeker-start")
-   private Text m = TextParser.a("&aYou will be teleported in &e%grace_period%s&a!");
+   private Text subtitleSeekerStart = TextParser.a("&aYou will be teleported in &e%grace_period%s&a!");
    @Setting("subtitle-seeker-grace-period-expired")
-   private String n = Strings.a("&aYou can now kill the Hiders!");
+   private String subtitleSeekerGracePeriodExpired = Strings.a("&aYou can now kill the Hiders!");
    @Setting("ability-stun")
-   private String o = Strings.a("Stun");
+   private String abilityStun = Strings.a("Stun");
    @Setting("ability-camouflage")
-   private String p = Strings.a("Camouflage");
+   private String abilityCamouflage = Strings.a("Camouflage");
    @Setting("ability-explode")
-   private String q = Strings.a("Explode");
+   private String abilityExplode = Strings.a("Explode");
    @Setting("title-hider-start")
-   private String r = Strings.a("&bROLE: HIDER");
+   private String titleHiderStart = Strings.a("&bROLE: HIDER");
    @Setting("subtitle-hider-start")
-   private String s = Strings.a("&6Don't get caught by the Seeker!");
+   private String subtitleHiderStart = Strings.a("&6Don't get caught by the Seeker!");
    @Setting("title-hider-killed")
-   private String t = Strings.a("&cYou are now a Seeker!");
+   private String titleHiderKilled = Strings.a("&cYou are now a Seeker!");
    @Setting("subtitle-hider-killed")
-   private Text u = TextParser.a("&a%killer% &7discovered you!");
+   private Text subtitleHiderKilled = TextParser.a("&a%killer% &7discovered you!");
    @Setting("subtitle-hider-grace-period-expired")
-   private String v = Strings.a("&cThe Seeker is on the loose!");
+   private String subtitleHiderGracePeriodExpired = Strings.a("&cThe Seeker is on the loose!");
    @Setting("statistic-wins")
-   private String w = Strings.a("Wins");
+   private String statisticWins = Strings.a("Wins");
    @Setting("statistic-win-streak")
-   private String x = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.a("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String y = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
    @Setting("statistic-loses")
-   private String z = Strings.a("Loses");
+   private String statisticLoses = Strings.a("Loses");
    @Setting("statistic-hider-wins")
-   private String A = Strings.a("Hider Wins");
+   private String statisticHiderWins = Strings.a("Hider Wins");
    @Setting("statistic-seeker-wins")
-   private String B = Strings.a("Seeker Wins");
+   private String statisticSeekerWins = Strings.a("Seeker Wins");
    @Setting("team-hider")
-   private String C = Strings.a("Hider");
+   private String teamHider = Strings.a("Hider");
    @Setting("team-seeker")
-   private String D = Strings.a("Seeker");
+   private String teamSeeker = Strings.a("Seeker");
    @Setting("team-spectator")
-   private String E = Strings.a("Spectator");
+   private String teamSpectator = Strings.a("Spectator");
    @Setting("actionBarAbility")
-   private Text F = TextParser.a("&e&lLEFT CLICK&e to use &a%ability%   &e&lRIGHT CLICK a prop to swap!");
+   private Text actionbarability = TextParser.a("&e&lLEFT CLICK&e to use &a%ability%   &e&lRIGHT CLICK a prop to swap!");
    @Setting("actionBarAbilityCooldown")
-   private Text G = TextParser.a("&7LEFT CLICK to use %ability% (&c%ability_cooldown%&7) &e&lRIGHT CLICK a prop to swap!");
+   private Text actionbarabilitycooldown = TextParser.a("&7LEFT CLICK to use %ability% (&c%ability_cooldown%&7) &e&lRIGHT CLICK a prop to swap!");
    @Setting("hider-discovered-by-killer")
-   private Text H = TextParser.a("&7%player% was discovered by %killer%");
+   private Text hiderDiscoveredByKiller = TextParser.a("&7%player% was discovered by %killer%");
    @Setting("item-prop-stick")
-   private String I = Strings.a("&6Prop Stick");
+   private String itemPropStick = Strings.a("&6Prop Stick");
    @Setting("item-seeker-sword")
-   private String J = Strings.a("&cSeeker's Sword");
+   private String itemSeekerSword = Strings.a("&cSeeker's Sword");
    @Setting("item-seeker-bow")
-   private String K = Strings.a("&cSeeker's Bow");
+   private String itemSeekerBow = Strings.a("&cSeeker's Bow");
    @Setting("item-seeker-marking-tool")
-   private String L = Strings.a("&6Marking Tool");
+   private String itemSeekerMarkingTool = Strings.a("&6Marking Tool");
    @Setting("item-seeker-marking-tool-lore")
-   private List<String> M = Strings.a(new String[]{"&7Click to cycle marking a", "&7prop as &achecked&7,", "&csuspicious&7 or unmarked."});
+   private List<String> itemSeekerMarkingToolLore = Strings.a(new String[]{"&7Click to cycle marking a", "&7prop as &achecked&7,", "&csuspicious&7 or unmarked."});
    @Setting("heartbeat-1st")
-   private String N = Strings.a("&c(❤)");
+   private String heartbeat1st = Strings.a("&c(❤)");
    @Setting("heartbeat-2nd")
-   private String O = Strings.a("&c( ❤ )");
+   private String heartbeat2nd = Strings.a("&c( ❤ )");
    @Setting("mark-prop-checked")
-   private String P = Strings.a("&a◆ CHECKED");
+   private String markPropChecked = Strings.a("&a◆ CHECKED");
    @Setting("mark-prop-suspicious")
-   private String Q = Strings.a("&c◆ SUSPICIOUS");
+   private String markPropSuspicious = Strings.a("&c◆ SUSPICIOUS");
    @Setting("marked-as-checked")
-   private Text R = TextParser.a("&eYou marked &a%disguise% &eas &achecked&e. Remember, Hiders can swap what they are disguised as!");
+   private Text markedAsChecked = TextParser.a("&eYou marked &a%disguise% &eas &achecked&e. Remember, Hiders can swap what they are disguised as!");
    @Setting("marked-as-suspicious")
-   private Text S = TextParser.a("&eYou marked &a%disguise% &eas &csuspicious&e. Remember, Hiders can swap what they are disguised as!");
+   private Text markedAsSuspicious = TextParser.a("&eYou marked &a%disguise% &eas &csuspicious&e. Remember, Hiders can swap what they are disguised as!");
    @Setting("marked-as-node")
-   private Text T = TextParser.a("&eYou unmarked &a%disguise%");
+   private Text markedAsNode = TextParser.a("&eYou unmarked &a%disguise%");
    @Setting("prop-already-owned")
-   private Text U = TextParser.a("&cThat prop is already controlled by %owner%&c!");
+   private Text propAlreadyOwned = TextParser.a("&cThat prop is already controlled by %owner%&c!");
    @Setting("prop-disguised-as")
-   private Text V = TextParser.a("&aYou have disguised yourself as &e%disguise%&a!");
+   private Text propDisguisedAs = TextParser.a("&aYou have disguised yourself as &e%disguise%&a!");
    @Setting("ability-exploded-used-on-you")
-   private Text W = TextParser.a("&7%player% &cused &eExplode&c on you!");
+   private Text abilityExplodedUsedOnYou = TextParser.a("&7%player% &cused &eExplode&c on you!");
    @Setting("ability-exploded-used-by-you")
-   private String X = Strings.a("&aYou used &eExplode&a!");
+   private String abilityExplodedUsedByYou = Strings.a("&aYou used &eExplode&a!");
    @Setting("ability-exploded-no-hit")
-   private String Y = Strings.a("&cYou did not hit any Seekers with Explode!");
+   private String abilityExplodedNoHit = Strings.a("&cYou did not hit any Seekers with Explode!");
    @Setting("ability-exploded-you-hit")
-   private Text Z = TextParser.a("&aYou hit &c%hit%&a with &eExplode&a!");
+   private Text abilityExplodedYouHit = TextParser.a("&aYou hit &c%hit%&a with &eExplode&a!");
    @Setting("ability-stun-used-on-you")
-   private Text aa = TextParser.a("&7%player% &cused &eStun&c on you!");
+   private Text abilityStunUsedOnYou = TextParser.a("&7%player% &cused &eStun&c on you!");
    @Setting("ability-stunned-for")
-   private String ab = Strings.a("&cYou have been stunned for &e3s&c!");
+   private String abilityStunnedFor = Strings.a("&cYou have been stunned for &e3s&c!");
    @Setting("ability-stun-used-by-you")
-   private String ac = Strings.a("&aYou used &eStun&a!");
+   private String abilityStunUsedByYou = Strings.a("&aYou used &eStun&a!");
    @Setting("ability-stun-no-hit")
-   private String ad = Strings.a("&cYou did not hit any Seekers with Stun!");
+   private String abilityStunNoHit = Strings.a("&cYou did not hit any Seekers with Stun!");
    @Setting("ability-stun-you-hit")
-   private Text ae = TextParser.a("&aYou hit &c%hit%&a with &eStun&a!");
+   private Text abilityStunYouHit = TextParser.a("&aYou hit &c%hit%&a with &eStun&a!");
    @Setting("ability-cooldown")
-   private Text af = TextParser.a("&cPlease wait &e%ability_cooldown%s&c before using &e%ability%&c!");
+   private Text abilityCooldown = TextParser.a("&cPlease wait &e%ability_cooldown%s&c before using &e%ability%&c!");
    @Setting("hider-grace-period-timer")
-   private Text ag = TextParser.a("&cThe Seeker will be released in &e%grace_period%s&c!");
+   private Text hiderGracePeriodTimer = TextParser.a("&cThe Seeker will be released in &e%grace_period%s&c!");
    @Setting("hider-ability-explode-lore")
-   private List<String> ah = Strings.a(
+   private List<String> hiderAbilityExplodeLore = Strings.a(
       new String[]{
          "&7Ability: &aExplode",
          "  &8▪ &7Knockback nearby Seekers by",
@@ -131,7 +131,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("hider-ability-camouflage-lore")
-   private List<String> ai = Strings.a(
+   private List<String> hiderAbilityCamouflageLore = Strings.a(
       new String[]{
          "&7Ability: &aCamouflage",
          "  &8▪ &7Blend in with the map by",
@@ -144,7 +144,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("hider-ability-stun-lore")
-   private List<String> aj = Strings.a(
+   private List<String> hiderAbilityStunLore = Strings.a(
       new String[]{
          "&7Ability: &aStun",
          "  &8▪ &7Stun nearby Seekers, temporarily",
@@ -157,7 +157,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("hider-start")
-   private List<Text> ak = TextParser.a(
+   private List<Text> hiderStart = TextParser.a(
       new String[]{
          "&a%line%",
          "     &lProp Hunt",
@@ -175,7 +175,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("seeker-start")
-   private List<Text> al = TextParser.a(
+   private List<Text> seekerStart = TextParser.a(
       new String[]{
          "&a%line%",
          "     &lProp Hunt",
@@ -191,7 +191,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("ending-top")
-   private List<Text> am = TextParser.a(
+   private List<Text> endingTop = TextParser.a(
       new String[]{
          "&a%line%",
          "    &lProp Hunt",
@@ -206,7 +206,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> an = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.a(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -224,7 +224,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("material-names")
-   private Map<String, String> ao = new HashMap<>(
+   private Map<String, String> materialNames = new HashMap<>(
       Map.ofEntries(
          Map.entry("IRON_SWORD", "Iron Sword"),
          Map.entry("DIAMOND_SWORD", "Diamond Sword"),
@@ -254,8 +254,8 @@ public class PropHuntMessages extends BaseGameMessages {
    );
 
    public PropHuntMessages() {
-      this.d = TextParser.a("%team_color%[%team%] &7%player%&f: %message%");
-      this.c = TextParser.a(
+      this.chatInGame = TextParser.a("%team_color%[%team%] &7%player%&f: %message%");
+      this.statisticsView = TextParser.a(
          new String[]{
             "  ",
             "   &l%display_name% Statistics",
@@ -271,251 +271,251 @@ public class PropHuntMessages extends BaseGameMessages {
    }
 
    @Override
-   public String a() {
-      return this.f;
+   public String getDisplayName() {
+      return this.displayName;
    }
 
-   public String af() {
-      return this.g;
+   public String getTitleSeekersWon() {
+      return this.titleSeekersWon;
    }
 
-   public String ag() {
-      return this.h;
+   public String getSubtitleSeekersWon() {
+      return this.subtitleSeekersWon;
    }
 
-   public String ah() {
-      return this.n;
+   public String getSubtitleSeekerGracePeriodExpired() {
+      return this.subtitleSeekerGracePeriodExpired;
    }
 
-   public String ai() {
-      return this.o;
+   public String getAbilityStun() {
+      return this.abilityStun;
    }
 
-   public String aj() {
-      return this.p;
+   public String getAbilityCamouflage() {
+      return this.abilityCamouflage;
    }
 
-   public String ak() {
-      return this.q;
+   public String getAbilityExplode() {
+      return this.abilityExplode;
    }
 
-   public String al() {
-      return this.i;
+   public String getTitleHidersWon() {
+      return this.titleHidersWon;
    }
 
-   public String am() {
-      return this.j;
+   public String getTitleHidersWonOnTime() {
+      return this.titleHidersWonOnTime;
    }
 
-   public String an() {
-      return this.k;
+   public String getTitleHidersWonOnQuit() {
+      return this.titleHidersWonOnQuit;
    }
 
-   public String ao() {
-      return this.l;
+   public String getTitleSeekerStart() {
+      return this.titleSeekerStart;
    }
 
-   public Text ap() {
-      return this.m;
+   public Text getSubtitleSeekerStart() {
+      return this.subtitleSeekerStart;
    }
 
-   public String aq() {
-      return this.r;
+   public String getTitleHiderStart() {
+      return this.titleHiderStart;
    }
 
-   public String ar() {
-      return this.s;
+   public String getSubtitleHiderStart() {
+      return this.subtitleHiderStart;
    }
 
-   public String as() {
-      return this.t;
+   public String getTitleHiderKilled() {
+      return this.titleHiderKilled;
    }
 
-   public Text at() {
-      return this.u;
+   public Text getSubtitleHiderKilled() {
+      return this.subtitleHiderKilled;
    }
 
-   public String au() {
-      return this.v;
+   public String getSubtitleHiderGracePeriodExpired() {
+      return this.subtitleHiderGracePeriodExpired;
    }
 
-   public String av() {
-      return this.w;
+   public String getStatisticWins() {
+      return this.statisticWins;
    }
 
-   public String aw() {
-      return this.x;
+   public String getStatisticWinStreak() {
+      return this.statisticWinStreak;
    }
 
-   public String ax() {
-      return this.y;
+   public String getStatisticCurrentWinStreak() {
+      return this.statisticCurrentWinStreak;
    }
 
-   public String ay() {
-      return this.z;
+   public String getStatisticLoses() {
+      return this.statisticLoses;
    }
 
-   public String az() {
-      return this.A;
+   public String getStatisticHiderWins() {
+      return this.statisticHiderWins;
    }
 
-   public String aA() {
-      return this.B;
+   public String getStatisticSeekerWins() {
+      return this.statisticSeekerWins;
    }
 
-   public String aB() {
-      return this.C;
+   public String getTeamHider() {
+      return this.teamHider;
    }
 
-   public String aC() {
-      return this.D;
+   public String getTeamSeeker() {
+      return this.teamSeeker;
    }
 
-   public String aD() {
-      return this.E;
+   public String getTeamSpectator() {
+      return this.teamSpectator;
    }
 
-   public Text aE() {
-      return this.F;
+   public Text getActionbarability() {
+      return this.actionbarability;
    }
 
-   public Text aF() {
-      return this.G;
+   public Text getActionbarabilitycooldown() {
+      return this.actionbarabilitycooldown;
    }
 
-   public Text aG() {
-      return this.H;
+   public Text getHiderDiscoveredByKiller() {
+      return this.hiderDiscoveredByKiller;
    }
 
-   public String aH() {
-      return this.I;
+   public String getItemPropStick() {
+      return this.itemPropStick;
    }
 
-   public String aI() {
-      return this.J;
+   public String getItemSeekerSword() {
+      return this.itemSeekerSword;
    }
 
-   public String aJ() {
-      return this.K;
+   public String getItemSeekerBow() {
+      return this.itemSeekerBow;
    }
 
-   public String aK() {
-      return this.L;
+   public String getItemSeekerMarkingTool() {
+      return this.itemSeekerMarkingTool;
    }
 
-   public List<String> aL() {
-      return this.M;
+   public List<String> getItemSeekerMarkingToolLore() {
+      return this.itemSeekerMarkingToolLore;
    }
 
-   public String aM() {
-      return this.N;
+   public String getHeartbeat1st() {
+      return this.heartbeat1st;
    }
 
-   public String aN() {
-      return this.O;
+   public String getHeartbeat2nd() {
+      return this.heartbeat2nd;
    }
 
-   public String aO() {
-      return this.P;
+   public String getMarkPropChecked() {
+      return this.markPropChecked;
    }
 
-   public String aP() {
-      return this.Q;
+   public String getMarkPropSuspicious() {
+      return this.markPropSuspicious;
    }
 
-   public Text aQ() {
-      return this.R;
+   public Text getMarkedAsChecked() {
+      return this.markedAsChecked;
    }
 
-   public Text aR() {
-      return this.S;
+   public Text getMarkedAsSuspicious() {
+      return this.markedAsSuspicious;
    }
 
-   public Text aS() {
-      return this.T;
+   public Text getMarkedAsNode() {
+      return this.markedAsNode;
    }
 
-   public Text aT() {
-      return this.U;
+   public Text getPropAlreadyOwned() {
+      return this.propAlreadyOwned;
    }
 
-   public Text aU() {
-      return this.V;
+   public Text getPropDisguisedAs() {
+      return this.propDisguisedAs;
    }
 
-   public Text aV() {
-      return this.W;
+   public Text getAbilityExplodedUsedOnYou() {
+      return this.abilityExplodedUsedOnYou;
    }
 
-   public String aW() {
-      return this.X;
+   public String getAbilityExplodedUsedByYou() {
+      return this.abilityExplodedUsedByYou;
    }
 
-   public String aX() {
-      return this.Y;
+   public String getAbilityExplodedNoHit() {
+      return this.abilityExplodedNoHit;
    }
 
-   public Text aY() {
-      return this.Z;
+   public Text getAbilityExplodedYouHit() {
+      return this.abilityExplodedYouHit;
    }
 
-   public Text aZ() {
-      return this.aa;
+   public Text getAbilityStunUsedOnYou() {
+      return this.abilityStunUsedOnYou;
    }
 
-   public String ba() {
-      return this.ab;
+   public String getAbilityStunnedFor() {
+      return this.abilityStunnedFor;
    }
 
-   public String bb() {
-      return this.ac;
+   public String getAbilityStunUsedByYou() {
+      return this.abilityStunUsedByYou;
    }
 
-   public String bc() {
-      return this.ad;
+   public String getAbilityStunNoHit() {
+      return this.abilityStunNoHit;
    }
 
-   public Text bd() {
-      return this.ae;
+   public Text getAbilityStunYouHit() {
+      return this.abilityStunYouHit;
    }
 
-   public Text be() {
-      return this.af;
+   public Text getAbilityCooldown() {
+      return this.abilityCooldown;
    }
 
-   public Text bf() {
-      return this.ag;
+   public Text getHiderGracePeriodTimer() {
+      return this.hiderGracePeriodTimer;
    }
 
-   public List<String> bg() {
-      return this.ah;
+   public List<String> getHiderAbilityExplodeLore() {
+      return this.hiderAbilityExplodeLore;
    }
 
-   public List<String> bh() {
-      return this.ai;
+   public List<String> getHiderAbilityCamouflageLore() {
+      return this.hiderAbilityCamouflageLore;
    }
 
-   public List<String> bi() {
-      return this.aj;
+   public List<String> getHiderAbilityStunLore() {
+      return this.hiderAbilityStunLore;
    }
 
-   public List<Text> bj() {
-      return this.ak;
+   public List<Text> getHiderStart() {
+      return this.hiderStart;
    }
 
-   public List<Text> bk() {
-      return this.al;
+   public List<Text> getSeekerStart() {
+      return this.seekerStart;
    }
 
-   public List<Text> bl() {
-      return this.am;
+   public List<Text> getEndingTop() {
+      return this.endingTop;
    }
 
-   public List<Text> bm() {
-      return this.an;
+   public List<Text> getSidebarPlaying() {
+      return this.sidebarPlaying;
    }
 
-   public Map<String, String> bn() {
-      return this.ao;
+   public Map<String, String> getMaterialNames() {
+      return this.materialNames;
    }
 }

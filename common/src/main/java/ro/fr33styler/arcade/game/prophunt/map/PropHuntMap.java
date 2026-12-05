@@ -10,60 +10,60 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class PropHuntMap extends BaseGameMap {
    @Setting("spectator")
-   private Location a;
+   private Location spectator;
    @Setting("play-zone")
-   private Cuboid b;
+   private Cuboid playZone;
    @Setting("seeker-spawn")
-   private Location c;
+   private Location seekerSpawn;
    @Setting("seeker-grace-spawn")
-   private Location d;
+   private Location seekerGraceSpawn;
    @Setting("tool-spawns")
-   private List<Location> e = new ArrayList<>();
+   private List<Location> toolSpawns = new ArrayList<>();
    @Setting("block-spawns")
-   private List<Location> f = new ArrayList<>();
+   private List<Location> blockSpawns = new ArrayList<>();
 
    @Override
-   public String a() {
+   public String getMode() {
       return "PropHunt";
    }
 
-   public Location e() {
-      return this.a;
+   public Location getSpectator() {
+      return this.spectator;
    }
 
-   public void b(Location var1) {
-      this.a = var1;
+   public void setSpectator(Location spectator2) {
+      this.spectator = spectator2;
    }
 
-   public Cuboid f() {
-      return this.b;
+   public Cuboid getPlayZone() {
+      return this.playZone;
    }
 
-   public void b(Cuboid var1) {
-      this.b = var1;
+   public void setPlayZone(Cuboid playZone2) {
+      this.playZone = playZone2;
    }
 
-   public Location g() {
-      return this.c;
+   public Location getSeekerSpawn() {
+      return this.seekerSpawn;
    }
 
-   public void c(Location var1) {
-      this.c = var1;
+   public void setSeekerSpawn(Location seekerSpawn2) {
+      this.seekerSpawn = seekerSpawn2;
    }
 
-   public Location h() {
-      return this.d;
+   public Location getSeekerGraceSpawn() {
+      return this.seekerGraceSpawn;
    }
 
-   public void d(Location var1) {
-      this.d = var1;
+   public void setSeekerGraceSpawn(Location seekerGraceSpawn2) {
+      this.seekerGraceSpawn = seekerGraceSpawn2;
    }
 
-   public List<Location> i() {
-      return this.e;
+   public List<Location> getToolSpawns() {
+      return this.toolSpawns;
    }
 
-   public List<Location> j() {
-      return this.f;
+   public List<Location> getBlockSpawns() {
+      return this.blockSpawns;
    }
 }

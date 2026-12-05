@@ -8,11 +8,11 @@ import ro.fr33styler.arcade.api.engine.party.Party;
 
 public class RemoteParty implements Party {
    private final UUID a;
-   private final Set<UUID> b;
+   private final Set<UUID> set;
 
-   public RemoteParty(UUID var1, List<UUID> var2) {
-      this.a = var1;
-      this.b = new HashSet<>(var2);
+   public RemoteParty(UUID uuid, List<UUID> list) {
+      this.a = uuid;
+      this.set = new HashSet<>(list);
    }
 
    public UUID getLeader() {
@@ -20,6 +20,6 @@ public class RemoteParty implements Party {
    }
 
    public Set<UUID> getMembers() {
-      return this.b;
+      return this.set;
    }
 }

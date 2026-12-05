@@ -17,8 +17,8 @@ public class PartyAndFriendsManager implements PartyManager {
       return Bukkit.getPluginManager().isPluginEnabled("PartyAndFriends");
    }
 
-   public Party getParty(UUID var1) {
-      PlayerParty var2 = de.simonsator.partyandfriends.api.party.PartyManager.getInstance().getParty(var1);
-      return var2 == null ? null : new PartyAndFriendsParty(var2);
+   public Party getParty(UUID uuid) {
+      PlayerParty playerParty = de.simonsator.partyandfriends.api.party.PartyManager.getInstance().getParty(uuid);
+      return playerParty == null ? null : new PartyAndFriendsParty(playerParty);
    }
 }

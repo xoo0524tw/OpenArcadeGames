@@ -11,78 +11,78 @@ import ro.fr33styler.arcade.api.engine.util.Path;
 
 public class CommandNode {
    private final String a;
-   private final Path b;
-   private final Map<String, CommandNode> c = new TreeMap<>();
-   private final CommandRegistry d = new CommandRegistry();
+   private final Path path;
+   private final Map<String, CommandNode> map = new TreeMap<>();
+   private final CommandRegistry commandRegistry = new CommandRegistry();
 
-   CommandNode(String var1) {
-      this(var1, null);
+   CommandNode(String text) {
+      this(text, null);
    }
 
-   CommandNode(String var1, Path var2) {
-      this.a = var1;
-      this.b = var2;
+   CommandNode(String text, Path path2) {
+      this.a = text;
+      this.path = path2;
    }
 
    public String a() {
       return this.a;
    }
 
-   public Path b() {
-      return this.b;
+   public Path getPath() {
+      return this.path;
    }
 
-   public CommandRegistry c() {
-      return this.d;
+   public CommandRegistry getCommandRegistry() {
+      return this.commandRegistry;
    }
 
-   public void a(Collection<CommandNode> var1) {
-      var1.addAll(this.c.values());
+   public void a(Collection<CommandNode> collection) {
+      collection.addAll(this.map.values());
    }
 
-   public void a(Path var1, Path var2, CommandExecutor var3) {
-      if (var2 == null) {
-         this.d.a(var3);
+   public void a(Path path2, Path path3, CommandExecutor commandExecutor) {
+      if (path3 == null) {
+         this.commandRegistry.a(commandExecutor);
       } else {
-         CommandNode var4 = this.c.computeIfAbsent(var2.getNode(), var1x -> new CommandNode(var1x, var1));
-         var4.a(var1, var2.getChild(), var3);
+         CommandNode commandNode = this.map.computeIfAbsent(path3.getNode(), text -> new CommandNode(text, path2));
+         commandNode.a(path2, path3.getChild(), commandExecutor);
       }
    }
 
-   public boolean a(CommandSender var1, String var2, String[] var3, int var4) {
-      if (var3.length >= var4) {
-         CommandNode var5 = null;
-         if (var3.length > var4) {
-            var5 = this.c.get(var3[var4]);
+   public boolean a(CommandSender sender, String text, String[] texts, int index) {
+      if (texts.length >= index) {
+         CommandNode commandNode = null;
+         if (texts.length > index) {
+            commandNode = this.map.get(texts[index]);
          }
 
-         return var5 == null ? this.d.a(var1, var2, var3, var4) : var5.a(var1, var2, var3, var4 + 1);
+         return commandNode == null ? this.commandRegistry.a(sender, text, texts, index) : commandNode.a(sender, text, texts, index + 1);
       } else {
          return false;
       }
    }
 
-   public void a(CommandSender var1, List<String> var2, String[] var3, int var4) {
-      if (var3.length > var4) {
-         CommandNode var5 = this.c.get(var3[var4]);
-         if (var5 == null) {
-            this.b(var1, var2, var3, var4);
-            this.d.a(var1, var2, var3, var4);
+   public void a(CommandSender sender, List<String> list, String[] texts, int index) {
+      if (texts.length > index) {
+         CommandNode commandNode = this.map.get(texts[index]);
+         if (commandNode == null) {
+            this.b(sender, list, texts, index);
+            this.commandRegistry.a(sender, list, texts, index);
          } else {
-            var5.a(var1, var2, var3, var4 + 1);
+            commandNode.a(sender, list, texts, index + 1);
          }
       }
    }
 
-   private boolean a(CommandSender var1) {
-      for (CommandNode var3 : this.c.values()) {
-         if (var3.a(var1)) {
+   private boolean a(CommandSender sender) {
+      for (CommandNode commandNode : this.map.values()) {
+         if (commandNode.a(sender)) {
             return true;
          }
       }
 
-      for (CommandExecutor var5 : this.d) {
-         if ((!var5.isPlayerOnly() || var1 instanceof Player) && var5.hasPermission(var1)) {
+      for (CommandExecutor commandExecutor : this.commandRegistry) {
+         if ((!commandExecutor.isPlayerOnly() || sender instanceof Player) && commandExecutor.hasPermission(sender)) {
             return true;
          }
       }
@@ -90,11 +90,11 @@ public class CommandNode {
       return false;
    }
 
-   private void b(CommandSender var1, List<String> var2, String[] var3, int var4) {
-      if (var4 == var3.length - 1) {
-         for (CommandNode var6 : this.c.values()) {
-            if (var6.a(var1) && var6.a().startsWith(var3[var4])) {
-               var2.add(var6.a());
+   private void b(CommandSender sender, List<String> list, String[] texts, int index) {
+      if (index == texts.length - 1) {
+         for (CommandNode commandNode : this.map.values()) {
+            if (commandNode.a(sender) && commandNode.a().startsWith(texts[index])) {
+               list.add(commandNode.a());
             }
          }
       }

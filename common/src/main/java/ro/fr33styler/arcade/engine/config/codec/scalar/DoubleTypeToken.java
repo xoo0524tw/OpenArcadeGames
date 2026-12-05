@@ -9,29 +9,29 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeContext;
 import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class DoubleTypeToken implements TypeToken {
-   public Object serialize(TypeContext var1, Object var2) {
-      return var2;
+   public Object serialize(TypeContext typeContext, Object obj) {
+      return obj;
    }
 
-   public Object deserialize(TypeContext var1, Object var2) {
-      if (var2 instanceof String var6) {
+   public Object deserialize(TypeContext typeContext, Object obj) {
+      if (obj instanceof String var6) {
          try {
             return Double.valueOf(var6);
-         } catch (NumberFormatException var5) {
-            throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", var5));
+         } catch (NumberFormatException ex) {
+            throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", ex));
          }
       } else {
-         return var2 instanceof Number var3 ? var3.doubleValue() : var1.getField().get();
+         return obj instanceof Number var3 ? var3.doubleValue() : typeContext.getField().get();
       }
    }
 
-   public boolean canModify(SettingField var1, Object var2) {
-      BoundedDouble var3 = (BoundedDouble)var1.getAnnotation(BoundedDouble.class);
-      if (var3 == null) {
+   public boolean canModify(SettingField settingField, Object obj) {
+      BoundedDouble boundedDouble = (BoundedDouble)settingField.getAnnotation(BoundedDouble.class);
+      if (boundedDouble == null) {
          return true;
       }
 
-      double var4 = ((Number)var2).doubleValue();
-      return var3.min() <= var4 && var3.max() >= var4;
+      double doubleVal = ((Number)obj).doubleValue();
+      return boundedDouble.min() <= doubleVal && boundedDouble.max() >= doubleVal;
    }
 }

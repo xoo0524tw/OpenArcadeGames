@@ -10,34 +10,34 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class QuakeMap extends BaseGameMap {
    @Setting("spawns")
-   private List<Location> a = new ArrayList<>();
+   private List<Location> spawns = new ArrayList<>();
    @Setting("spectator")
-   private Location b;
+   private Location spectator;
    @Setting("play-zone")
-   private Cuboid c;
+   private Cuboid playZone;
 
    @Override
-   public String a() {
+   public String getMode() {
       return "Quake";
    }
 
-   public List<Location> e() {
-      return this.a;
+   public List<Location> getSpawns() {
+      return this.spawns;
    }
 
-   public Location f() {
-      return this.b;
+   public Location getSpectator() {
+      return this.spectator;
    }
 
-   public void b(Location var1) {
-      this.b = var1;
+   public void setSpectator(Location spectator2) {
+      this.spectator = spectator2;
    }
 
-   public Cuboid g() {
-      return this.c;
+   public Cuboid getPlayZone() {
+      return this.playZone;
    }
 
-   public void b(Cuboid var1) {
-      this.c = var1;
+   public void setPlayZone(Cuboid playZone2) {
+      this.playZone = playZone2;
    }
 }

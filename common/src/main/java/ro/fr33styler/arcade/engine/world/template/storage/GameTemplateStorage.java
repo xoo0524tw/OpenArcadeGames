@@ -14,49 +14,49 @@ import java.util.function.Supplier;
 import ro.fr33styler.arcade.api.engine.config.ConfigManager;
 
 public class GameTemplateStorage<M extends BaseGameMap> {
-   private final File a;
-   private final ConfigManager b;
+   private final File file;
+   private final ConfigManager configManager;
    private final Supplier<M> c;
 
-   public GameTemplateStorage(ConfigManager var1, File var2, Supplier<M> var3) {
-      this.b = var1;
-      this.a = new File(var2, "templates");
-      this.a.mkdirs();
-      this.c = var3;
+   public GameTemplateStorage(ConfigManager configManager2, File file2, Supplier<M> supplier) {
+      this.configManager = configManager2;
+      this.file = new File(file2, "templates");
+      this.file.mkdirs();
+      this.c = supplier;
    }
 
-   public GameTemplate<M> a(File var1) {
-      String var2 = var1.getName();
-      if (var1.isFile() && var2.endsWith(".template")) {
-         try (FileInputStream var3 = new FileInputStream(var1)) {
-            BaseGameMap var4 = this.c.get();
-            var4.a(var2.substring(0, var2.length() - ".template".length()));
-            GameTemplate var5 = new GameTemplate(var4.getId(), var4);
-            SharedCompression.a(this.b, var3.readAllBytes(), var5);
-            return var5;
-         } catch (IOException var9) {
-            this.b.getLogger().sendError(var9.getMessage());
+   public GameTemplate<M> a(File file2) {
+      String text = file2.getName();
+      if (file2.isFile() && text.endsWith(".template")) {
+         try (FileInputStream var3 = new FileInputStream(file2)) {
+            BaseGameMap baseGameMap = this.c.get();
+            baseGameMap.setId(text.substring(0, text.length() - ".template".length()));
+            GameTemplate gameTemplate = new GameTemplate(baseGameMap.getId(), baseGameMap);
+            SharedCompression.a(this.configManager, var3.readAllBytes(), gameTemplate);
+            return gameTemplate;
+         } catch (IOException ex) {
+            this.configManager.getLogger().sendError(ex.getMessage());
          }
       }
 
       return null;
    }
 
-   public void a(GameTemplate<? extends BaseGameMap> var1) {
-      File var2 = new File(this.a, var1.a() + ".template");
+   public void a(GameTemplate<? extends BaseGameMap> gameTemplate) {
+      File file2 = new File(this.file, gameTemplate.a() + ".template");
 
-      try (FileOutputStream var3 = new FileOutputStream(var2)) {
-         var3.write(SharedCompression.a(this.b, var1));
-      } catch (IOException var8) {
-         var8.printStackTrace();
+      try (FileOutputStream var3 = new FileOutputStream(file2)) {
+         var3.write(SharedCompression.a(this.configManager, gameTemplate));
+      } catch (IOException ex) {
+         ex.printStackTrace();
       }
    }
 
-   public void a(Consumer<GameTemplate<M>> var1) {
-      Files.a(this.a, var2 -> {
-         GameTemplate var3 = this.a(var2);
-         if (var3 != null) {
-            var1.accept(var3);
+   public void a(Consumer<GameTemplate<M>> consumer) {
+      Files.a(this.file, file2 -> {
+         GameTemplate gameTemplate = this.a(file2);
+         if (gameTemplate != null) {
+            consumer.accept(gameTemplate);
          }
       });
    }

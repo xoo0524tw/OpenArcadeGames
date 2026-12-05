@@ -10,25 +10,25 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class LeaderboardStorage implements Configuration {
-   private final ConfigManager a;
-   private final File b;
+   private final ConfigManager configManager;
+   private final File file;
    @Setting("leaderboards")
-   private Map<String, GameLeaderboardSettings> c = new HashMap<>();
+   private Map<String, GameLeaderboardSettings> leaderboards = new HashMap<>();
 
-   public LeaderboardStorage(ConfigManager var1, File var2) {
-      this.a = var1;
-      this.b = new File(var2, "leaderboards.yml");
+   public LeaderboardStorage(ConfigManager configManager2, File file2) {
+      this.configManager = configManager2;
+      this.file = new File(file2, "leaderboards.yml");
    }
 
-   public Map<String, GameLeaderboardSettings> a() {
-      return this.c;
+   public Map<String, GameLeaderboardSettings> getLeaderboards() {
+      return this.leaderboards;
    }
 
    public void b() {
-      this.a.tryLoad(this, this.b);
+      this.configManager.tryLoad(this, this.file);
    }
 
    public void c() {
-      this.a.trySave(this, this.b);
+      this.configManager.trySave(this, this.file);
    }
 }

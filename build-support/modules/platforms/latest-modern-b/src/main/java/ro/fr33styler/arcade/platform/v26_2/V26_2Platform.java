@@ -60,48 +60,48 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Team;
-import org.bukkit.scoreboard.Team.OptionStatus;
+import ro.fr33styler.arcade.platform.api.scoreboard.TeamVisibility;
 import ro.fr33styler.arcade.api.engine.command.Command;
 
 public class V26_2Platform implements ServerPlatform {
    private final V26_2NpcFactory a;
    private final V26_2PacketInterceptor b = new V26_2PacketInterceptor();
-   private static final Field c = Reflection.a(Mob.class, "goalSelector");
-   private static final Field d = Reflection.a(Mob.class, "targetSelector");
+   private static final Field c = Reflection.findFieldByName(Mob.class, "goalSelector");
+   private static final Field d = Reflection.findFieldByName(Mob.class, "targetSelector");
 
    V26_2Platform(Server var1) {
       this.a = new V26_2NpcFactory(var1);
    }
 
-   public V26_2NpcFactory a() {
+   public V26_2NpcFactory getNpcFactory() {
       return this.a;
    }
 
-   public V26_2PacketInterceptor b() {
+   public V26_2PacketInterceptor getPacketInterceptor() {
       return this.b;
    }
 
-   public void a(Player var1) {
+   public void sendHealthUpdate(Player var1) {
       var1.sendHealthUpdate();
    }
 
-   public void a(Player var1, Item var2) {
+   public void sendCollectItemAnimation(Player var1, Item var2) {
       ((CraftPlayer)var1)
          .getHandle()
          .connection
          .send(new ClientboundTakeItemEntityPacket(var2.getEntityId(), var1.getEntityId(), var2.getItemStack().getAmount()));
    }
 
-   public void a(Command var1) {
+   public void registerCommand(Command var1) {
       this.a(var1, var1.getCommand());
       var1.getAliases().forEach(var2 -> this.a(var1, var2));
    }
 
-   public void b(Command var1) {
+   public void unregisterCommand(Command var1) {
       RootCommandNode var2 = this.e().getDispatcher().getRoot();
       var2.removeCommand(var1.getCommand());
       var1.getAliases().forEach(var2::removeCommand);
-      BukkitCommands.b(var1);
+      BukkitCommands.unregisterCommand(var1);
    }
 
    private Commands e() {
@@ -139,26 +139,26 @@ public class V26_2Platform implements ServerPlatform {
             return 1;
          });
       LiteralCommandNode var4 = var3.build();
-      if (!ServerVersion.d) {
-         BukkitCommands.a(new VanillaCommandWrapper(this.e(), var4));
+      if (!ServerVersion.IS_PAPER) {
+         BukkitCommands.registerBukkitCommand(new VanillaCommandWrapper(this.e(), var4));
       }
 
       this.e().getDispatcher().getRoot().addChild(var4);
    }
 
-   public double b(Player var1) {
+   public double getWaypointReceiveRange(Player var1) {
       AttributeInstance var2 = var1.getAttribute(Attribute.WAYPOINT_RECEIVE_RANGE);
       return var2 == null ? 0.0 : var2.getBaseValue();
    }
 
-   public void a(Player var1, double var2) {
+   public void setWaypointReceiveRange(Player var1, double var2) {
       AttributeInstance var4 = var1.getAttribute(Attribute.WAYPOINT_RECEIVE_RANGE);
       if (var4 != null) {
          var4.setBaseValue(var2);
       }
    }
 
-   public void a(Block var1, Material var2) {
+   public void setBlock(Block var1, Material var2) {
       CraftBlock var3 = (CraftBlock)var1;
       ServerLevel var4 = var3.getCraftWorld().getHandle();
       BlockState var5 = CraftMagicNumbers.getBlock(var2).defaultBlockState();
@@ -166,11 +166,11 @@ public class V26_2Platform implements ServerPlatform {
       var4.sendBlockUpdated(var3.getPosition(), var4.getBlockState(var3.getPosition()), var5, 0);
    }
 
-   public HologramEntity a(World var1, double var2, double var4, double var6) {
+   public HologramEntity createHologram(World var1, double var2, double var4, double var6) {
       return new V26_2HologramEntity(((CraftWorld)var1).getHandle(), var2, var4, var6);
    }
 
-   public boolean a(Block var1, double var2, double var4, double var6) {
+   public boolean isInsideBlockHitbox(Block var1, double var2, double var4, double var6) {
       CraftBlock var8 = (CraftBlock)var1;
       ServerLevel var9 = var8.getCraftWorld().getHandle();
       VoxelShape var10 = var9.getBlockState(var8.getPosition()).getShape(var9, var8.getPosition());
@@ -190,7 +190,7 @@ public class V26_2Platform implements ServerPlatform {
       return var17.booleanValue();
    }
 
-   public void a(Player var1, boolean var2, Score var3, int var4) {
+   public void sendScorePacket(Player var1, boolean var2, Score var3, int var4) {
       if (var2) {
          ((CraftPlayer)var1).getHandle().connection.send(new ClientboundResetScorePacket(var3.getEntry(), var3.getObjective().getName()));
       } else {
@@ -201,7 +201,7 @@ public class V26_2Platform implements ServerPlatform {
       }
    }
 
-   public void a(Player var1, Team var2, String var3, String var4, OptionStatus var5) {
+   public void sendTeamPacket(Player var1, Team var2, String var3, String var4, TeamVisibility var5) {
       if (var1.getScoreboard() == var2.getScoreboard()) {
          CraftPlayer var6 = (CraftPlayer)var1;
          PlayerTeam var7 = var6.getScoreboard().getHandle().getPlayerTeam(var2.getName());

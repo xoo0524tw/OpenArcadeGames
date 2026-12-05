@@ -7,7 +7,7 @@ public class LeakMarkerProbe {
    private static boolean b;
    private static final int[] c = new int[]{76, 101, 97, 107};
 
-   public static boolean a(Plugin var0) {
+   public static boolean a(Plugin plugin) {
       return true;
    }
 }

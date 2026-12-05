@@ -4,21 +4,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class IntegrationManager {
-   private final List<PluginIntegration> a = new ArrayList<>();
+   private final List<PluginIntegration> list = new ArrayList<>();
 
-   public void a(PluginIntegration var1) {
-      this.a.add(var1);
-      if (var1.a()) {
-         var1.b();
-         var1.a(true);
+   public void a(PluginIntegration pluginIntegration) {
+      this.list.add(pluginIntegration);
+      if (pluginIntegration.a()) {
+         pluginIntegration.b();
+         pluginIntegration.a(true);
       }
    }
 
    public void a() {
-      for (PluginIntegration var2 : this.a) {
-         if (var2.d()) {
-            var2.c();
-            var2.a(false);
+      for (PluginIntegration pluginIntegration : this.list) {
+         if (pluginIntegration.d()) {
+            pluginIntegration.c();
+            pluginIntegration.a(false);
          }
       }
    }

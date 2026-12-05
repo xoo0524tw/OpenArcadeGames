@@ -6,28 +6,28 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class RemoteJoinSettings implements Configuration {
    @Setting("kick-player-on-leave")
-   private boolean a;
+   private boolean kickPlayerOnLeave;
    @Setting("server-type")
    @AllowedStrings({"Hub", "Server"})
-   private String b = "Hub";
+   private String serverType = "Hub";
    @Setting("Hub")
-   private RemoteAddress c = new RemoteAddress();
+   private RemoteAddress hub = new RemoteAddress();
    @Setting("Server")
-   private GameServerSettings d = new GameServerSettings();
+   private GameServerSettings server = new GameServerSettings();
 
-   public boolean a() {
-      return this.a;
+   public boolean isKickPlayerOnLeave() {
+      return this.kickPlayerOnLeave;
    }
 
-   public String b() {
-      return this.b;
+   public String getServerType() {
+      return this.serverType;
    }
 
-   public RemoteAddress c() {
-      return this.c;
+   public RemoteAddress getHub() {
+      return this.hub;
    }
 
-   public GameServerSettings d() {
-      return this.d;
+   public GameServerSettings getServer() {
+      return this.server;
    }
 }

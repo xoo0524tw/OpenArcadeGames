@@ -11,36 +11,36 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeContext;
 import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class LocationTypeToken implements TypeToken {
-   public Object serialize(TypeContext var1, Object var2) {
-      Location var3 = (Location)var2;
-      String var4 = Strings.a(var3.getX(), 2);
-      String var5 = Strings.a(var3.getY(), 2);
-      String var6 = Strings.a(var3.getZ(), 2);
-      String var7 = Strings.a(var3.getYaw(), 2);
-      String var8 = Strings.a(var3.getPitch(), 2);
-      return var3.getWorld().getName() + "," + var4 + "," + var5 + "," + var6 + "," + var7 + "," + var8;
+   public Object serialize(TypeContext typeContext, Object obj) {
+      Location location = (Location)obj;
+      String text = Strings.a(location.getX(), 2);
+      String text2 = Strings.a(location.getY(), 2);
+      String text3 = Strings.a(location.getZ(), 2);
+      String text4 = Strings.a(location.getYaw(), 2);
+      String text5 = Strings.a(location.getPitch(), 2);
+      return location.getWorld().getName() + "," + text + "," + text2 + "," + text3 + "," + text4 + "," + text5;
    }
 
-   public Object deserialize(TypeContext var1, Object var2) {
-      String[] var3 = var2.toString().split(",");
-      if (var3.length != 6) {
+   public Object deserialize(TypeContext typeContext, Object obj) {
+      String[] texts = obj.toString().split(",");
+      if (texts.length != 6) {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("Must have 6 elements!"));
       }
 
-      World var4 = Bukkit.getWorld(var3[0]);
-      if (var4 == null) {
+      World world = Bukkit.getWorld(texts[0]);
+      if (world == null) {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("The world is invalid!"));
       }
 
       try {
-         double var5 = Double.parseDouble(var3[1]);
-         double var7 = Double.parseDouble(var3[2]);
-         double var9 = Double.parseDouble(var3[3]);
-         float var11 = Float.parseFloat(var3[4]);
-         float var12 = Float.parseFloat(var3[5]);
-         return new Location(var4, var5, var7, var9, var11, var12);
-      } catch (NumberFormatException var13) {
-         throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", var13));
+         double doubleVal = Double.parseDouble(texts[1]);
+         double doubleVal2 = Double.parseDouble(texts[2]);
+         double doubleVal3 = Double.parseDouble(texts[3]);
+         float floatVal = Float.parseFloat(texts[4]);
+         float floatVal2 = Float.parseFloat(texts[5]);
+         return new Location(world, doubleVal, doubleVal2, doubleVal3, floatVal, floatVal2);
+      } catch (NumberFormatException ex) {
+         throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", ex));
       }
    }
 }

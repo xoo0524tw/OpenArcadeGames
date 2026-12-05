@@ -46,7 +46,7 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Team;
-import org.bukkit.scoreboard.Team.OptionStatus;
+import ro.fr33styler.arcade.platform.api.scoreboard.TeamVisibility;
 import ro.fr33styler.arcade.api.engine.command.Command;
 
 public class V1_19_4Platform implements ServerPlatform {
@@ -57,32 +57,32 @@ public class V1_19_4Platform implements ServerPlatform {
       this.a = new V1_19_4NpcFactory(var1);
    }
 
-   public V1_19_4NpcFactory a() {
+   public V1_19_4NpcFactory getNpcFactory() {
       return this.a;
    }
 
-   public V1_19_4PacketInterceptor b() {
+   public V1_19_4PacketInterceptor getPacketInterceptor() {
       return this.b;
    }
 
-   public void a(Player var1) {
+   public void sendHealthUpdate(Player var1) {
       ((CraftPlayer)var1).sendHealthUpdate();
    }
 
-   public void a(Player var1, Item var2) {
+   public void sendCollectItemAnimation(Player var1, Item var2) {
       ((CraftPlayer)var1).getHandle().b.a(new PacketPlayOutCollect(var2.getEntityId(), var1.getEntityId(), var2.getItemStack().getAmount()));
    }
 
-   public void a(Command var1) {
+   public void registerCommand(Command var1) {
       this.a(var1, var1.getCommand());
       var1.getAliases().forEach(var2 -> this.a(var1, var2));
    }
 
-   public void b(Command var1) {
+   public void unregisterCommand(Command var1) {
       RootCommandNode var2 = this.e().a().getRoot();
       var2.removeCommand(var1.getCommand());
       var1.getAliases().forEach(var2::removeCommand);
-      BukkitCommands.b(var1);
+      BukkitCommands.unregisterCommand(var1);
    }
 
    private CommandDispatcher e() {
@@ -120,22 +120,22 @@ public class V1_19_4Platform implements ServerPlatform {
             return 1;
          });
       LiteralCommandNode var4 = var3.build();
-      BukkitCommands.a(new VanillaCommandWrapper(this.e(), var4));
+      BukkitCommands.registerBukkitCommand(new VanillaCommandWrapper(this.e(), var4));
       this.e().a().getRoot().addChild(var4);
    }
 
-   public void a(Block var1, Material var2) {
+   public void setBlock(Block var1, Material var2) {
       CraftBlock var3 = (CraftBlock)var1;
       IBlockData var4 = CraftMagicNumbers.getBlock(var2).o();
       ((CraftChunk)var1.getChunk()).getHandle(ChunkStatus.o).a(var3.getPosition(), var4, false);
       var3.getCraftWorld().getHandle().a(var3.getPosition(), var3.getNMS(), var4, 0);
    }
 
-   public HologramEntity a(World var1, double var2, double var4, double var6) {
+   public HologramEntity createHologram(World var1, double var2, double var4, double var6) {
       return new V1_19_4HologramEntity(((CraftWorld)var1).getHandle(), var2, var4, var6);
    }
 
-   public boolean a(Block var1, double var2, double var4, double var6) {
+   public boolean isInsideBlockHitbox(Block var1, double var2, double var4, double var6) {
       CraftBlock var8 = (CraftBlock)var1;
       VoxelShape var9 = var8.getNMS().j(var8.getCraftWorld().getHandle(), var8.getPosition());
       if (var9.b()) {
@@ -154,12 +154,12 @@ public class V1_19_4Platform implements ServerPlatform {
       return var16.booleanValue();
    }
 
-   public void a(Player var1, boolean var2, Score var3, int var4) {
+   public void sendScorePacket(Player var1, boolean var2, Score var3, int var4) {
       Action var5 = var2 ? Action.b : Action.a;
       ((CraftPlayer)var1).getHandle().b.a(new PacketPlayOutScoreboardScore(var5, var3.getObjective().getName(), var3.getEntry(), var4));
    }
 
-   public void a(Player var1, Team var2, String var3, String var4, OptionStatus var5) {
+   public void sendTeamPacket(Player var1, Team var2, String var3, String var4, TeamVisibility var5) {
       if (var1.getScoreboard() == var2.getScoreboard()) {
          EntityPlayer var6 = ((CraftPlayer)var1).getHandle();
          ScoreboardTeam var7 = var6.fY().f(var2.getName());

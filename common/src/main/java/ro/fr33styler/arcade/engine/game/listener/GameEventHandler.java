@@ -5,5 +5,5 @@ import ro.fr33styler.arcade.engine.game.action.GameAction;
 import java.util.Set;
 
 public interface GameEventHandler {
-   Set<GameAction> a();
+   Set<GameAction> getBlockedActions();
 }

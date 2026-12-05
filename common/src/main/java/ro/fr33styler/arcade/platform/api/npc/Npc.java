@@ -4,11 +4,11 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 public interface Npc {
-   int a();
+   int getEntityId();
 
-   Location b();
+   Location getLocation();
 
-   void a(Player var1, boolean var2);
+   void setVisible(Player var1, boolean var2);
 
-   void a(Player var1);
+   void removeFromTabList(Player var1);
 }

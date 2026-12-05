@@ -4,27 +4,27 @@ import ro.fr33styler.arcade.engine.game.map.BaseGameMap;
 
 public class GameTemplate<M extends BaseGameMap> {
    private final String a;
-   private final M b;
+   private final M map;
    private byte[] c;
 
-   public GameTemplate(String var1, M var2) {
-      this.a = var1;
-      this.b = (M)var2;
+   public GameTemplate(String text, M baseGameMap) {
+      this.a = text;
+      this.map = (M)baseGameMap;
    }
 
    public String a() {
       return this.a;
    }
 
-   public M b() {
-      return this.b;
+   public M getMap() {
+      return this.map;
    }
 
    public byte[] c() {
       return this.c;
    }
 
-   public void a(byte[] var1) {
-      this.c = var1;
+   public void a(byte[] byteVals) {
+      this.c = byteVals;
    }
 }

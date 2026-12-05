@@ -10,8 +10,8 @@ import ro.fr33styler.arcade.api.engine.party.Party;
 public class PartyAndFriendsParty implements Party {
    private final PlayerParty a;
 
-   public PartyAndFriendsParty(PlayerParty var1) {
-      this.a = var1;
+   public PartyAndFriendsParty(PlayerParty playerParty) {
+      this.a = playerParty;
    }
 
    public UUID getLeader() {
@@ -19,12 +19,12 @@ public class PartyAndFriendsParty implements Party {
    }
 
    public Collection<UUID> getMembers() {
-      HashSet var1 = new HashSet();
+      HashSet set = new HashSet();
 
-      for (OnlinePAFPlayer var3 : this.a.getPlayers()) {
-         var1.add(var3.getUniqueId());
+      for (OnlinePAFPlayer onlinePAFPlayer : this.a.getPlayers()) {
+         set.add(onlinePAFPlayer.getUniqueId());
       }
 
-      return var1;
+      return set;
    }
 }

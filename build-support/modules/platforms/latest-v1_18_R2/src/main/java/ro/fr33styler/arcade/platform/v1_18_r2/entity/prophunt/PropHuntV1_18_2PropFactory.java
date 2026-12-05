@@ -10,11 +10,11 @@ import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.inventory.ItemStack;
 
 public class PropHuntV1_18_2PropFactory implements PropHuntPropFactory {
-   public Particle a() {
+   public Particle getDisguiseParticle() {
       return Particle.VILLAGER_HAPPY;
    }
 
-   public PropHuntProp a(PropHuntPropType var1, ItemStack var2, Location var3) {
+   public PropHuntProp createProp(PropHuntPropType var1, ItemStack var2, Location var3) {
       PropHuntV1_18_2PropEntity var4 = new PropHuntV1_18_2PropEntity(var1, var2, var3);
       var4.s.addFreshEntity(var4, SpawnReason.CUSTOM);
       return var4;

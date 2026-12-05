@@ -11,33 +11,33 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class BombLobbersMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String f = Strings.a("Bomb Lobbers");
+   private String displayName = Strings.a("Bomb Lobbers");
    @Setting("title-won")
-   private String g = Strings.a("&aYOU WON!");
+   private String titleWon = Strings.a("&aYOU WON!");
    @Setting("title-lost")
-   private String h = Strings.a("&cYOU LOST!");
+   private String titleLost = Strings.a("&cYOU LOST!");
    @Setting("statistic-wins")
-   private String i = Strings.a("Wins");
+   private String statisticWins = Strings.a("Wins");
    @Setting("statistic-win-streak")
-   private String j = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.a("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String k = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
    @Setting("statistic-loses")
-   private String l = Strings.a("Loses");
+   private String statisticLoses = Strings.a("Loses");
    @Setting("statistic-kills")
-   private String m = Strings.a("Kills");
+   private String statisticKills = Strings.a("Kills");
    @Setting("team-red")
-   private String n = Strings.a("Red");
+   private String teamRed = Strings.a("Red");
    @Setting("team-blue")
-   private String o = Strings.a("Blue");
+   private String teamBlue = Strings.a("Blue");
    @Setting("team-spectator")
-   private String p = Strings.a("Spectator");
+   private String teamSpectator = Strings.a("Spectator");
    @Setting("player-killed")
-   private Text q = TextParser.a("&a%player% &ewas killed by %killer%!");
+   private Text playerKilled = TextParser.a("&a%player% &ewas killed by %killer%!");
    @Setting("player-killed-by-border")
-   private Text r = TextParser.a("%player% &ewas killed by the border!");
+   private Text playerKilledByBorder = TextParser.a("%player% &ewas killed by the border!");
    @Setting("start")
-   private List<Text> s = TextParser.a(
+   private List<Text> start = TextParser.a(
       new String[]{
          "&a%line%",
          "     &lBomb Lobbers",
@@ -49,7 +49,7 @@ public class BombLobbersMessages extends BaseGameMessages {
       }
    );
    @Setting("ending-top")
-   private List<Text> t = TextParser.a(
+   private List<Text> endingTop = TextParser.a(
       new String[]{
          "&a%line%",
          "    &lBomb Lobbers",
@@ -62,7 +62,7 @@ public class BombLobbersMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> u = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.a(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -79,75 +79,75 @@ public class BombLobbersMessages extends BaseGameMessages {
    );
 
    public BombLobbersMessages() {
-      this.d = TextParser.a("%team_color%[%team%] &7%player%&f: %message%");
-      this.b = new ArrayList<>(TextParser.a(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
-      this.c = TextParser.a(
+      this.chatInGame = TextParser.a("%team_color%[%team%] &7%player%&f: %message%");
+      this.spectatorTargetLore = new ArrayList<>(TextParser.a(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
+      this.statisticsView = TextParser.a(
          new String[]{"  ", "   &l%display_name% Statistics", "  ", " Wins&a: %wins%", " Loses&a: %loses%", " Played&a: %played%", " Kills&a: %kills%", " "}
       );
    }
 
    @Override
-   public String a() {
-      return this.f;
+   public String getDisplayName() {
+      return this.displayName;
    }
 
-   public String af() {
-      return this.g;
+   public String getTitleWon() {
+      return this.titleWon;
    }
 
-   public String ag() {
-      return this.h;
+   public String getTitleLost() {
+      return this.titleLost;
    }
 
-   public String ah() {
-      return this.i;
+   public String getStatisticWins() {
+      return this.statisticWins;
    }
 
-   public String ai() {
-      return this.j;
+   public String getStatisticWinStreak() {
+      return this.statisticWinStreak;
    }
 
-   public String aj() {
-      return this.k;
+   public String getStatisticCurrentWinStreak() {
+      return this.statisticCurrentWinStreak;
    }
 
-   public String ak() {
-      return this.l;
+   public String getStatisticLoses() {
+      return this.statisticLoses;
    }
 
-   public String al() {
-      return this.m;
+   public String getStatisticKills() {
+      return this.statisticKills;
    }
 
-   public String am() {
-      return this.n;
+   public String getTeamRed() {
+      return this.teamRed;
    }
 
-   public String an() {
-      return this.o;
+   public String getTeamBlue() {
+      return this.teamBlue;
    }
 
-   public String ao() {
-      return this.p;
+   public String getTeamSpectator() {
+      return this.teamSpectator;
    }
 
-   public Text ap() {
-      return this.q;
+   public Text getPlayerKilled() {
+      return this.playerKilled;
    }
 
-   public Text aq() {
-      return this.r;
+   public Text getPlayerKilledByBorder() {
+      return this.playerKilledByBorder;
    }
 
-   public List<Text> ar() {
-      return this.s;
+   public List<Text> getStart() {
+      return this.start;
    }
 
-   public List<Text> as() {
-      return this.t;
+   public List<Text> getEndingTop() {
+      return this.endingTop;
    }
 
-   public List<Text> at() {
-      return this.u;
+   public List<Text> getSidebarPlaying() {
+      return this.sidebarPlaying;
    }
 }

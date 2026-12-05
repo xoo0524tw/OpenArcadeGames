@@ -11,49 +11,49 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class SignStorage implements Configuration {
-   private final File a;
-   private final ConfigManager b;
+   private final File file;
+   private final ConfigManager configManager;
    @Setting("quick-join-signs")
-   private List<Block> c = new ArrayList<>();
+   private List<Block> quickJoinSigns = new ArrayList<>();
    @Setting("signs")
-   private Map<String, GameSignSettings> d = new HashMap<>();
+   private Map<String, GameSignSettings> signs = new HashMap<>();
 
-   public SignStorage(ConfigManager var1, File var2) {
-      this.b = var1;
-      this.a = new File(var2, "signs.yml");
+   public SignStorage(ConfigManager configManager2, File file2) {
+      this.configManager = configManager2;
+      this.file = new File(file2, "signs.yml");
    }
 
-   public Map<String, GameSignSettings> a() {
-      return this.d;
+   public Map<String, GameSignSettings> getSigns() {
+      return this.signs;
    }
 
-   public void a(Block var1, String var2) {
-      this.a(var1);
-      int var3 = 0;
+   public void a(Block block, String text) {
+      this.a(block);
+      int index = 0;
 
-      while (this.d.containsKey(String.valueOf(var3))) {
-         var3++;
+      while (this.signs.containsKey(String.valueOf(index))) {
+         index++;
       }
 
-      GameSignSettings var4 = new GameSignSettings();
-      var4.a(var1);
-      var4.a(var2);
-      this.d.put(String.valueOf(var3), var4);
+      GameSignSettings gameSignSettings = new GameSignSettings();
+      gameSignSettings.setBlock(block);
+      gameSignSettings.setId(text);
+      this.signs.put(String.valueOf(index), gameSignSettings);
    }
 
-   public boolean a(Block var1) {
-      return this.d.values().removeIf(var1x -> var1x.a().equals(var1));
+   public boolean a(Block block) {
+      return this.signs.values().removeIf(gameSignSettings -> gameSignSettings.getBlock().equals(block));
    }
 
-   public List<Block> b() {
-      return this.c;
+   public List<Block> getQuickJoinSigns() {
+      return this.quickJoinSigns;
    }
 
    public void c() {
-      this.b.tryLoad(this, this.a);
+      this.configManager.tryLoad(this, this.file);
    }
 
    public void d() {
-      this.b.trySave(this, this.a);
+      this.configManager.trySave(this, this.file);
    }
 }

@@ -8,14 +8,14 @@ import java.util.function.BiConsumer;
 import org.bukkit.entity.Player;
 
 public abstract class LeaderboardSource {
-   private final GameLeaderboardSettings a;
+   private final GameLeaderboardSettings settings;
 
-   public LeaderboardSource(GameLeaderboardSettings var1) {
-      this.a = var1;
+   public LeaderboardSource(GameLeaderboardSettings settings2) {
+      this.settings = settings2;
    }
 
-   public GameLeaderboardSettings a() {
-      return this.a;
+   public GameLeaderboardSettings getSettings() {
+      return this.settings;
    }
 
    public abstract String b();

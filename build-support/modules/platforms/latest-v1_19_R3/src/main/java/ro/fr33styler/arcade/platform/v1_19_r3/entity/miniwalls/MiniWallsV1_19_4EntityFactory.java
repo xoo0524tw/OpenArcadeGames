@@ -16,15 +16,15 @@ import org.bukkit.entity.WitherSkull;
 import org.bukkit.util.Vector;
 
 public class MiniWallsV1_19_4EntityFactory implements MiniWallsEntityFactory {
-   public Wither a(Location var1, Predicate<LivingEntity> var2, Runnable var3) {
+   public Wither spawnWither(Location var1, Predicate<LivingEntity> var2, Runnable var3) {
       return (Wither)new MiniWallsV1_19_4Wither(var1, var2, var3).getBukkitEntity();
    }
 
-   public Arrow a(Player var1, Color var2, Vector var3, Predicate<Entity> var4) {
+   public Arrow spawnArrow(Player var1, Color var2, Vector var3, Predicate<Entity> var4) {
       return (Arrow)new MiniWallsV1_19_4Arrow(((CraftPlayer)var1).getHandle(), var2, var3, var4).getBukkitEntity();
    }
 
-   public WitherSkull a(Wither var1, Vector var2, Predicate<Entity> var3) {
+   public WitherSkull spawnWitherSkull(Wither var1, Vector var2, Predicate<Entity> var3) {
       return (WitherSkull)new MiniWallsV1_19_4WitherSkull(((CraftWither)var1).getHandle(), var2, var3).getBukkitEntity();
    }
 }

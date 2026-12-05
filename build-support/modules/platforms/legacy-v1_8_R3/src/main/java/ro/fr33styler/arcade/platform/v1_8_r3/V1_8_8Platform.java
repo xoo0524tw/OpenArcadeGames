@@ -65,14 +65,14 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
-import org.bukkit.scoreboard.NameTagVisibility;
+import ro.fr33styler.arcade.platform.api.scoreboard.TeamVisibility;
 import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Team;
 
 public class V1_8_8Platform implements ServerPlatform {
    private static final Map<Class<?>, String> a;
    private static final Map<Class<?>, Integer> b;
-   private final Field c = Reflection.a(Entity.class, "invulnerable");
+   private final Field c = Reflection.findFieldByName(Entity.class, "invulnerable");
    private final V1_8_8NpcFactory d;
    private final V1_8_8PacketInterceptor e;
    private final Set<Material> f = new HashSet<>(
@@ -104,51 +104,51 @@ public class V1_8_8Platform implements ServerPlatform {
          Material.YELLOW_FLOWER
       )
    );
-   private final Field g = Reflection.a(Chunk.class, "f");
+   private final Field g = Reflection.findFieldByName(Chunk.class, "f");
 
    V1_8_8Platform(Server var1) {
       this.e = new V1_8_8PacketInterceptor();
       this.d = new V1_8_8NpcFactory(var1);
    }
 
-   public V1_8_8NpcFactory a() {
+   public V1_8_8NpcFactory getNpcFactory() {
       return this.d;
    }
 
-   public V1_8_8PacketInterceptor b() {
+   public V1_8_8PacketInterceptor getPacketInterceptor() {
       return this.e;
    }
 
-   public LegacyBossBar c() {
+   public LegacyBossBar createLegacyBossBar() {
       return new V1_8_8BossBar();
    }
 
-   public void a(Firework var1) {
+   public void detonateFirework(Firework var1) {
       ((CraftFirework)var1).getHandle().expectedLifespan = 2;
    }
 
-   public void a(org.bukkit.entity.Entity var1, boolean var2) {
+   public void setInvulnerable(org.bukkit.entity.Entity var1, boolean var2) {
       try {
          this.c.setBoolean(((CraftEntity)var1).getHandle(), var2);
       } catch (IllegalAccessException var4) {
       }
    }
 
-   public void a(LivingEntity var1, double var2) {
+   public void setMovementSpeed(LivingEntity var1, double var2) {
       ((CraftLivingEntity)var1).getHandle().getAttributeInstance(GenericAttributes.MOVEMENT_SPEED).setValue(var2);
    }
 
-   public void a(Player var1) {
+   public void sendHealthUpdate(Player var1) {
       EntityPlayer var2 = ((CraftPlayer)var1).getHandle();
       var2.playerConnection
          .sendPacket(new PacketPlayOutUpdateHealth(var2.getHealth(), var2.getFoodData().getFoodLevel(), var2.getFoodData().getSaturationLevel()));
    }
 
-   public void a(Player var1, Item var2) {
+   public void sendCollectItemAnimation(Player var1, Item var2) {
       ((CraftPlayer)var1).getHandle().playerConnection.sendPacket(new PacketPlayOutCollect(var1.getEntityId(), var2.getEntityId()));
    }
 
-   public void a(Block var1, Material var2, int var3) {
+   public void setBlock(Block var1, Material var2, int var3) {
       Chunk var4 = ((CraftChunk)var1.getChunk()).getHandle();
       IBlockData var5 = net.minecraft.server.v1_8_R3.Block.getByCombinedId(var2.getId() + (var3 << 12));
       BlockPosition var6 = new BlockPosition(var1.getX(), var1.getY(), var1.getZ());
@@ -222,16 +222,16 @@ public class V1_8_8Platform implements ServerPlatform {
       }
    }
 
-   public HologramEntity a(World var1, double var2, double var4, double var6) {
+   public HologramEntity createHologram(World var1, double var2, double var4, double var6) {
       a.put(V1_8_8HologramEntity.class, "ArmorStand");
       b.put(V1_8_8HologramEntity.class, 30);
       return new V1_8_8HologramEntity(((CraftWorld)var1).getHandle(), var2, var4, var6);
    }
 
-   public void a(SkullMeta var1, SkinTexture var2) {
+   public void applySkullTexture(SkullMeta var1, SkinTexture var2) {
    }
 
-   public boolean a(Block var1, double var2, double var4, double var6) {
+   public boolean isInsideBlockHitbox(Block var1, double var2, double var4, double var6) {
       return switch (V1_8_8PlatformSwitchTable.a[var1.getType().ordinal()]) {
          case 1 -> {
             double var13 = var2 - var1.getX();
@@ -251,19 +251,19 @@ public class V1_8_8Platform implements ServerPlatform {
       };
    }
 
-   public boolean a(PlayerInteractEvent var1) {
+   public boolean isMainHandInteract(PlayerInteractEvent var1) {
       return true;
    }
 
-   public boolean a(EntityDamageEvent var1) {
+   public boolean isCrammingDamage(EntityDamageEvent var1) {
       return false;
    }
 
-   public SwapHandListener d() {
+   public SwapHandListener createSwapHandListener() {
       return null;
    }
 
-   public SkinTexture c(Player var1) {
+   public SkinTexture getSkinTexture(Player var1) {
       for (Property var3 : ((CraftPlayer)var1).getHandle().getProfile().getProperties().get("textures")) {
          if (var3.getName().equals("textures")) {
             return new SkinTexture(var3.getValue());
@@ -273,30 +273,30 @@ public class V1_8_8Platform implements ServerPlatform {
       return new SkinTexture();
    }
 
-   public ItemStack d(Player var1) {
+   public ItemStack getMainHandItem(Player var1) {
       return var1.getItemInHand();
    }
 
-   public void a(Player var1, ItemStack var2) {
+   public void setMainHandItem(Player var1, ItemStack var2) {
       var1.setItemInHand(var2);
    }
 
-   public ItemStack e(Player var1) {
+   public ItemStack getOffHandItem(Player var1) {
       return null;
    }
 
-   public void b(Player var1, ItemStack var2) {
+   public void setOffHandItem(Player var1, ItemStack var2) {
    }
 
-   public void a(Player var1, boolean var2) {
+   public void setCollidable(Player var1, boolean var2) {
       var1.spigot().setCollidesWithEntities(var2);
    }
 
-   public void a(Player var1, String var2) {
+   public void sendActionBar(Player var1, String var2) {
       ((CraftPlayer)var1).getHandle().playerConnection.sendPacket(new PacketPlayOutChat(ChatSerializer.a("{\"text\": \"" + var2 + "\"}"), (byte)2));
    }
 
-   public void a(Player var1, String var2, String var3, int var4, int var5, int var6) {
+   public void sendTitle(Player var1, String var2, String var3, int var4, int var5, int var6) {
       PlayerConnection var7 = ((CraftPlayer)var1).getHandle().playerConnection;
       var7.sendPacket(new PacketPlayOutTitle(EnumTitleAction.TIMES, null, var4, var5, var6));
       if (var2 != null) {
@@ -308,7 +308,7 @@ public class V1_8_8Platform implements ServerPlatform {
       }
    }
 
-   public void a(Player var1, String var2, String var3) {
+   public void sendHeaderAndFooter(Player var1, String var2, String var3) {
       IChatBaseComponent var4 = ChatSerializer.a("{\"text\":\"" + var2 + "\"}");
       IChatBaseComponent var5 = ChatSerializer.a("{\"text\":\"" + var3 + "\"}");
 
@@ -324,7 +324,7 @@ public class V1_8_8Platform implements ServerPlatform {
       }
    }
 
-   public void a(Player var1, boolean var2, Score var3, int var4) {
+   public void sendScorePacket(Player var1, boolean var2, Score var3, int var4) {
       PacketDataSerializer var5 = new PacketDataSerializer(Unpooled.buffer());
       var5.a(var3.getEntry());
       var5.b(var2 ? 1 : 0);
@@ -341,7 +341,7 @@ public class V1_8_8Platform implements ServerPlatform {
       }
    }
 
-   public void a(Player var1, Team var2, String var3, String var4, NameTagVisibility var5) {
+   public void sendTeamPacket(Player var1, Team var2, String var3, String var4, TeamVisibility var5) {
       if (var1.getScoreboard() == var2.getScoreboard()) {
          EntityPlayer var6 = ((CraftPlayer)var1).getHandle();
          ScoreboardTeam var7 = ((CraftScoreboard)var1.getScoreboard()).getHandle().getTeam(var2.getName());
@@ -369,8 +369,8 @@ public class V1_8_8Platform implements ServerPlatform {
 
    static {
       try {
-         a = (Map<Class<?>, String>)Reflection.a(EntityTypes.class, "d").get(null);
-         b = (Map<Class<?>, Integer>)Reflection.a(EntityTypes.class, "f").get(null);
+         a = (Map<Class<?>, String>)Reflection.findFieldByName(EntityTypes.class, "d").get(null);
+         b = (Map<Class<?>, Integer>)Reflection.findFieldByName(EntityTypes.class, "f").get(null);
       } catch (IllegalAccessException var1) {
          throw new RuntimeException(var1);
       }

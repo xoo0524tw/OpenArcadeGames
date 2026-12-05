@@ -3,9 +3,9 @@ package ro.fr33styler.arcade.platform.version;
 import org.bukkit.Server;
 
 public interface VersionFactory<T> {
-   String a();
+   String getVersionLabel();
 
-   T a(Server var1);
+   T create(Server var1);
 
-   boolean a(String var1);
+   boolean supports(String var1);
 }

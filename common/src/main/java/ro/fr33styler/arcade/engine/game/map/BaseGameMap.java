@@ -10,76 +10,76 @@ import ro.fr33styler.arcade.api.engine.game.Map;
 
 public abstract class BaseGameMap implements Configuration, Map {
    @Setting("id")
-   private String a;
+   private String id;
    @Setting("name")
-   private String b;
+   private String name;
    @Setting("minimum-players")
    @BoundedInteger(min = 2)
-   private int c = 2;
+   private int minimumPlayers = 2;
    @Setting("maximum-players")
-   private int d;
+   private int maximumPlayers;
    @Setting("lobby")
-   private Location e;
+   private Location lobby;
    @Setting("lobby-zone")
-   private Cuboid f;
+   private Cuboid lobbyZone;
    @Setting("unlisted")
-   private boolean g;
+   private boolean unlisted;
 
    public String getId() {
-      return this.a;
+      return this.id;
    }
 
-   public void a(String var1) {
-      this.a = var1;
+   public void setId(String id2) {
+      this.id = id2;
    }
 
    public String getName() {
-      return this.b;
+      return this.name;
    }
 
-   public void b(String var1) {
-      this.b = var1;
+   public void setName(String name2) {
+      this.name = name2;
    }
 
-   public abstract String a();
+   public abstract String getMode();
 
    public int getMinimumPlayers() {
-      return this.c;
+      return this.minimumPlayers;
    }
 
-   public void a(int var1) {
-      this.c = var1;
+   public void setMinimumPlayers(int minimumPlayers2) {
+      this.minimumPlayers = minimumPlayers2;
    }
 
    public int getMaximumPlayers() {
-      return this.d;
+      return this.maximumPlayers;
    }
 
-   public void b(int var1) {
-      this.d = var1;
+   public void setMaximumPlayers(int maximumPlayers2) {
+      this.maximumPlayers = maximumPlayers2;
    }
 
-   public Location b() {
-      return this.e;
+   public Location getLobby() {
+      return this.lobby;
    }
 
-   public void a(Location var1) {
-      this.e = var1;
+   public void setLobby(Location lobby2) {
+      this.lobby = lobby2;
    }
 
-   public Cuboid c() {
-      return this.f;
+   public Cuboid getLobbyZone() {
+      return this.lobbyZone;
    }
 
-   public void a(Cuboid var1) {
-      this.f = var1;
+   public void setLobbyZone(Cuboid lobbyZone2) {
+      this.lobbyZone = lobbyZone2;
    }
 
-   public boolean d() {
-      return this.g;
+   public boolean isUnlisted() {
+      return this.unlisted;
    }
 
-   public void a(boolean var1) {
-      this.g = var1;
+   public void setUnlisted(boolean unlisted2) {
+      this.unlisted = unlisted2;
    }
 }

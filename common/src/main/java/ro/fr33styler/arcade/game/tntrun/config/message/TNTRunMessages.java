@@ -10,27 +10,27 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class TNTRunMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String f = "TNT Run";
+   private String displayName = "TNT Run";
    @Setting("player-died")
-   private Text g = TextParser.a("&7%player% &cdied!");
+   private Text playerDied = TextParser.a("&7%player% &cdied!");
    @Setting("players-left")
-   private Text h = TextParser.a("&e%players_alive% players remaining!");
+   private Text playersLeft = TextParser.a("&e%players_alive% players remaining!");
    @Setting("item-double-jump")
-   private String i = Strings.a("&a&lDouble Jump");
+   private String itemDoubleJump = Strings.a("&a&lDouble Jump");
    @Setting("statistic-wins")
-   private String j = Strings.a("Wins");
+   private String statisticWins = Strings.a("Wins");
    @Setting("statistic-win-streak")
-   private String k = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.a("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String l = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
    @Setting("statistic-loses")
-   private String m = Strings.a("Loses");
+   private String statisticLoses = Strings.a("Loses");
    @Setting("start")
-   private List<Text> n = TextParser.a(
+   private List<Text> start = TextParser.a(
       new String[]{"&a%line%", "     &lTNT Run", " ", "  &eAvoid the falling blocks and try to", "  &esurvive longer than everyone else!", "&a%line%"}
    );
    @Setting("ending-top")
-   private List<Text> o = TextParser.a(
+   private List<Text> endingTop = TextParser.a(
       new String[]{
          "&a%line%",
          "    &lTNT Run",
@@ -43,7 +43,7 @@ public class TNTRunMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> p = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.a(
       new String[]{
          "&7Duration: %duration%s",
          " ",
@@ -57,47 +57,47 @@ public class TNTRunMessages extends BaseGameMessages {
    );
 
    @Override
-   public String a() {
-      return this.f;
+   public String getDisplayName() {
+      return this.displayName;
    }
 
-   public Text af() {
-      return this.g;
+   public Text getPlayerDied() {
+      return this.playerDied;
    }
 
-   public Text ag() {
-      return this.h;
+   public Text getPlayersLeft() {
+      return this.playersLeft;
    }
 
-   public String ah() {
-      return this.i;
+   public String getItemDoubleJump() {
+      return this.itemDoubleJump;
    }
 
-   public String ai() {
-      return this.j;
+   public String getStatisticWins() {
+      return this.statisticWins;
    }
 
-   public String aj() {
-      return this.k;
+   public String getStatisticWinStreak() {
+      return this.statisticWinStreak;
    }
 
-   public String ak() {
-      return this.l;
+   public String getStatisticCurrentWinStreak() {
+      return this.statisticCurrentWinStreak;
    }
 
-   public String al() {
-      return this.m;
+   public String getStatisticLoses() {
+      return this.statisticLoses;
    }
 
-   public List<Text> am() {
-      return this.n;
+   public List<Text> getStart() {
+      return this.start;
    }
 
-   public List<Text> an() {
-      return this.o;
+   public List<Text> getEndingTop() {
+      return this.endingTop;
    }
 
-   public List<Text> ao() {
-      return this.p;
+   public List<Text> getSidebarPlaying() {
+      return this.sidebarPlaying;
    }
 }

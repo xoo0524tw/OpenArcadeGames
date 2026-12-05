@@ -11,39 +11,39 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeContext;
 import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class CollectionTypeToken implements TypeToken {
-   public Object serialize(TypeContext var1, Object var2) {
-      TypeToken var3 = this.a(var1);
-      ArrayList var4 = new ArrayList();
+   public Object serialize(TypeContext typeContext, Object obj) {
+      TypeToken typeToken = this.a(typeContext);
+      ArrayList list = new ArrayList();
 
-      for (Object var6 : (Collection)var2) {
-         var4.add(var3.serialize(new TypeContext(var1), var6));
+      for (Object obj2 : (Collection)obj) {
+         list.add(typeToken.serialize(new TypeContext(typeContext), obj2));
       }
 
-      return var4;
+      return list;
    }
 
-   public Object deserialize(TypeContext var1, Object var2) {
-      Collection var3 = ConfigurationReflection.c(var1.getField());
-      if (var2 instanceof List var4) {
-         TypeToken var5 = this.a(var1);
-         var3.clear();
+   public Object deserialize(TypeContext typeContext, Object obj) {
+      Collection collection = ConfigurationReflection.c(typeContext.getField());
+      if (obj instanceof List var4) {
+         TypeToken typeToken = this.a(typeContext);
+         collection.clear();
 
-         for (Object var7 : var4) {
-            Object var8 = var5.deserialize(new TypeContext(var1), var7);
-            if (var5.canModify(var1.getField(), var8)) {
-               var3.add(var8);
+         for (Object obj2 : var4) {
+            Object obj3 = typeToken.deserialize(new TypeContext(typeContext), obj2);
+            if (typeToken.canModify(typeContext.getField(), obj3)) {
+               collection.add(obj3);
             }
          }
       }
 
-      return var3;
+      return collection;
    }
 
-   private TypeToken a(TypeContext var1) {
-      Type[] var2 = var1.getField().getGenericParameters();
-      GenericTypeValidation.a(var2);
-      Class var3 = ConfigurationReflection.a(var2[0]);
-      var1.setField(var1.getField().modifiedClone(var2[0]));
-      return var1.getRegistry().get(var3, var1.getField().getId());
+   private TypeToken a(TypeContext typeContext) {
+      Type[] types = typeContext.getField().getGenericParameters();
+      GenericTypeValidation.a(types);
+      Class clazz = ConfigurationReflection.a(types[0]);
+      typeContext.setField(typeContext.getField().modifiedClone(types[0]));
+      return typeContext.getRegistry().get(clazz, typeContext.getField().getId());
    }
 }

@@ -12,9 +12,9 @@ import org.bukkit.entity.WitherSkull;
 import org.bukkit.util.Vector;
 
 public interface MiniWallsEntityFactory {
-   Arrow a(Player var1, Color var2, Vector var3, Predicate<Entity> var4);
+   Arrow spawnArrow(Player var1, Color var2, Vector var3, Predicate<Entity> var4);
 
-   WitherSkull a(Wither var1, Vector var2, Predicate<Entity> var3);
+   WitherSkull spawnWitherSkull(Wither var1, Vector var2, Predicate<Entity> var3);
 
-   Wither a(Location var1, Predicate<LivingEntity> var2, Runnable var3);
+   Wither spawnWither(Location var1, Predicate<LivingEntity> var2, Runnable var3);
 }

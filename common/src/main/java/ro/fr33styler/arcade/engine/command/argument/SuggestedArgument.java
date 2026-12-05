@@ -9,27 +9,27 @@ import java.util.function.Consumer;
 public class SuggestedArgument extends StringArgument {
    private final Consumer<Consumer<String>> a;
 
-   public SuggestedArgument(String var1, Consumer<Consumer<String>> var2) {
-      super(var1);
-      this.a = var2;
+   public SuggestedArgument(String text, Consumer<Consumer<String>> consumer) {
+      super(text);
+      this.a = consumer;
    }
 
    @Override
-   public boolean isMatching(String var1) {
-      AtomicBoolean var2 = new AtomicBoolean();
-      this.a.accept(var2x -> {
-         if (var2x.equalsIgnoreCase(var1)) {
-            var2.set(true);
+   public boolean isMatching(String text) {
+      AtomicBoolean atomicBoolean = new AtomicBoolean();
+      this.a.accept(text2 -> {
+         if (text2.equalsIgnoreCase(text)) {
+            atomicBoolean.set(true);
          }
       });
-      return var2.get();
+      return atomicBoolean.get();
    }
 
    @Override
-   public void getSuggestions(String var1, Collection<String> var2) {
-      this.a.accept(var2x -> {
-         if (Strings.a(var2x, var1, true)) {
-            var2.add(var2x);
+   public void getSuggestions(String text, Collection<String> collection) {
+      this.a.accept(text2 -> {
+         if (Strings.a(text2, text, true)) {
+            collection.add(text2);
          }
       });
    }

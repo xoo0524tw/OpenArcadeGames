@@ -1,0 +1,36 @@
+package ro.fr33styler.arcade.engine.game.command;
+
+import ro.fr33styler.arcade.engine.command.argument.CollectionArgument;
+import ro.fr33styler.arcade.engine.command.argument.DefaultArgumentSet;
+import ro.fr33styler.arcade.engine.game.AbstractGameManager;
+
+import org.bukkit.command.CommandSender;
+import ro.fr33styler.arcade.api.engine.command.CommandExecutor;
+import ro.fr33styler.arcade.api.engine.command.argument.Argument;
+import ro.fr33styler.arcade.api.engine.command.argument.ArgumentSet;
+
+public class DeleteGameCommand implements CommandExecutor {
+   private final AbstractGameManager manager;
+   private final ArgumentSet arguments;
+
+   public DeleteGameCommand(AbstractGameManager manager2) {
+      this.manager = manager2;
+      this.arguments = new DefaultArgumentSet(new Argument[]{new CollectionArgument("id", null, manager2.getSessions().d().keySet())});
+   }
+
+   public ArgumentSet getArguments() {
+      return this.arguments;
+   }
+
+   public boolean hasPermission(CommandSender sender) {
+      return sender.hasPermission(this.manager.getId() + ".admin");
+   }
+
+   public void execute(CommandSender sender, String text, String[] texts, int index) {
+      String text2 = texts[index];
+      if (this.manager.getSessions().c(text2)) {
+         this.manager.getStorage().getStorage().a(text2);
+         sender.sendMessage("§aThe game has been deleted!");
+      }
+   }
+}

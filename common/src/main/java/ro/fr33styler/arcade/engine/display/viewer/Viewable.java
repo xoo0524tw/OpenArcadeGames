@@ -6,9 +6,9 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 public interface Viewable {
-   Location c();
+   Location getLocation();
 
-   Set<UUID> d();
+   Set<UUID> getSet();
 
    void a(Player var1, boolean var2);
 }

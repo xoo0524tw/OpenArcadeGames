@@ -11,28 +11,28 @@ public enum BombLobbersTeamColor {
    RED(ChatColor.RED, Color.RED),
    BLUE(ChatColor.BLUE, Color.BLUE);
 
-   private final ChatColor c;
-   private final Color d;
+   private final ChatColor chatColor;
+   private final Color color;
    private static final BombLobbersTeamColor[] e = {RED, BLUE};
 
-   BombLobbersTeamColor(ChatColor var3, Color var4) {
-      this.c = var3;
-      this.d = var4;
+   BombLobbersTeamColor(ChatColor chatColor2, Color color2) {
+      this.chatColor = chatColor2;
+      this.color = color2;
    }
 
-   public String a(BombLobbersMessages var1) {
-      return this == RED ? var1.am() : var1.an();
+   public String a(BombLobbersMessages bombLobbersMessages) {
+      return this == RED ? bombLobbersMessages.getTeamRed() : bombLobbersMessages.getTeamBlue();
    }
 
-   public BombLobbersTeamSettings a(BombLobbersMap var1) {
-      return this == RED ? var1.g() : var1.h();
+   public BombLobbersTeamSettings a(BombLobbersMap bombLobbersMap) {
+      return this == RED ? bombLobbersMap.getRedTeam() : bombLobbersMap.getBlueTeam();
    }
 
-   public ChatColor a() {
-      return this.c;
+   public ChatColor getChatColor() {
+      return this.chatColor;
    }
 
-   public Color b() {
-      return this.d;
+   public Color getColor() {
+      return this.color;
    }
 }

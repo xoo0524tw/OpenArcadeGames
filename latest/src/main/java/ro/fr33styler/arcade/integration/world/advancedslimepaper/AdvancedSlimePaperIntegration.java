@@ -7,10 +7,10 @@ import ro.fr33styler.arcade.integration.PluginIntegration;
 import org.bukkit.Bukkit;
 
 public class AdvancedSlimePaperIntegration extends PluginIntegration {
-   private final AbstractGameManager a;
+   private final AbstractGameManager manager;
 
-   public AdvancedSlimePaperIntegration(AbstractGameManager var1) {
-      this.a = var1;
+   public AdvancedSlimePaperIntegration(AbstractGameManager manager2) {
+      this.manager = manager2;
    }
 
    @Override
@@ -20,11 +20,11 @@ public class AdvancedSlimePaperIntegration extends PluginIntegration {
 
    @Override
    public void b() {
-      this.a.a(new AdvancedSlimeWorldProvider(this.a));
+      this.manager.setWorldProvider(new AdvancedSlimeWorldProvider(this.manager));
    }
 
    @Override
    public void c() {
-      this.a.a((ro.fr33styler.arcade.engine.world.spi.WorldProvider)null);
+      this.manager.setWorldProvider((ro.fr33styler.arcade.engine.world.spi.WorldProvider)null);
    }
 }

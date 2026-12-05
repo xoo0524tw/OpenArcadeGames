@@ -6,39 +6,39 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class GameLeaderboardSettings implements Configuration {
    @Setting("id")
-   private String a;
+   private String id;
    @Setting("mode")
-   private String b;
+   private String mode;
    @Setting("column")
-   private String c;
+   private String column;
    @Setting("location")
-   private Location d;
+   private Location location;
 
-   public String a() {
-      return this.a;
+   public String getId() {
+      return this.id;
    }
 
-   public void a(String var1) {
-      this.a = var1;
+   public void setId(String id2) {
+      this.id = id2;
    }
 
-   public String b() {
-      return this.b;
+   public String getMode() {
+      return this.mode;
    }
 
-   public void b(String var1) {
-      this.b = var1;
+   public void setMode(String mode2) {
+      this.mode = mode2;
    }
 
-   public String c() {
-      return this.c;
+   public String getColumn() {
+      return this.column;
    }
 
-   public void c(String var1) {
-      this.c = var1;
+   public void setColumn(String column2) {
+      this.column = column2;
    }
 
-   public void a(Location var1) {
-      this.d = var1;
+   public void setLocation(Location location2) {
+      this.location = location2;
    }
 }

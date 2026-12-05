@@ -7,17 +7,17 @@ import org.bukkit.command.CommandSender;
 import ro.fr33styler.arcade.api.engine.command.argument.ArgumentSet;
 
 public class HelpListCommand extends HelpCommand {
-   private final CommandNode a;
+   private final CommandNode commandNode;
 
-   public HelpListCommand(CommandNode var1) {
-      this.a = var1;
+   public HelpListCommand(CommandNode commandNode2) {
+      this.commandNode = commandNode2;
    }
 
    public ArgumentSet getArguments() {
-      return BaseCommandExecutor.a;
+      return BaseCommandExecutor.arguments;
    }
 
-   public void execute(CommandSender var1, String var2, String[] var3, int var4) {
-      this.a(var1, this.a, var2, 1);
+   public void execute(CommandSender sender, String text, String[] texts, int index) {
+      this.a(sender, this.commandNode, text, 1);
    }
 }

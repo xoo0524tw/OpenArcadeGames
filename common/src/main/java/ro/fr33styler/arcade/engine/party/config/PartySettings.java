@@ -9,15 +9,15 @@ public class PartySettings implements Configuration {
    @Setting("mode")
    @AllowedStrings({"None", "Internal", "PartyAndFriends", "PartyAndFriendsSpigot", "Parties"})
    @Comment({"Available party modes are: ", "None, Internal, PartyAndFriends, PartyAndFriendsSpigot, Parties, Voxy"})
-   private String a = "Internal";
+   private String mode = "Internal";
    @Setting("Internal")
-   private InternalPartySettings b = new InternalPartySettings();
+   private InternalPartySettings internal = new InternalPartySettings();
 
-   public String a() {
-      return this.a;
+   public String getMode() {
+      return this.mode;
    }
 
-   public InternalPartySettings b() {
-      return this.b;
+   public InternalPartySettings getInternal() {
+      return this.internal;
    }
 }

@@ -20,7 +20,7 @@ public class V1_8_8BossBar implements LegacyBossBar {
    private boolean b = true;
    private final Map<Player, EntityWither> c = new HashMap<>();
 
-   public void a(Player var1) {
+   public void addPlayer(Player var1) {
       EntityWither var2 = new EntityWither(this.c(var1).world);
       var2.setCustomName(this.a);
       var2.setInvisible(true);
@@ -40,7 +40,7 @@ public class V1_8_8BossBar implements LegacyBossBar {
       return var1.add(var1.getDirection().multiply(60));
    }
 
-   public void a(String var1) {
+   public void setTitle(String var1) {
       this.a = var1;
 
       for (Entry var3 : this.c.entrySet()) {
@@ -50,7 +50,7 @@ public class V1_8_8BossBar implements LegacyBossBar {
       }
    }
 
-   public void a(boolean var1) {
+   public void setVisible(boolean var1) {
       if (var1 != this.b) {
          this.b = var1;
          if (var1) {
@@ -65,7 +65,7 @@ public class V1_8_8BossBar implements LegacyBossBar {
       }
    }
 
-   public void b(Player var1) {
+   public void removePlayer(Player var1) {
       EntityWither var2 = this.c.remove(var1);
       if (var2 != null) {
          if (this.b) {
@@ -74,7 +74,7 @@ public class V1_8_8BossBar implements LegacyBossBar {
       }
    }
 
-   public void a() {
+   public void removeAll() {
       for (Entry var2 : this.c.entrySet()) {
          this.c((Player)var2.getKey()).playerConnection.sendPacket(new PacketPlayOutEntityDestroy(new int[]{((EntityWither)var2.getValue()).getId()}));
       }

@@ -24,7 +24,7 @@ public class V1_8_8NpcFactory implements NpcFactory {
       this.a = var1;
    }
 
-   public V1_8_8Npc a(Location var1, Player var2) {
+   public V1_8_8Npc createPlayerNpc(Location var1, Player var2) {
       EntityPlayer var3 = ((CraftPlayer)var2).getHandle();
       GameProfile var4 = new GameProfile(UUID.randomUUID(), var2.getName());
       var4.getProperties().putAll(var3.getProfile().getProperties());
@@ -34,17 +34,17 @@ public class V1_8_8NpcFactory implements NpcFactory {
    public V1_8_8Npc a(Location var1, String var2, SkinTexture var3) {
       CraftWorld var4 = (CraftWorld)var1.getWorld();
       GameProfile var5 = new GameProfile(UUID.randomUUID(), var2);
-      var5.getProperties().put("textures", new Property("textures", var3.a(), var3.b()));
+      var5.getProperties().put("textures", new Property("textures", var3.getValue(), var3.getSignature()));
       return new V1_8_8Npc(((CraftServer)this.a).getServer(), var4.getHandle(), var5, var1);
    }
 
-   public V1_8_8Npc a(Location var1, String var2, SkinTexture var3, NpcEquipment var4) {
+   public V1_8_8Npc createNpc(Location var1, String var2, SkinTexture var3, NpcEquipment var4) {
       V1_8_8Npc var5 = this.a(var1, var2, var3);
-      var5.setEquipment(0, CraftItemStack.asNMSCopy(var4.c()));
-      var5.setEquipment(1, CraftItemStack.asNMSCopy(var4.d()));
-      var5.setEquipment(2, CraftItemStack.asNMSCopy(var4.e()));
-      var5.setEquipment(3, CraftItemStack.asNMSCopy(var4.f()));
-      var5.inventory.setItem(0, CraftItemStack.asNMSCopy(var4.a()));
+      var5.setEquipment(0, CraftItemStack.asNMSCopy(var4.getHelmetItem()));
+      var5.setEquipment(1, CraftItemStack.asNMSCopy(var4.getChestplateItem()));
+      var5.setEquipment(2, CraftItemStack.asNMSCopy(var4.getLeggingsItem()));
+      var5.setEquipment(3, CraftItemStack.asNMSCopy(var4.getBootsItem()));
+      var5.inventory.setItem(0, CraftItemStack.asNMSCopy(var4.getMainHandItem()));
       return var5;
    }
 }

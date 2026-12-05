@@ -4,34 +4,34 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public final class PlayerHotbar {
-   private final Player a;
+   private final Player player;
    private final Runnable[] b = new Runnable[9];
 
-   public PlayerHotbar(Player var1) {
-      this.a = var1;
+   public PlayerHotbar(Player player2) {
+      this.player = player2;
    }
 
-   public boolean a(int var1) {
-      return var1 < 9 && this.b[var1] != null;
+   public boolean a(int index) {
+      return index < 9 && this.b[index] != null;
    }
 
-   public void b(int var1) {
-      Runnable var2 = this.b[var1];
-      if (var2 != null) {
-         var2.run();
+   public void b(int index) {
+      Runnable runnable = this.b[index];
+      if (runnable != null) {
+         runnable.run();
       }
    }
 
-   public void a(int var1, Runnable var2, ItemStack var3) {
-      this.b[var1] = var2;
-      this.a.getInventory().setItem(var1, var3);
+   public void a(int index, Runnable runnable, ItemStack item) {
+      this.b[index] = runnable;
+      this.player.getInventory().setItem(index, item);
    }
 
    public void a() {
-      for (int var1 = 0; var1 < 9; var1++) {
-         if (this.b[var1] != null) {
-            this.b[var1] = null;
-            this.a.getInventory().setItem(var1, null);
+      for (int index = 0; index < 9; index++) {
+         if (this.b[index] != null) {
+            this.b[index] = null;
+            this.player.getInventory().setItem(index, null);
          }
       }
    }

@@ -6,36 +6,36 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 public class TextSyntaxSettings implements Configuration {
    public static final TextSyntaxSettings a = new TextSyntaxSettings();
    @Setting("placeholder-delimiter")
-   private char b = '%';
+   private char placeholderDelimiter = '%';
    @Setting("condition-start-delimiter")
-   private char c = '<';
+   private char conditionStartDelimiter = '<';
    @Setting("condition-placeholder-delimiter")
-   private char d = '=';
+   private char conditionPlaceholderDelimiter = '=';
    @Setting("condition-separator")
-   private char e = '#';
+   private char conditionSeparator = '#';
    @Setting("condition-end-delimiter")
-   private char f = '>';
+   private char conditionEndDelimiter = '>';
 
    private TextSyntaxSettings() {
    }
 
-   public char a() {
-      return this.b;
+   public char getPlaceholderDelimiter() {
+      return this.placeholderDelimiter;
    }
 
-   public char b() {
-      return this.c;
+   public char getConditionStartDelimiter() {
+      return this.conditionStartDelimiter;
    }
 
-   public char c() {
-      return this.d;
+   public char getConditionPlaceholderDelimiter() {
+      return this.conditionPlaceholderDelimiter;
    }
 
-   public char d() {
-      return this.e;
+   public char getConditionSeparator() {
+      return this.conditionSeparator;
    }
 
-   public char e() {
-      return this.f;
+   public char getConditionEndDelimiter() {
+      return this.conditionEndDelimiter;
    }
 }

@@ -7,29 +7,29 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class PartyGamesRewards implements Configuration {
    @Setting("enabled")
-   private boolean a;
+   private boolean enabled;
    @Setting("first")
-   private List<String> b = new ArrayList<>(List.of("eco give %player% 10"));
+   private List<String> first = new ArrayList<>(List.of("eco give %player% 10"));
    @Setting("second")
-   private List<String> c = new ArrayList<>(List.of("eco give %player% 6"));
+   private List<String> second = new ArrayList<>(List.of("eco give %player% 6"));
    @Setting("third")
-   private List<String> d = new ArrayList<>(List.of("eco give %player% 3"));
+   private List<String> third = new ArrayList<>(List.of("eco give %player% 3"));
    @Setting("participants")
-   private List<String> e = new ArrayList<>(List.of("eco give %player% 1"));
+   private List<String> participants = new ArrayList<>(List.of("eco give %player% 1"));
 
-   public boolean a() {
-      return this.a;
+   public boolean isEnabled() {
+      return this.enabled;
    }
 
-   public List<String> b() {
-      return this.b;
+   public List<String> getFirst() {
+      return this.first;
    }
 
-   public List<String> c() {
-      return this.c;
+   public List<String> getSecond() {
+      return this.second;
    }
 
-   public List<String> d() {
-      return this.d;
+   public List<String> getThird() {
+      return this.third;
    }
 }

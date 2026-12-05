@@ -4,11 +4,11 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 public interface HologramEntity {
-   void a(String var1);
+   void setText(String var1);
 
-   LivingEntity a();
+   LivingEntity getEntity();
 
-   void a(Player var1);
+   void updateMetadata(Player var1);
 
-   void a(Player var1, boolean var2);
+   void setVisible(Player var1, boolean var2);
 }

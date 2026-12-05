@@ -8,19 +8,19 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class LeaderboardToggleSettings implements Configuration {
    @Setting("location")
-   private Location a;
+   private Location location;
    @Setting("leaderboard-ids")
-   private Set<String> b = new HashSet<>();
+   private Set<String> leaderboardIds = new HashSet<>();
 
-   public Location a() {
-      return this.a;
+   public Location getLocation() {
+      return this.location;
    }
 
-   public void a(Location var1) {
-      this.a = var1;
+   public void setLocation(Location location2) {
+      this.location = location2;
    }
 
-   public Set<String> b() {
-      return this.b;
+   public Set<String> getLeaderboardIds() {
+      return this.leaderboardIds;
    }
 }

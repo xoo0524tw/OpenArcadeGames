@@ -6,9 +6,9 @@ import java.lang.reflect.Method;
 import java.util.function.Predicate;
 
 public class ClassPatternMatcher {
-   public static boolean a(Class<?> var0, Predicate<Method> var1) {
-      for (Method var5 : var0.getDeclaredMethods()) {
-         if (var1.test(var5)) {
+   public static boolean a(Class<?> clazz, Predicate<Method> predicate) {
+      for (Method method : clazz.getDeclaredMethods()) {
+         if (predicate.test(method)) {
             return true;
          }
       }
@@ -16,26 +16,26 @@ public class ClassPatternMatcher {
       return false;
    }
 
-   public static boolean a(InputStream var0, int[] var1) {
+   public static boolean a(InputStream inputStream, int[] indexs) {
       try {
-         int var2 = 0;
+         int index = 0;
 
-         int var3;
-         while ((var3 = var0.read()) != -1) {
-            if (var2 >= var1.length - 1) {
+         int index2;
+         while ((index2 = inputStream.read()) != -1) {
+            if (index >= indexs.length - 1) {
                return true;
             }
 
-            if (var1[var2] == var3) {
-               var2++;
+            if (indexs[index] == index2) {
+               index++;
             } else {
-               var2 = 0;
+               index = 0;
             }
          }
 
          return false;
-      } catch (IOException var4) {
-         var4.printStackTrace();
+      } catch (IOException ex) {
+         ex.printStackTrace();
          return true;
       }
    }

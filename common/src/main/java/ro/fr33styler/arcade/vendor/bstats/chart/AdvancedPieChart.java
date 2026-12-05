@@ -11,31 +11,31 @@ import java.util.concurrent.Callable;
 public class AdvancedPieChart extends CustomChart {
    private final Callable<Map<String, Integer>> a;
 
-   public AdvancedPieChart(String var1, Callable<Map<String, Integer>> var2) {
-      super(var1);
-      this.a = var2;
+   public AdvancedPieChart(String text, Callable<Map<String, Integer>> callable) {
+      super(text);
+      this.a = callable;
    }
 
    @Override
    protected JsonObject a() {
-      JsonObjectBuilder var1 = new JsonObjectBuilder();
-      Map<String, Integer> var2;
+      JsonObjectBuilder jsonObjectBuilder = new JsonObjectBuilder();
+      Map<String, Integer> map;
       try {
-         var2 = this.a.call();
+         map = this.a.call();
       } catch (Exception failure) {
          throw GenericTypeValidation.re$propagate(failure);
       }
-      if (var2 != null && !var2.isEmpty()) {
-         boolean var3 = true;
+      if (map != null && !map.isEmpty()) {
+         boolean flag = true;
 
-         for (Entry<String, Integer> var5 : var2.entrySet()) {
-            if ((Integer)var5.getValue() != 0) {
-               var3 = false;
-               var1.a((String)var5.getKey(), (Integer)var5.getValue());
+         for (Entry<String, Integer> entry : map.entrySet()) {
+            if ((Integer)entry.getValue() != 0) {
+               flag = false;
+               jsonObjectBuilder.a((String)entry.getKey(), (Integer)entry.getValue());
             }
          }
 
-         return var3 ? null : new JsonObjectBuilder().a("values", var1.a()).a();
+         return flag ? null : new JsonObjectBuilder().a("values", jsonObjectBuilder.a()).a();
       } else {
          return null;
       }

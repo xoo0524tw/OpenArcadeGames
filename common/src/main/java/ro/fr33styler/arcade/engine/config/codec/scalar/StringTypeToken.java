@@ -9,16 +9,16 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeContext;
 import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class StringTypeToken implements TypeToken {
-   public Object serialize(TypeContext var1, Object var2) {
-      return Strings.c(var2.toString()).replace('§', '&');
+   public Object serialize(TypeContext typeContext, Object obj) {
+      return Strings.c(obj.toString()).replace('§', '&');
    }
 
-   public Object deserialize(TypeContext var1, Object var2) {
-      return Strings.a(var2.toString());
+   public Object deserialize(TypeContext typeContext, Object obj) {
+      return Strings.a(obj.toString());
    }
 
-   public boolean canModify(SettingField var1, Object var2) {
-      AllowedStrings var3 = (AllowedStrings)var1.getAnnotation(AllowedStrings.class);
-      return var3 == null || ArrayUtils.contains(var3.value(), var2.toString());
+   public boolean canModify(SettingField settingField, Object obj) {
+      AllowedStrings allowedStrings = (AllowedStrings)settingField.getAnnotation(AllowedStrings.class);
+      return allowedStrings == null || ArrayUtils.contains(allowedStrings.value(), obj.toString());
    }
 }

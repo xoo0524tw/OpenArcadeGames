@@ -9,40 +9,40 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class BombLobbersMap extends BaseGameMap {
    @Setting("spectator")
-   private Location a;
+   private Location spectator;
    @Setting("play-zone")
-   private Cuboid b;
+   private Cuboid playZone;
    @Setting("red-team")
-   private BombLobbersTeamSettings c = new BombLobbersTeamSettings();
+   private BombLobbersTeamSettings redTeam = new BombLobbersTeamSettings();
    @Setting("blue-team")
-   private BombLobbersTeamSettings d = new BombLobbersTeamSettings();
+   private BombLobbersTeamSettings blueTeam = new BombLobbersTeamSettings();
 
    @Override
-   public String a() {
+   public String getMode() {
       return "BombLobbers";
    }
 
-   public Location e() {
-      return this.a;
+   public Location getSpectator() {
+      return this.spectator;
    }
 
-   public void b(Location var1) {
-      this.a = var1;
+   public void setSpectator(Location spectator2) {
+      this.spectator = spectator2;
    }
 
-   public Cuboid f() {
-      return this.b;
+   public Cuboid getPlayZone() {
+      return this.playZone;
    }
 
-   public void b(Cuboid var1) {
-      this.b = var1;
+   public void setPlayZone(Cuboid playZone2) {
+      this.playZone = playZone2;
    }
 
-   public BombLobbersTeamSettings g() {
-      return this.c;
+   public BombLobbersTeamSettings getRedTeam() {
+      return this.redTeam;
    }
 
-   public BombLobbersTeamSettings h() {
-      return this.d;
+   public BombLobbersTeamSettings getBlueTeam() {
+      return this.blueTeam;
    }
 }

@@ -35,34 +35,34 @@ public class PropHuntV1_21_11PropEntity extends EntityArmorStand implements Prop
          this.a(EnumItemSlot.f, CraftItemStack.asNMSCopy(var2));
       }
 
-      this.a(var3);
+      this.teleport(var3);
    }
 
-   public UUID a() {
+   public UUID getUniqueId() {
       return this.aH;
    }
 
-   public PropHuntPropType b() {
+   public PropHuntPropType getPropType() {
       return this.c;
    }
 
-   public ItemStack c() {
+   public ItemStack getItem() {
       return this.b;
    }
 
-   public Player d() {
+   public Player getOwner() {
       return this.a;
    }
 
-   public void a(Player var1) {
+   public void setOwner(Player var1) {
       this.a = (CraftPlayer)var1;
    }
 
-   public Location e() {
+   public Location getLocation() {
       return new Location(this.ao().getWorld(), this.dP(), this.dR() + 1.35, this.dV(), this.ec(), this.ee());
    }
 
-   public void a(Location var1) {
+   public void teleport(Location var1) {
       double var2 = var1.getX();
       double var4 = var1.getY() - 1.35;
       double var6 = var1.getZ();
@@ -76,13 +76,13 @@ public class PropHuntV1_21_11PropEntity extends EntityArmorStand implements Prop
       this.d(var2, var4, var6);
    }
 
-   public void f() {
+   public void attachOwner() {
       if (this.a != null) {
          this.getBukkitEntity().addPassenger(this.a);
       }
    }
 
-   public void h() {
+   public void destroy() {
       this.aC();
    }
 
@@ -92,7 +92,7 @@ public class PropHuntV1_21_11PropEntity extends EntityArmorStand implements Prop
 
    public void g() {
       if (this.a != null && !this.a.isInsideVehicle()) {
-         this.a(this.a.getLocation());
+         this.teleport(this.a.getLocation());
       }
    }
 }

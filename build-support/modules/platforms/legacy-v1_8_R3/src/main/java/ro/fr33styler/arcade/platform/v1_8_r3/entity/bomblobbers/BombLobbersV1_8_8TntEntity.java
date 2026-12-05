@@ -13,7 +13,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.util.Vector;
 
 public class BombLobbersV1_8_8TntEntity extends EntityTNTPrimed {
-   private static final Field a = Reflection.a(EntityTNTPrimed.class, "source");
+   private static final Field a = Reflection.findFieldByName(EntityTNTPrimed.class, "source");
    private boolean b;
    private float c = 0.004F;
    private float d;

@@ -7,21 +7,21 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class BombLobbersRewards implements Configuration {
    @Setting("enabled")
-   private boolean a;
+   private boolean enabled;
    @Setting("winners")
-   private List<String> b = new ArrayList<>(List.of("eco give %player% 10"));
+   private List<String> winners = new ArrayList<>(List.of("eco give %player% 10"));
    @Setting("losers")
-   private List<String> c = new ArrayList<>(List.of("eco give %player% 1"));
+   private List<String> losers = new ArrayList<>(List.of("eco give %player% 1"));
 
-   public boolean a() {
-      return this.a;
+   public boolean isEnabled() {
+      return this.enabled;
    }
 
-   public List<String> b() {
-      return this.b;
+   public List<String> getWinners() {
+      return this.winners;
    }
 
-   public List<String> c() {
-      return this.c;
+   public List<String> getLosers() {
+      return this.losers;
    }
 }

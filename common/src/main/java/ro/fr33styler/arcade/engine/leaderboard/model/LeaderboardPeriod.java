@@ -10,8 +10,8 @@ public enum LeaderboardPeriod {
    private final String d;
    private static final LeaderboardPeriod[] e = {LIFETIME, MONTHLY, WEEKLY};
 
-   LeaderboardPeriod(String var3) {
-      this.d = var3;
+   LeaderboardPeriod(String text) {
+      this.d = text;
    }
 
    public String a() {
@@ -26,11 +26,11 @@ public enum LeaderboardPeriod {
       };
    }
 
-   public String a(EngineMessages var1) {
+   public String a(EngineMessages engineMessages) {
       return switch (this) {
-         case LIFETIME -> var1.Z();
-         case MONTHLY -> var1.aa();
-         case WEEKLY -> var1.ab();
+         case LIFETIME -> engineMessages.getLeaderboardTimeLifetime();
+         case MONTHLY -> engineMessages.getLeaderboardTimeMonthly();
+         case WEEKLY -> engineMessages.getLeaderboardTimeWeekly();
       };
    }
 }

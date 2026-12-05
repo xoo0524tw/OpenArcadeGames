@@ -18,62 +18,62 @@ import org.bukkit.Bukkit;
 import org.bukkit.World;
 
 public class AdvancedSlimeWorldProvider implements WorldProvider {
-   private final AdvancedSlimeTemplateLoader a;
-   private final AbstractGameManager b;
+   private final AdvancedSlimeTemplateLoader advancedSlimeTemplateLoader;
+   private final AbstractGameManager manager;
    private final AdvancedSlimePaperAPI c = AdvancedSlimePaperAPI.instance();
 
-   public AdvancedSlimeWorldProvider(AbstractGameManager var1) {
-      this.b = var1;
-      this.a = new AdvancedSlimeTemplateLoader(var1);
+   public AdvancedSlimeWorldProvider(AbstractGameManager manager2) {
+      this.manager = manager2;
+      this.advancedSlimeTemplateLoader = new AdvancedSlimeTemplateLoader(manager2);
    }
 
-   public <M extends BaseGameMap> World a(GameTemplate<M> var1, String var2) {
-      if (var1.c() == null) {
+   public <M extends BaseGameMap> World a(GameTemplate<M> gameTemplate, String text) {
+      if (gameTemplate.c() == null) {
          return null;
       }
 
       try {
-         SlimeWorld var3 = re$readWorld(this.c, this.a, var1.a(), true, new SlimePropertyMap());
-         return this.c.loadWorld(var3.clone(var2), true).getBukkitWorld();
-      } catch (IOException | SlimeException var4) {
-         this.b.b().sendWarn("Failed assigning template: " + var1.a());
+         SlimeWorld slimeWorld = re$readWorld(this.c, this.advancedSlimeTemplateLoader, gameTemplate.a(), true, new SlimePropertyMap());
+         return this.c.loadWorld(slimeWorld.clone(text), true).getBukkitWorld();
+      } catch (IOException | SlimeException ex) {
+         this.manager.getLogger().sendWarn("Failed assigning template: " + gameTemplate.a());
          return null;
       }
    }
 
    private static SlimeWorld re$readWorld(
-      AdvancedSlimePaperAPI var1,
-      com.infernalsuite.asp.api.loaders.SlimeLoader var2,
-      String var3,
-      boolean var4,
-      SlimePropertyMap var5
+      AdvancedSlimePaperAPI advancedSlimePaperAPI,
+      com.infernalsuite.asp.api.loaders.SlimeLoader slimeLoader,
+      String text,
+      boolean flag,
+      SlimePropertyMap slimePropertyMap
    ) throws IOException {
-      return var1.readWorld(var2, var3, var4, var5);
+      return advancedSlimePaperAPI.readWorld(slimeLoader, text, flag, slimePropertyMap);
    }
 
-   public void a(GameTemplate<?> var1) {
-      World var2 = var1.b().b().getWorld();
-      if (var2 != null) {
+   public void a(GameTemplate<?> gameTemplate) {
+      World world = gameTemplate.getMap().getLobby().getWorld();
+      if (world != null) {
          CompletableFuture.runAsync(() -> {
-            File var3 = new File(this.b.d().getDataFolder(), "temp");
-            var3.mkdirs();
+            File file = new File(this.manager.getEngine().getDataFolder(), "temp");
+            file.mkdirs();
 
             try {
-               File var4 = new File(Bukkit.getWorldContainer(), var2.getName());
-               File var5 = new File(var4, "region");
-               if (var5.exists() && var5.isDirectory()) {
-                  Files.a(var5, new File(var3, "region"));
+               File file2 = new File(Bukkit.getWorldContainer(), world.getName());
+               File file3 = new File(file2, "region");
+               if (file3.exists() && file3.isDirectory()) {
+                  Files.a(file3, new File(file, "region"));
                } else {
-                  Path var6 = Path.of("dimensions", "minecraft", "overworld", "region");
-                  Files.a(new File(var4, var6.toString()), new File(var3, "region"));
+                  Path path = Path.of("dimensions", "minecraft", "overworld", "region");
+                  Files.a(new File(file2, path.toString()), new File(file, "region"));
                }
 
-               this.c.saveWorld(this.c.readVanillaWorld(var3, var1.a(), this.a));
-            } catch (Exception var10) {
-               this.b.getSessions().f(var1.a());
-               this.b.b().sendWarn("Failed saving the template: " + var10.getMessage(), var10);
+               this.c.saveWorld(this.c.readVanillaWorld(file, gameTemplate.a(), this.advancedSlimeTemplateLoader));
+            } catch (Exception ex) {
+               this.manager.getSessions().f(gameTemplate.a());
+               this.manager.getLogger().sendWarn("Failed saving the template: " + ex.getMessage(), ex);
             } finally {
-               Files.a(var3);
+               Files.a(file);
             }
          });
       }

@@ -5,21 +5,21 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class AddonRepositoryEntry implements Configuration {
    @Setting("name")
-   String a;
+   String name;
    @Setting("author")
-   String b;
+   String author;
    @Setting("version")
-   String c;
+   String version;
 
-   public String a() {
-      return this.a;
+   public String getName() {
+      return this.name;
    }
 
-   public String b() {
-      return this.b;
+   public String getAuthor() {
+      return this.author;
    }
 
-   public String c() {
-      return this.c;
+   public String getVersion() {
+      return this.version;
    }
 }

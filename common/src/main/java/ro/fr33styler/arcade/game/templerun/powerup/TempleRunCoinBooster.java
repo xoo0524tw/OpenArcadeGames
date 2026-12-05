@@ -6,13 +6,13 @@ public class TempleRunCoinBooster implements TempleRunPowerup {
    private int a;
    private final double b;
 
-   public TempleRunCoinBooster(int var1) {
-      this.a = var1;
-      this.b = var1;
+   public TempleRunCoinBooster(int index) {
+      this.a = index;
+      this.b = index;
    }
 
-   public String a(TempleRunMessages var1) {
-      return var1.al();
+   public String a(TempleRunMessages templeRunMessages) {
+      return templeRunMessages.getPowerUpCoinBooster();
    }
 
    public double a() {
@@ -23,7 +23,7 @@ public class TempleRunCoinBooster implements TempleRunPowerup {
       return this.a;
    }
 
-   public void a(int var1) {
-      this.a = var1;
+   public void a(int index) {
+      this.a = index;
    }
 }

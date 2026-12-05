@@ -7,45 +7,45 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class MysqlSettings implements Configuration {
    @Setting("enabled")
-   private boolean a;
+   private boolean enabled;
    @Setting("host")
-   private String b = "127.0.0.1";
+   private String host = "127.0.0.1";
    @Setting("database")
-   private String c = "database";
+   private String database = "database";
    @Setting("port")
-   private int d = 3306;
+   private int port = 3306;
    @Setting("user")
-   private String e = "Fr33styler";
+   private String user = "Fr33styler";
    @Setting("password")
-   private String f = "12345";
+   private String password = "12345";
    @Setting("properties")
-   private Map<String, String> g = new HashMap<>(Map.of("useSSL", "true", "trustServerCertificate", "true", "autoReconnect", "true"));
+   private Map<String, String> properties = new HashMap<>(Map.of("useSSL", "true", "trustServerCertificate", "true", "autoReconnect", "true"));
 
-   public boolean a() {
-      return this.a;
+   public boolean isEnabled() {
+      return this.enabled;
    }
 
-   public String b() {
-      return this.b;
+   public String getHost() {
+      return this.host;
    }
 
-   public String c() {
-      return this.c;
+   public String getDatabase() {
+      return this.database;
    }
 
-   public int d() {
-      return this.d;
+   public int getPort() {
+      return this.port;
    }
 
-   public String e() {
-      return this.e;
+   public String getUser() {
+      return this.user;
    }
 
-   public String f() {
-      return this.f;
+   public String getPassword() {
+      return this.password;
    }
 
-   public Map<String, String> g() {
-      return this.g;
+   public Map<String, String> getProperties() {
+      return this.properties;
    }
 }

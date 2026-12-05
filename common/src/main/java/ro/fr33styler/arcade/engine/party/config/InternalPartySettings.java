@@ -6,22 +6,22 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class InternalPartySettings implements Configuration {
    @Setting("command")
-   private String a = "party";
+   private String command = "party";
    @Setting("aliases")
-   private String[] b = new String[]{"par"};
+   private String[] aliases = new String[]{"par"};
    @BoundedInteger(min = 60)
    @Setting("purge-offline-parties-in-seconds")
-   private int c = 3600;
+   private int purgeOfflinePartiesInSeconds = 3600;
 
-   public String a() {
-      return this.a;
+   public String getCommand() {
+      return this.command;
    }
 
-   public String[] b() {
-      return this.b;
+   public String[] getAliases() {
+      return this.aliases;
    }
 
-   public int c() {
-      return this.c;
+   public int getPurgeOfflinePartiesInSeconds() {
+      return this.purgeOfflinePartiesInSeconds;
    }
 }

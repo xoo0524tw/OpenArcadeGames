@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <bytecodeTargetLevel>
+      <module name="platform-api-latest" target="17" />
+      <module name="platform-api-legacy" target="17" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="common" options="-implicit:none -Xpkginfo:always" />
+      <module name="jdk21" options="-implicit:none -Xpkginfo:always" />
+      <module name="latest" options="-implicit:none -Xpkginfo:always" />
+      <module name="legacy" options="-implicit:none -Xpkginfo:always" />
+      <module name="platform-api-latest" options="-implicit:none -Xpkginfo:always" />
+      <module name="platform-api-legacy" options="-implicit:none -Xpkginfo:always" />
+      <module name="platforms-latest-modern-a" options="-implicit:none -Xpkginfo:always" />
+      <module name="platforms-latest-modern-b" options="-implicit:none -Xpkginfo:always" />
+      <module name="platforms-latest-v1_18_R2" options="-implicit:none -Xpkginfo:always" />
+      <module name="platforms-latest-v1_19_R3" options="-implicit:none -Xpkginfo:always" />
+      <module name="platforms-latest-v1_20_R4" options="-implicit:none -Xpkginfo:always" />
+      <module name="platforms-latest-v1_21_R7" options="-implicit:none -Xpkginfo:always" />
+      <module name="platforms-legacy-v1_12_R1" options="-implicit:none -Xpkginfo:always" />
+      <module name="platforms-legacy-v1_8_R3" options="-implicit:none -Xpkginfo:always" />
+    </option>
+  </component>
+</project>

@@ -29,15 +29,15 @@ public class V1_8_8Npc extends EntityPlayer implements Npc {
       this.a = var4;
    }
 
-   public int a() {
+   public int getEntityId() {
       return this.getId();
    }
 
-   public Location b() {
+   public Location getLocation() {
       return this.a;
    }
 
-   public void a(Player var1, boolean var2) {
+   public void setVisible(Player var1, boolean var2) {
       PlayerConnection var3 = this.b(var1);
       if (var2) {
          var3.sendPacket(new PacketPlayOutPlayerInfo(EnumPlayerInfoAction.ADD_PLAYER, new EntityPlayer[]{this}));
@@ -59,7 +59,7 @@ public class V1_8_8Npc extends EntityPlayer implements Npc {
       return ((CraftPlayer)var1).getHandle().playerConnection;
    }
 
-   public void a(Player var1) {
+   public void removeFromTabList(Player var1) {
       this.b(var1).sendPacket(new PacketPlayOutPlayerInfo(EnumPlayerInfoAction.REMOVE_PLAYER, new EntityPlayer[]{this}));
    }
 }

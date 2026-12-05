@@ -13,10 +13,10 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
 public class V26_1PacketInterceptor implements PacketInterceptor {
-   private static final Field a = Reflection.a(ServerCommonPacketListenerImpl.class, Connection.class);
+   private static final Field a = Reflection.findFieldByType(ServerCommonPacketListenerImpl.class, Connection.class);
 
    private Channel a(Player var1) throws IllegalAccessException {
-      Connection var2 = (Connection)Reflection.a(a, ((CraftPlayer)var1).getHandle().connection);
+      Connection var2 = (Connection)Reflection.getFieldValue(a, ((CraftPlayer)var1).getHandle().connection);
       return var2.channel;
    }
 
@@ -26,7 +26,7 @@ public class V26_1PacketInterceptor implements PacketInterceptor {
       }
    }
 
-   public void a(String var1, Player var2) {
+   public void inject(String var1, Player var2) {
       try {
          ChannelPipeline var3 = this.a(var2).pipeline();
          this.a(var3, var1);
@@ -37,7 +37,7 @@ public class V26_1PacketInterceptor implements PacketInterceptor {
       }
    }
 
-   public void b(String var1, Player var2) {
+   public void eject(String var1, Player var2) {
       try {
          Channel var3 = this.a(var2);
          var3.eventLoop().execute(() -> this.a(var3.pipeline(), var1));

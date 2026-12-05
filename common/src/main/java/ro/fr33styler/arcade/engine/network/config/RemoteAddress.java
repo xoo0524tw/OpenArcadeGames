@@ -5,23 +5,23 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class RemoteAddress implements Configuration {
    @Setting("host")
-   private String a = "127.0.0.1";
+   private String host = "127.0.0.1";
    @Setting("port")
-   private int b = 25590;
+   private int port = 25590;
 
-   public String a() {
-      return this.a;
+   public String getHost() {
+      return this.host;
    }
 
-   public void a(String var1) {
-      this.a = var1;
+   public void setHost(String host2) {
+      this.host = host2;
    }
 
-   public int b() {
-      return this.b;
+   public int getPort() {
+      return this.port;
    }
 
-   public void a(int var1) {
-      this.b = var1;
+   public void setPort(int port2) {
+      this.port = port2;
    }
 }

@@ -5,15 +5,15 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class AutoJoinSettings implements Configuration {
    @Setting("return-server")
-   private String a = "hub";
+   private String returnServer = "hub";
    @Setting("kick-player-on-leave")
-   private boolean b;
+   private boolean kickPlayerOnLeave;
 
-   public String a() {
-      return this.a;
+   public String getReturnServer() {
+      return this.returnServer;
    }
 
-   public boolean b() {
-      return this.b;
+   public boolean isKickPlayerOnLeave() {
+      return this.kickPlayerOnLeave;
    }
 }

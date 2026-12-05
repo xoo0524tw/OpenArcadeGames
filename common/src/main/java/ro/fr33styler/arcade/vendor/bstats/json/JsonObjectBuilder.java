@@ -11,45 +11,45 @@ public class JsonObjectBuilder {
       this.a.append("{");
    }
 
-   public JsonObjectBuilder a(String var1, String var2) {
-      if (var2 == null) {
+   public JsonObjectBuilder a(String text, String text2) {
+      if (text2 == null) {
          throw new IllegalArgumentException("JSON value must not be null");
       }
 
-      this.b(var1, "\"" + a(var2) + "\"");
+      this.b(text, "\"" + a(text2) + "\"");
       return this;
    }
 
-   public JsonObjectBuilder a(String var1, int var2) {
-      this.b(var1, String.valueOf(var2));
+   public JsonObjectBuilder a(String text, int index) {
+      this.b(text, String.valueOf(index));
       return this;
    }
 
-   public JsonObjectBuilder a(String var1, JsonObject var2) {
-      if (var2 == null) {
+   public JsonObjectBuilder a(String text, JsonObject jsonObject) {
+      if (jsonObject == null) {
          throw new IllegalArgumentException("JSON object must not be null");
       }
 
-      this.b(var1, var2.toString());
+      this.b(text, jsonObject.toString());
       return this;
    }
 
-   public JsonObjectBuilder a(String var1, JsonObject[] var2) {
-      if (var2 == null) {
+   public JsonObjectBuilder a(String text, JsonObject[] jsonObjects) {
+      if (jsonObjects == null) {
          throw new IllegalArgumentException("JSON values must not be null");
       }
 
-      String var3 = Arrays.stream(var2).<CharSequence>map(JsonObject::toString).collect(Collectors.joining(","));
-      this.b(var1, "[" + var3 + "]");
+      String text2 = Arrays.stream(jsonObjects).<CharSequence>map(JsonObject::toString).collect(Collectors.joining(","));
+      this.b(text, "[" + text2 + "]");
       return this;
    }
 
-   private void b(String var1, String var2) {
+   private void b(String text, String text2) {
       if (this.a == null) {
          throw new IllegalStateException("JSON has already been built");
       }
 
-      if (var1 == null) {
+      if (text == null) {
          throw new IllegalArgumentException("JSON key must not be null");
       }
 
@@ -57,7 +57,7 @@ public class JsonObjectBuilder {
          this.a.append(",");
       }
 
-      this.a.append("\"").append(a(var1)).append("\":").append(var2);
+      this.a.append("\"").append(a(text)).append("\":").append(text2);
       this.b = true;
    }
 
@@ -66,29 +66,29 @@ public class JsonObjectBuilder {
          throw new IllegalStateException("JSON has already been built");
       }
 
-      JsonObject var1 = new JsonObject(this.a.append("}").toString(), null);
+      JsonObject jsonObject = new JsonObject(this.a.append("}").toString(), null);
       this.a = null;
-      return var1;
+      return jsonObject;
    }
 
-   private static String a(String var0) {
-      StringBuilder var1 = new StringBuilder();
+   private static String a(String text) {
+      StringBuilder stringBuilder = new StringBuilder();
 
-      for (int var2 = 0; var2 < var0.length(); var2++) {
-         char var3 = var0.charAt(var2);
-         if (var3 == '"') {
-            var1.append("\\\"");
-         } else if (var3 == '\\') {
-            var1.append("\\\\");
-         } else if (var3 <= 15) {
-            var1.append("\\u000").append(Integer.toHexString(var3));
-         } else if (var3 <= 31) {
-            var1.append("\\u00").append(Integer.toHexString(var3));
+      for (int index = 0; index < text.length(); index++) {
+         char ch = text.charAt(index);
+         if (ch == '"') {
+            stringBuilder.append("\\\"");
+         } else if (ch == '\\') {
+            stringBuilder.append("\\\\");
+         } else if (ch <= 15) {
+            stringBuilder.append("\\u000").append(Integer.toHexString(ch));
+         } else if (ch <= 31) {
+            stringBuilder.append("\\u00").append(Integer.toHexString(ch));
          } else {
-            var1.append(var3);
+            stringBuilder.append(ch);
          }
       }
 
-      return var1.toString();
+      return stringBuilder.toString();
    }
 }

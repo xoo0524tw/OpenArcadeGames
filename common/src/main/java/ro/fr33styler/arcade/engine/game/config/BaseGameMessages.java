@@ -11,113 +11,113 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public abstract class BaseGameMessages implements Configuration {
    @Setting("game-start-countdown")
-   private Text f = TextParser.a("&eThe game starts in &c%countdown_formatted%&e seconds.");
+   private Text gameStartCountdown = TextParser.a("&eThe game starts in &c%countdown_formatted%&e seconds.");
    @Setting("game-start-actionbar")
-   public Text a = TextParser.a("%countdown_formatted%");
+   public Text gameStartActionbar = TextParser.a("%countdown_formatted%");
    @Setting("game-start-cancelled")
-   private String g = Strings.a("&cWe don't have enough players! Start cancelled.");
+   private String gameStartCancelled = Strings.a("&cWe don't have enough players! Start cancelled.");
    @Setting("game-player-prefix")
-   private String h = Strings.a("");
+   private String gamePlayerPrefix = Strings.a("");
    @Setting("game-phase-waiting")
-   private String i = Strings.a("WAITING");
+   private String gamePhaseWaiting = Strings.a("WAITING");
    @Setting("game-phase-playing")
-   private String j = Strings.a("PLAYING");
+   private String gamePhasePlaying = Strings.a("PLAYING");
    @Setting("game-phase-ending")
-   private String k = Strings.a("ENDING");
+   private String gamePhaseEnding = Strings.a("ENDING");
    @Setting("game-phase-resetting")
-   private String l = Strings.a("RESETTING");
+   private String gamePhaseResetting = Strings.a("RESETTING");
    @Setting("game-broadcast-join")
-   private Text m = TextParser.a("&7%player%&e has joined. (&b%players%&e/&b%max_players%&e)");
+   private Text gameBroadcastJoin = TextParser.a("&7%player%&e has joined. (&b%players%&e/&b%max_players%&e)");
    @Setting("game-broadcast-leave")
-   private Text n = TextParser.a("&7%player%&e has quit.");
+   private Text gameBroadcastLeave = TextParser.a("&7%player%&e has quit.");
    @Setting("auto-join-send-to-server")
-   private Text o = TextParser.a("&aSending you to %id%@%server_name%");
+   private Text autoJoinSendToServer = TextParser.a("&aSending you to %id%@%server_name%");
    @Setting("map-selector-no-permission")
-   private String p = Strings.a("&cYou do not have permission to view the map selector!");
+   private String mapSelectorNoPermission = Strings.a("&cYou do not have permission to view the map selector!");
    @Setting("join-arenas-name")
-   private String q = Strings.a("Arenas");
+   private String joinArenasName = Strings.a("Arenas");
    @Setting("join-arenas-page-name")
-   private Text r = TextParser.a("Arenas (Page %page%)");
+   private Text joinArenasPageName = TextParser.a("Arenas (Page %page%)");
    @Setting("join-arenas-change-page-name")
-   private Text s = TextParser.a("Arenas (Page %page%)");
+   private Text joinArenasChangePageName = TextParser.a("Arenas (Page %page%)");
    @Setting("join-arenas-go-back")
-   private String t = Strings.a("&aGo back");
+   private String joinArenasGoBack = Strings.a("&aGo back");
    @Setting("join-arenas-arena-name")
-   private Text u = TextParser.a("&a%name%");
+   private Text joinArenasArenaName = TextParser.a("&a%name%");
    @Setting("join-arenas-arena-lore")
-   private List<Text> v = TextParser.a(new String[]{"&8%mode%", " ", "&e%players%&7/&e%maximum%", "&aClick to join!"});
+   private List<Text> joinArenasArenaLore = TextParser.a(new String[]{"&8%mode%", " ", "&e%players%&7/&e%maximum%", "&aClick to join!"});
    @Setting("spectator-teleporter-name")
-   private String w = Strings.a("Teleporter");
+   private String spectatorTeleporterName = Strings.a("Teleporter");
    @Setting("spectator-teleporter-page-name")
-   private Text x = TextParser.a("Teleporter (Page %page%)");
+   private Text spectatorTeleporterPageName = TextParser.a("Teleporter (Page %page%)");
    @Setting("spectator-teleporter-change-page-name")
-   private Text y = TextParser.a("Teleporter (Page %page%)");
+   private Text spectatorTeleporterChangePageName = TextParser.a("Teleporter (Page %page%)");
    @Setting("spectator-target-name")
-   private Text z = TextParser.a("&7%player%");
+   private Text spectatorTargetName = TextParser.a("&7%player%");
    @Setting("spectator-target-lore")
-   protected List<Text> b = new ArrayList<>(List.of(TextParser.a("&7Left-click to spectate")));
+   protected List<Text> spectatorTargetLore = new ArrayList<>(List.of(TextParser.a("&7Left-click to spectate")));
    @Setting("spectator-target")
-   private Text A = TextParser.a("Target: &a&l%player% &aLEFT CLICK for menu  &cSNEAK to exit");
+   private Text spectatorTarget = TextParser.a("Target: &a&l%player% &aLEFT CLICK for menu  &cSNEAK to exit");
    @Setting("spectator-target-first-person")
-   private Text B = TextParser.a("Target: &a&l%player% &fDistance: &a&l%distance%");
+   private Text spectatorTargetFirstPerson = TextParser.a("Target: &a&l%player% &fDistance: &a&l%distance%");
    @Setting("spectator-spectate-exit-title")
-   private String C = Strings.a("&eExiting Spectator mode");
+   private String spectatorSpectateExitTitle = Strings.a("&eExiting Spectator mode");
    @Setting("spectator-spectate-title")
-   private Text D = TextParser.a("&aSpectating &b%player%");
+   private Text spectatorSpectateTitle = TextParser.a("&aSpectating &b%player%");
    @Setting("spectator-spectate-subtitle")
-   private Text E = TextParser.a("&aLEFT CLICK for menu  &cSNEAK to exit");
+   private Text spectatorSpectateSubtitle = TextParser.a("&aLEFT CLICK for menu  &cSNEAK to exit");
    @Setting("statistics-not-found")
-   private String F = Strings.a("&cPlayer statistics not found!");
+   private String statisticsNotFound = Strings.a("&cPlayer statistics not found!");
    @Setting("statistics-view")
-   protected List<Text> c = TextParser.a(
+   protected List<Text> statisticsView = TextParser.a(
       new String[]{"  ", "   &l%display_name% Statistics", "  ", " Wins&a: %wins%", " Loses&a: %loses%", " Played&a: %played%", " "}
    );
    @Setting("join-already-in-game")
-   private String G = Strings.a("&cYou're already in a game!");
+   private String joinAlreadyInGame = Strings.a("&cYou're already in a game!");
    @Setting("join-game-is-private")
-   private String H = Strings.a("&cThis game is private!");
+   private String joinGameIsPrivate = Strings.a("&cThis game is private!");
    @Setting("join-is-full")
-   private String I = Strings.a("&cThe game is full!");
+   private String joinIsFull = Strings.a("&cThe game is full!");
    @Setting("join-is-started")
-   private String J = Strings.a("&cThe game is already started!");
+   private String joinIsStarted = Strings.a("&cThe game is already started!");
    @Setting("join-is-not-started")
-   private String K = Strings.a("&cThe game must be started!");
+   private String joinIsNotStarted = Strings.a("&cThe game must be started!");
    @Setting("join-not-found")
-   private String L = Strings.a("&cGame not found!");
+   private String joinNotFound = Strings.a("&cGame not found!");
    @Setting("join-gui-name")
-   private Text M = TextParser.a("Play %display_name%");
+   private Text joinGuiName = TextParser.a("Play %display_name%");
    @Setting("join-gui-quick-join-name")
-   private Text N = TextParser.a("&a%display_name%");
+   private Text joinGuiQuickJoinName = TextParser.a("&a%display_name%");
    @Setting("join-gui-quick-join-lore")
-   private List<Text> O = TextParser.a(new String[]{"&7Play a game of %display_name%.", " ", "&eClick to play!"});
+   private List<Text> joinGuiQuickJoinLore = TextParser.a(new String[]{"&7Play a game of %display_name%.", " ", "&eClick to play!"});
    @Setting("join-gui-map-selector-name")
-   private Text P = TextParser.a("&aMap Selector (%display_name%)");
+   private Text joinGuiMapSelectorName = TextParser.a("&aMap Selector (%display_name%)");
    @Setting("join-gui-map-selector-lore")
-   private List<Text> Q = TextParser.a(new String[]{"&7Pick which map you want to play from", "&7a list of available games.", " ", "&eClick to browse!"});
+   private List<Text> joinGuiMapSelectorLore = TextParser.a(new String[]{"&7Pick which map you want to play from", "&7a list of available games.", " ", "&eClick to browse!"});
    @Setting("join-gui-close")
-   private String R = Strings.a("&cClose");
+   private String joinGuiClose = Strings.a("&cClose");
    @Setting("join-gui-rejoin-name")
-   private String S = Strings.a("&cClick here to rejoin!");
+   private String joinGuiRejoinName = Strings.a("&cClick here to rejoin!");
    @Setting("join-gui-rejoin-lore")
-   private List<String> T = Strings.a(new String[]{"&7Click here to rejoin your game if", "&7you have been disconnected from it."});
+   private List<String> joinGuiRejoinLore = Strings.a(new String[]{"&7Click here to rejoin your game if", "&7you have been disconnected from it."});
    @Setting("item-settings")
-   private String U = Strings.a("&a&lTeleporter &7(Right Click)");
+   private String itemSettings = Strings.a("&a&lTeleporter &7(Right Click)");
    @Setting("item-spectator-settings")
-   private String V = Strings.a("&b&lSpectator Settings &7(Right Click)");
+   private String itemSpectatorSettings = Strings.a("&b&lSpectator Settings &7(Right Click)");
    @Setting("item-play-again")
-   private String W = Strings.a("&b&lPlay Again &7(Right Click)");
+   private String itemPlayAgain = Strings.a("&b&lPlay Again &7(Right Click)");
    @Setting("item-leave")
-   private String X = Strings.a("&c&lReturn to Lobby &7(Right Click)");
+   private String itemLeave = Strings.a("&c&lReturn to Lobby &7(Right Click)");
    @Setting("rejoin")
-   private String Y = Strings.a("&cNo game to rejoin. This usually happens when the last game you played has already ended and is nothing to worry about.");
+   private String rejoin = Strings.a("&cNo game to rejoin. This usually happens when the last game you played has already ended and is nothing to worry about.");
    @Setting("chat-in-game")
-   protected Text d = TextParser.a("&7%player%&f: %message%");
+   protected Text chatInGame = TextParser.a("&7%player%&f: %message%");
    @Setting("chat-in-game-spectator")
-   private Text Z = TextParser.a("&6[SPECTATOR] &7%player%&f: %message%");
+   private Text chatInGameSpectator = TextParser.a("&6[SPECTATOR] &7%player%&f: %message%");
    @Setting("sidebar-waiting-title")
-   private Text aa = TextParser.a("&e&l%display_name%");
+   private Text sidebarWaitingTitle = TextParser.a("&e&l%display_name%");
    @Setting("sidebar-waiting")
-   protected List<Text> e = TextParser.a(
+   protected List<Text> sidebarWaiting = TextParser.a(
       new String[]{
          "&7%month%/%day%/%year% &8%id%",
          " ",
@@ -132,235 +132,235 @@ public abstract class BaseGameMessages implements Configuration {
       }
    );
    @Setting("npc")
-   private List<Text> ab = TextParser.a(new String[]{"&e&lCLICK TO PLAY", "&b%display_name%", "&e&l%players% Players"});
+   private List<Text> npc = TextParser.a(new String[]{"&e&lCLICK TO PLAY", "&b%display_name%", "&e&l%players% Players"});
    @Setting("join-signs")
-   private List<Text> ac = TextParser.a(new String[]{"&2&l%display_name%", "%name%", "&5• &f&l%phase% &5•", "&c»&e&l%players%/%maximum%&c«"});
+   private List<Text> joinSigns = TextParser.a(new String[]{"&2&l%display_name%", "%name%", "&5• &f&l%phase% &5•", "&c»&e&l%players%/%maximum%&c«"});
    @Setting("quick-join-signs")
-   private List<Text> ad = TextParser.a(new String[]{"&2&l%display_name%", "Quick Join", "&e&l%players% Players"});
+   private List<Text> quickJoinSigns = TextParser.a(new String[]{"&2&l%display_name%", "Quick Join", "&e&l%players% Players"});
 
-   public abstract String a();
+   public abstract String getDisplayName();
 
-   public Text b() {
-      return this.f;
+   public Text getGameStartCountdown() {
+      return this.gameStartCountdown;
    }
 
-   public Text c() {
-      return this.a;
+   public Text getGameStartActionbar() {
+      return this.gameStartActionbar;
    }
 
-   public String d() {
-      return this.g;
+   public String getGameStartCancelled() {
+      return this.gameStartCancelled;
    }
 
-   public String e() {
-      return this.h;
+   public String getGamePlayerPrefix() {
+      return this.gamePlayerPrefix;
    }
 
-   public String f() {
-      return this.i;
+   public String getGamePhaseWaiting() {
+      return this.gamePhaseWaiting;
    }
 
-   public String g() {
-      return this.j;
+   public String getGamePhasePlaying() {
+      return this.gamePhasePlaying;
    }
 
-   public String h() {
-      return this.k;
+   public String getGamePhaseEnding() {
+      return this.gamePhaseEnding;
    }
 
-   public String i() {
-      return this.l;
+   public String getGamePhaseResetting() {
+      return this.gamePhaseResetting;
    }
 
-   public Text j() {
-      return this.m;
+   public Text getGameBroadcastJoin() {
+      return this.gameBroadcastJoin;
    }
 
-   public Text k() {
-      return this.n;
+   public Text getGameBroadcastLeave() {
+      return this.gameBroadcastLeave;
    }
 
-   public Text l() {
-      return this.o;
+   public Text getAutoJoinSendToServer() {
+      return this.autoJoinSendToServer;
    }
 
-   public String m() {
-      return this.p;
+   public String getMapSelectorNoPermission() {
+      return this.mapSelectorNoPermission;
    }
 
-   public String n() {
-      return this.q;
+   public String getJoinArenasName() {
+      return this.joinArenasName;
    }
 
-   public Text o() {
-      return this.r;
+   public Text getJoinArenasPageName() {
+      return this.joinArenasPageName;
    }
 
-   public Text p() {
-      return this.s;
+   public Text getJoinArenasChangePageName() {
+      return this.joinArenasChangePageName;
    }
 
-   public String q() {
-      return this.t;
+   public String getJoinArenasGoBack() {
+      return this.joinArenasGoBack;
    }
 
-   public Text r() {
-      return this.u;
+   public Text getJoinArenasArenaName() {
+      return this.joinArenasArenaName;
    }
 
-   public List<Text> s() {
-      return this.v;
+   public List<Text> getJoinArenasArenaLore() {
+      return this.joinArenasArenaLore;
    }
 
-   public String t() {
-      return this.w;
+   public String getSpectatorTeleporterName() {
+      return this.spectatorTeleporterName;
    }
 
-   public Text u() {
-      return this.x;
+   public Text getSpectatorTeleporterPageName() {
+      return this.spectatorTeleporterPageName;
    }
 
-   public Text v() {
-      return this.y;
+   public Text getSpectatorTeleporterChangePageName() {
+      return this.spectatorTeleporterChangePageName;
    }
 
-   public Text w() {
-      return this.z;
+   public Text getSpectatorTargetName() {
+      return this.spectatorTargetName;
    }
 
-   public List<Text> x() {
-      return this.b;
+   public List<Text> getSpectatorTargetLore() {
+      return this.spectatorTargetLore;
    }
 
-   public Text y() {
-      return this.A;
+   public Text getSpectatorTarget() {
+      return this.spectatorTarget;
    }
 
-   public Text z() {
-      return this.B;
+   public Text getSpectatorTargetFirstPerson() {
+      return this.spectatorTargetFirstPerson;
    }
 
-   public String A() {
-      return this.C;
+   public String getSpectatorSpectateExitTitle() {
+      return this.spectatorSpectateExitTitle;
    }
 
-   public Text B() {
-      return this.D;
+   public Text getSpectatorSpectateTitle() {
+      return this.spectatorSpectateTitle;
    }
 
-   public Text C() {
-      return this.E;
+   public Text getSpectatorSpectateSubtitle() {
+      return this.spectatorSpectateSubtitle;
    }
 
-   public String D() {
-      return this.F;
+   public String getStatisticsNotFound() {
+      return this.statisticsNotFound;
    }
 
-   public List<Text> E() {
-      return this.c;
+   public List<Text> getStatisticsView() {
+      return this.statisticsView;
    }
 
-   public String F() {
-      return this.G;
+   public String getJoinAlreadyInGame() {
+      return this.joinAlreadyInGame;
    }
 
-   public String G() {
-      return this.H;
+   public String getJoinGameIsPrivate() {
+      return this.joinGameIsPrivate;
    }
 
-   public String H() {
-      return this.I;
+   public String getJoinIsFull() {
+      return this.joinIsFull;
    }
 
-   public String I() {
-      return this.J;
+   public String getJoinIsStarted() {
+      return this.joinIsStarted;
    }
 
-   public String J() {
-      return this.K;
+   public String getJoinIsNotStarted() {
+      return this.joinIsNotStarted;
    }
 
-   public String K() {
-      return this.L;
+   public String getJoinNotFound() {
+      return this.joinNotFound;
    }
 
-   public Text L() {
-      return this.M;
+   public Text getJoinGuiName() {
+      return this.joinGuiName;
    }
 
-   public Text M() {
-      return this.N;
+   public Text getJoinGuiQuickJoinName() {
+      return this.joinGuiQuickJoinName;
    }
 
-   public List<Text> N() {
-      return this.O;
+   public List<Text> getJoinGuiQuickJoinLore() {
+      return this.joinGuiQuickJoinLore;
    }
 
-   public Text O() {
-      return this.P;
+   public Text getJoinGuiMapSelectorName() {
+      return this.joinGuiMapSelectorName;
    }
 
-   public List<Text> P() {
-      return this.Q;
+   public List<Text> getJoinGuiMapSelectorLore() {
+      return this.joinGuiMapSelectorLore;
    }
 
-   public String Q() {
-      return this.R;
+   public String getJoinGuiClose() {
+      return this.joinGuiClose;
    }
 
-   public String R() {
-      return this.S;
+   public String getJoinGuiRejoinName() {
+      return this.joinGuiRejoinName;
    }
 
-   public List<String> S() {
-      return this.T;
+   public List<String> getJoinGuiRejoinLore() {
+      return this.joinGuiRejoinLore;
    }
 
-   public String T() {
-      return this.U;
+   public String getItemSettings() {
+      return this.itemSettings;
    }
 
-   public String U() {
-      return this.V;
+   public String getItemSpectatorSettings() {
+      return this.itemSpectatorSettings;
    }
 
-   public String V() {
-      return this.W;
+   public String getItemPlayAgain() {
+      return this.itemPlayAgain;
    }
 
-   public String W() {
-      return this.X;
+   public String getItemLeave() {
+      return this.itemLeave;
    }
 
-   public Text X() {
-      return this.aa;
+   public Text getSidebarWaitingTitle() {
+      return this.sidebarWaitingTitle;
    }
 
-   public String Y() {
-      return this.Y;
+   public String getRejoin() {
+      return this.rejoin;
    }
 
-   public Text Z() {
-      return this.d;
+   public Text getChatInGame() {
+      return this.chatInGame;
    }
 
-   public Text aa() {
-      return this.Z;
+   public Text getChatInGameSpectator() {
+      return this.chatInGameSpectator;
    }
 
-   public List<Text> ab() {
-      return this.e;
+   public List<Text> getSidebarWaiting() {
+      return this.sidebarWaiting;
    }
 
-   public List<Text> ac() {
-      return this.ab;
+   public List<Text> getNpc() {
+      return this.npc;
    }
 
-   public List<Text> ad() {
-      return this.ac;
+   public List<Text> getJoinSigns() {
+      return this.joinSigns;
    }
 
-   public List<Text> ae() {
-      return this.ad;
+   public List<Text> getQuickJoinSigns() {
+      return this.quickJoinSigns;
    }
 }

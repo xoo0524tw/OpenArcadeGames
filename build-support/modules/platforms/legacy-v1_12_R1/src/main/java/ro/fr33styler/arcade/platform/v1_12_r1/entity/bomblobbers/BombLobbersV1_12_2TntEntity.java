@@ -14,7 +14,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.util.Vector;
 
 public class BombLobbersV1_12_2TntEntity extends EntityTNTPrimed {
-   private static final Field a = Reflection.a(EntityTNTPrimed.class, "source");
+   private static final Field a = Reflection.findFieldByName(EntityTNTPrimed.class, "source");
    private float b;
    private float c;
    private float d;

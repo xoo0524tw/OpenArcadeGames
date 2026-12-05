@@ -1,0 +1,60 @@
+package ro.fr33styler.arcade.support.compression;
+
+import ro.fr33styler.arcade.engine.world.template.GameTemplate;
+import com.google.gson.Gson;
+import com.google.gson.stream.JsonWriter;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
+import ro.fr33styler.arcade.api.engine.config.ConfigManager;
+import ro.fr33styler.arcade.api.engine.config.InvalidConfigException;
+import ro.fr33styler.arcade.internal.codec.SharedCompression;
+import ro.fr33styler.arcade.platform.compat.VersionAdapters;
+
+public final class Compression {
+
+    public static byte[] a(String text) {
+        return SharedCompression.a(text);
+    }
+
+    public static String a(byte[] byteVals) {
+        return SharedCompression.a(byteVals);
+    }
+
+    public static byte[] a(Gson gson, Object obj) {
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        try (GZIPOutputStream var3 = new GZIPOutputStream(byteArrayOutputStream)) {
+            JsonWriter jsonWriter = VersionAdapters.get().createJsonWriter(gson, new OutputStreamWriter(var3, StandardCharsets.UTF_8));
+            gson.toJson(obj, obj.getClass(), jsonWriter);
+            jsonWriter.flush();
+        } catch (IOException ex) {
+        }
+        return byteArrayOutputStream.toByteArray();
+    }
+
+    public static <T> T a(Gson gson, byte[] byteVals, Class<T> clazz) {
+        return SharedCompression.a(gson, byteVals, clazz);
+    }
+
+    public static byte[] a(ConfigManager configManager, GameTemplate<?> gameTemplate) throws IOException {
+        return SharedCompression.a(configManager, gameTemplate);
+    }
+
+    public static void a(ConfigManager configManager, byte[] byteVals, GameTemplate<?> gameTemplate) throws IOException {
+        SharedCompression.a(configManager, byteVals, gameTemplate);
+    }
+
+    private static String re$saveToString(ConfigManager configManager, ro.fr33styler.arcade.api.engine.config.serialize.Configuration configuration) throws InvalidConfigException {
+        return configManager.saveToString(configuration);
+    }
+
+    private static void re$loadFromString(ConfigManager configManager, ro.fr33styler.arcade.api.engine.config.serialize.Configuration configuration, String text) throws InvalidConfigException {
+        configManager.loadFromString(configuration, text);
+    }
+}

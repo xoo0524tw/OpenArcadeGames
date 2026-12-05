@@ -5,17 +5,17 @@ import java.util.UUID;
 import ro.fr33styler.arcade.api.engine.party.Party;
 
 public class PartiesParty implements Party {
-   private final com.alessiodp.parties.api.interfaces.Party a;
+   private final com.alessiodp.parties.api.interfaces.Party party;
 
-   public PartiesParty(com.alessiodp.parties.api.interfaces.Party var1) {
-      this.a = var1;
+   public PartiesParty(com.alessiodp.parties.api.interfaces.Party party2) {
+      this.party = party2;
    }
 
    public UUID getLeader() {
-      return this.a.getLeader();
+      return this.party.getLeader();
    }
 
    public Collection<UUID> getMembers() {
-      return this.a.getMembers();
+      return this.party.getMembers();
    }
 }

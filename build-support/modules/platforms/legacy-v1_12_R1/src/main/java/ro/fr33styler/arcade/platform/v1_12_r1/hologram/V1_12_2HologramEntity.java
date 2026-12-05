@@ -20,22 +20,22 @@ public class V1_12_2HologramEntity extends EntityArmorStand implements HologramE
       super.setInvisible(true);
    }
 
-   public void a(String var1) {
+   public void setText(String var1) {
       super.setCustomName(var1);
       if (super.hasCustomName()) {
          super.setCustomNameVisible(true);
       }
    }
 
-   public LivingEntity a() {
+   public LivingEntity getEntity() {
       return (LivingEntity)this.getBukkitEntity();
    }
 
-   public void a(Player var1) {
+   public void updateMetadata(Player var1) {
       this.a(this.b(var1));
    }
 
-   public void a(Player var1, boolean var2) {
+   public void setVisible(Player var1, boolean var2) {
       PlayerConnection var3 = this.b(var1);
       if (var2) {
          var3.sendPacket(new PacketPlayOutSpawnEntityLiving(this));

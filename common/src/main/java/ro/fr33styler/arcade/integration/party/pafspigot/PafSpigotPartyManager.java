@@ -19,9 +19,9 @@ public class PafSpigotPartyManager implements PartyManager {
       return Bukkit.getPluginManager().isPluginEnabled("Spigot-Party-API-PAF");
    }
 
-   public Party getParty(UUID var1) {
-      PAFPlayer var2 = PAFPlayerManager.getInstance().getPlayer(var1);
-      PlayerParty var3 = de.simonsator.partyandfriends.spigot.api.party.PartyManager.getInstance().getParty(var2);
-      return var3 == null ? null : new PafSpigotParty(var3);
+   public Party getParty(UUID uuid) {
+      PAFPlayer pAFPlayer = PAFPlayerManager.getInstance().getPlayer(uuid);
+      PlayerParty playerParty = de.simonsator.partyandfriends.spigot.api.party.PartyManager.getInstance().getParty(pAFPlayer);
+      return playerParty == null ? null : new PafSpigotParty(playerParty);
    }
 }

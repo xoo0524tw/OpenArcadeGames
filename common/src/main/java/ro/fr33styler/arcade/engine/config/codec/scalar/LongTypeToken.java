@@ -9,29 +9,29 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeContext;
 import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class LongTypeToken implements TypeToken {
-   public Object serialize(TypeContext var1, Object var2) {
-      return var2;
+   public Object serialize(TypeContext typeContext, Object obj) {
+      return obj;
    }
 
-   public Object deserialize(TypeContext var1, Object var2) {
-      if (var2 instanceof String var6) {
+   public Object deserialize(TypeContext typeContext, Object obj) {
+      if (obj instanceof String var6) {
          try {
             return Long.valueOf(var6);
-         } catch (NumberFormatException var5) {
-            throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", var5));
+         } catch (NumberFormatException ex) {
+            throw GenericTypeValidation.re$propagate(new InvalidConfigException("The number is invalid!", ex));
          }
       } else {
-         return var2 instanceof Number var3 ? var3.longValue() : var1.getField().get();
+         return obj instanceof Number var3 ? var3.longValue() : typeContext.getField().get();
       }
    }
 
-   public boolean canModify(SettingField var1, Object var2) {
-      BoundedLong var3 = (BoundedLong)var1.getAnnotation(BoundedLong.class);
-      if (var3 == null) {
+   public boolean canModify(SettingField settingField, Object obj) {
+      BoundedLong boundedLong = (BoundedLong)settingField.getAnnotation(BoundedLong.class);
+      if (boundedLong == null) {
          return true;
       }
 
-      Long var4 = (Long)var2;
-      return var3.min() <= var4 && var3.max() >= var4;
+      Long longValue = (Long)obj;
+      return boundedLong.min() <= longValue && boundedLong.max() >= longValue;
    }
 }

@@ -29,22 +29,22 @@ public class MiniWallsV1_12_2EntityFactory implements MiniWallsEntityFactory {
       b[64] = var1;
    }
 
-   public Wither a(Location var1, Predicate<LivingEntity> var2, Runnable var3) {
+   public Wither spawnWither(Location var1, Predicate<LivingEntity> var2, Runnable var3) {
       return (Wither)new MiniWallsV1_12_2Wither(var1, var2, var3).getBukkitEntity();
    }
 
-   public Arrow a(Player var1, Color var2, Vector var3, Predicate<org.bukkit.entity.Entity> var4) {
+   public Arrow spawnArrow(Player var1, Color var2, Vector var3, Predicate<org.bukkit.entity.Entity> var4) {
       return (Arrow)new MiniWallsV1_12_2Arrow(((CraftPlayer)var1).getHandle(), var2, var3, var4).getBukkitEntity();
    }
 
-   public WitherSkull a(Wither var1, Vector var2, Predicate<org.bukkit.entity.Entity> var3) {
+   public WitherSkull spawnWitherSkull(Wither var1, Vector var2, Predicate<org.bukkit.entity.Entity> var3) {
       return (WitherSkull)new MiniWallsV1_12_2WitherSkull(((CraftWither)var1).getHandle(), var2, var3).getBukkitEntity();
    }
 
    static {
       try {
-         a = (RegistryID<Class<? extends Entity>>)Reflection.a(RegistryMaterials.class, "a").get(EntityTypes.b);
-         b = (Object[])Reflection.a(RegistryID.class, "d").get(a);
+         a = (RegistryID<Class<? extends Entity>>)Reflection.findFieldByName(RegistryMaterials.class, "a").get(EntityTypes.b);
+         b = (Object[])Reflection.findFieldByName(RegistryID.class, "d").get(a);
       } catch (IllegalAccessException var1) {
          throw new RuntimeException(var1);
       }

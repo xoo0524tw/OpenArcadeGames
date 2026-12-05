@@ -7,9 +7,9 @@ import ro.fr33styler.arcade.api.engine.command.argument.Argument;
 import ro.fr33styler.arcade.api.engine.command.argument.ArgumentSet;
 
 public abstract class BaseCommandExecutor implements CommandExecutor {
-   public static final ArgumentSet a = new DefaultArgumentSet(new Argument[0]);
+   public static final ArgumentSet arguments = new DefaultArgumentSet(new Argument[0]);
 
    public final ArgumentSet getArguments() {
-      return a;
+      return arguments;
    }
 }

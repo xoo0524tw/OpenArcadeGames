@@ -36,11 +36,11 @@ public class V1_20_6Npc extends EntityPlayer implements Npc {
       this.a = var4;
    }
 
-   public int a() {
+   public int getEntityId() {
       return this.al();
    }
 
-   public Location b() {
+   public Location getLocation() {
       return this.a;
    }
 
@@ -48,7 +48,7 @@ public class V1_20_6Npc extends EntityPlayer implements Npc {
       this.b = var1;
    }
 
-   public void a(Player var1, boolean var2) {
+   public void setVisible(Player var1, boolean var2) {
       this.c = this.b(var1);
       if (var2) {
          this.c.b(new ClientboundPlayerInfoUpdatePacket(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.a.a, this));
@@ -69,7 +69,7 @@ public class V1_20_6Npc extends EntityPlayer implements Npc {
       return ((CraftPlayer)var1).getHandle().c;
    }
 
-   public void a(Player var1) {
+   public void removeFromTabList(Player var1) {
       this.b(var1).b(new ClientboundPlayerInfoRemovePacket(List.of(this.az)));
    }
 }

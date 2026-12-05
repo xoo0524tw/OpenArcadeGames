@@ -10,7 +10,7 @@ public class VendorMarkerProbe {
    private static final int[] e = new int[]{117, 115, 101, 114, 95, 105, 100, 61};
    private static final int[] f = new int[]{110, 111, 110, 99, 101, 61};
 
-   public static boolean a(Plugin var0) {
+   public static boolean a(Plugin plugin) {
       return true;
    }
 }

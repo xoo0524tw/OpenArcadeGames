@@ -6,23 +6,23 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class GameSignSettings implements Configuration {
    @Setting("block")
-   private Block a;
+   private Block block;
    @Setting("id")
-   private String b;
+   private String id;
 
-   public Block a() {
-      return this.a;
+   public Block getBlock() {
+      return this.block;
    }
 
-   public void a(Block var1) {
-      this.a = var1;
+   public void setBlock(Block block2) {
+      this.block = block2;
    }
 
-   public String b() {
-      return this.b;
+   public String getId() {
+      return this.id;
    }
 
-   public void a(String var1) {
-      this.b = var1;
+   public void setId(String id2) {
+      this.id = id2;
    }
 }

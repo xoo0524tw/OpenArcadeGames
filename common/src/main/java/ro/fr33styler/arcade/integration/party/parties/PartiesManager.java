@@ -18,12 +18,12 @@ public class PartiesManager implements PartyManager {
       return Bukkit.getPluginManager().isPluginEnabled("Parties");
    }
 
-   public PartiesParty getParty(UUID var1) {
-      PartyPlayer var2 = Parties.getApi().getPartyPlayer(var1);
-      if (var2 != null && var2.getPartyId() != null) {
-         Party var3 = Parties.getApi().getParty(var2.getPartyId());
-         if (var3 != null) {
-            return new PartiesParty(var3);
+   public PartiesParty getParty(UUID uuid) {
+      PartyPlayer partyPlayer = Parties.getApi().getPartyPlayer(uuid);
+      if (partyPlayer != null && partyPlayer.getPartyId() != null) {
+         Party party = Parties.getApi().getParty(partyPlayer.getPartyId());
+         if (party != null) {
+            return new PartiesParty(party);
          }
       }
 

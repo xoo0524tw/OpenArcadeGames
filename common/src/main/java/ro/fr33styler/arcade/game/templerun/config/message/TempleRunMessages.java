@@ -10,39 +10,39 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class TempleRunMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String f = "Temple Run";
+   private String displayName = "Temple Run";
    @Setting("title-won")
-   private String g = Strings.a("&aYOU WON!");
+   private String titleWon = Strings.a("&aYOU WON!");
    @Setting("title-lost")
-   private String h = Strings.a("&cYOU LOST!");
+   private String titleLost = Strings.a("&cYOU LOST!");
    @Setting("player-finished")
-   private Text i = TextParser.a("&7%player% &ehas finished! &a%time%");
+   private Text playerFinished = TextParser.a("&7%player% &ehas finished! &a%time%");
    @Setting("ending-soon")
-   private String j = Strings.a("&eThe game has ended, You have 30 seconds to finish!");
+   private String endingSoon = Strings.a("&eThe game has ended, You have 30 seconds to finish!");
    @Setting("checkpointReached")
-   private String k = Strings.a("&eThe &ccheckpoint&e has been reached!");
+   private String checkpointreached = Strings.a("&eThe &ccheckpoint&e has been reached!");
    @Setting("power-up-activated")
-   private Text l = TextParser.a("&eThe powerup &c%power_up% &ehas been activated.");
+   private Text powerUpActivated = TextParser.a("&eThe powerup &c%power_up% &ehas been activated.");
    @Setting("power-up-coin-booster")
-   private String m = Strings.a("Coin Booster");
+   private String powerUpCoinBooster = Strings.a("Coin Booster");
    @Setting("statistic-wins")
-   private String n = Strings.a("Wins");
+   private String statisticWins = Strings.a("Wins");
    @Setting("statistic-win-streak")
-   private String o = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.a("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String p = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
    @Setting("statistic-loses")
-   private String q = Strings.a("Loses");
+   private String statisticLoses = Strings.a("Loses");
    @Setting("statistic-attempts")
-   private String r = Strings.a("Attempts");
+   private String statisticAttempts = Strings.a("Attempts");
    @Setting("statistic-coins-collecteed")
-   private String s = Strings.a("Coins Collected");
+   private String statisticCoinsCollecteed = Strings.a("Coins Collected");
    @Setting("start")
-   private List<Text> t = TextParser.a(
+   private List<Text> start = TextParser.a(
       new String[]{"&a%line%", "     &lTemple Run", " ", "  &eCollect coins while you run for your life.", "  &eFirst to reach the end wins!", "&a%line%"}
    );
    @Setting("ending-top")
-   private List<Text> u = TextParser.a(
+   private List<Text> endingTop = TextParser.a(
       new String[]{
          "&a%line%",
          "    &lTemple Run",
@@ -55,7 +55,7 @@ public class TempleRunMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> v = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.a(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -75,7 +75,7 @@ public class TempleRunMessages extends BaseGameMessages {
    );
 
    public TempleRunMessages() {
-      this.c = TextParser.a(
+      this.statisticsView = TextParser.a(
          new String[]{
             "  ",
             "   &l%display_name% Statistics",
@@ -91,71 +91,71 @@ public class TempleRunMessages extends BaseGameMessages {
    }
 
    @Override
-   public String a() {
-      return this.f;
+   public String getDisplayName() {
+      return this.displayName;
    }
 
-   public String af() {
-      return this.g;
+   public String getTitleWon() {
+      return this.titleWon;
    }
 
-   public String ag() {
-      return this.h;
+   public String getTitleLost() {
+      return this.titleLost;
    }
 
-   public Text ah() {
-      return this.i;
+   public Text getPlayerFinished() {
+      return this.playerFinished;
    }
 
-   public String ai() {
-      return this.j;
+   public String getEndingSoon() {
+      return this.endingSoon;
    }
 
-   public String aj() {
-      return this.k;
+   public String getCheckpointreached() {
+      return this.checkpointreached;
    }
 
-   public Text ak() {
-      return this.l;
+   public Text getPowerUpActivated() {
+      return this.powerUpActivated;
    }
 
-   public String al() {
-      return this.m;
+   public String getPowerUpCoinBooster() {
+      return this.powerUpCoinBooster;
    }
 
-   public String am() {
-      return this.n;
+   public String getStatisticWins() {
+      return this.statisticWins;
    }
 
-   public String an() {
-      return this.o;
+   public String getStatisticWinStreak() {
+      return this.statisticWinStreak;
    }
 
-   public String ao() {
-      return this.p;
+   public String getStatisticCurrentWinStreak() {
+      return this.statisticCurrentWinStreak;
    }
 
-   public String ap() {
-      return this.q;
+   public String getStatisticLoses() {
+      return this.statisticLoses;
    }
 
-   public String aq() {
-      return this.r;
+   public String getStatisticAttempts() {
+      return this.statisticAttempts;
    }
 
-   public String ar() {
-      return this.s;
+   public String getStatisticCoinsCollecteed() {
+      return this.statisticCoinsCollecteed;
    }
 
-   public List<Text> as() {
-      return this.t;
+   public List<Text> getStart() {
+      return this.start;
    }
 
-   public List<Text> at() {
-      return this.u;
+   public List<Text> getEndingTop() {
+      return this.endingTop;
    }
 
-   public List<Text> au() {
-      return this.v;
+   public List<Text> getSidebarPlaying() {
+      return this.sidebarPlaying;
    }
 }

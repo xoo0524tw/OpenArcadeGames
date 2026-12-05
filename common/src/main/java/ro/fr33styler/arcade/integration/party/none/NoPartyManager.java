@@ -16,7 +16,7 @@ public class NoPartyManager implements PartyManager {
    public void unload() {
    }
 
-   public Party getParty(UUID var1) {
+   public Party getParty(UUID uuid) {
       return null;
    }
 }

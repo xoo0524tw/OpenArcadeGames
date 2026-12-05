@@ -6,15 +6,15 @@ import ro.fr33styler.arcade.platform.version.VersionFactory;
 import org.bukkit.Server;
 
 public class MiniWallsV1_18_2EntityFactorySelector implements VersionFactory<MiniWallsEntityFactory> {
-   public String a() {
+   public String getVersionLabel() {
       return "1.18.2";
    }
 
-   public boolean a(String var1) {
+   public boolean supports(String var1) {
       return var1.equals("1.18.2");
    }
 
-   public MiniWallsEntityFactory a(Server var1) {
+   public MiniWallsEntityFactory create(Server var1) {
       return new MiniWallsV1_18_2EntityFactory();
    }
 }

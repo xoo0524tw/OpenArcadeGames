@@ -12,23 +12,23 @@ import org.bukkit.entity.Player;
 public class V1_12_2BossBar implements LegacyBossBar {
    private final BossBar a = new CraftBossBar("", BarColor.WHITE, BarStyle.SOLID, new BarFlag[0]);
 
-   public void a(Player var1) {
+   public void addPlayer(Player var1) {
       this.a.addPlayer(var1);
    }
 
-   public void a(String var1) {
+   public void setTitle(String var1) {
       this.a.setTitle(var1);
    }
 
-   public void a(boolean var1) {
+   public void setVisible(boolean var1) {
       this.a.setVisible(var1);
    }
 
-   public void b(Player var1) {
+   public void removePlayer(Player var1) {
       this.a.removePlayer(var1);
    }
 
-   public void a() {
+   public void removeAll() {
       this.a.removeAll();
    }
 }

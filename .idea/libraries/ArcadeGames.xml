@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="ArcadeGames">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/ArcadeGames-2.19f-LEGACY-bm.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ArcadeGames-2.19f-LATEST-bm.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

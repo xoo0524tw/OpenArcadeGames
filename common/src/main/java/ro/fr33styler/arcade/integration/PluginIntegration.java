@@ -9,8 +9,8 @@ public abstract class PluginIntegration {
       return this.a;
    }
 
-   void a(boolean var1) {
-      this.a = var1;
+   void a(boolean flag) {
+      this.a = flag;
    }
 
    public abstract void b();

@@ -16,45 +16,45 @@ import ro.fr33styler.arcade.api.engine.config.InvalidConfigException;
 import ro.fr33styler.arcade.api.engine.config.SettingField;
 
 public class ConfigurationReflection {
-   public static Object a(SettingField var0) {
-      Class var1 = a(var0.getGenericType());
-      if (var0.getType() == var1) {
-         Object var2 = var0.get();
-         if (var2 != null) {
-            return var2;
+   public static Object a(SettingField settingField) {
+      Class clazz = a(settingField.getGenericType());
+      if (settingField.getType() == clazz) {
+         Object obj = settingField.get();
+         if (obj != null) {
+            return obj;
          }
       }
 
-      return var0.newInstance();
+      return settingField.newInstance();
    }
 
-   public static Object b(SettingField var0) {
-      Class var1 = a(var0.getGenericType());
-      return var0.getType() == var1 ? var0.get() : Array.newInstance(var1, 0);
+   public static Object b(SettingField settingField) {
+      Class clazz = a(settingField.getGenericType());
+      return settingField.getType() == clazz ? settingField.get() : Array.newInstance(clazz, 0);
    }
 
-   public static Collection<Object> c(SettingField var0) {
-      Class var1 = a(var0.getGenericType());
-      if (var0.getType() == var1) {
-         return (Collection<Object>)var0.get();
-      } else if (Set.class.isAssignableFrom(var1)) {
+   public static Collection<Object> c(SettingField settingField) {
+      Class clazz = a(settingField.getGenericType());
+      if (settingField.getType() == clazz) {
+         return (Collection<Object>)settingField.get();
+      } else if (Set.class.isAssignableFrom(clazz)) {
          return new HashSet<>();
-      } else if (List.class.isAssignableFrom(var1)) {
+      } else if (List.class.isAssignableFrom(clazz)) {
          return new ArrayList<>();
       } else {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("The collection type is not supported!"));
       }
    }
 
-   public static Map<String, Object> d(SettingField var0) {
-      Class var1 = a(var0.getGenericType());
-      return var0.getType() == var1 ? (Map)var0.get() : new HashMap<>();
+   public static Map<String, Object> d(SettingField settingField) {
+      Class clazz = a(settingField.getGenericType());
+      return settingField.getType() == clazz ? (Map)settingField.get() : new HashMap<>();
    }
 
-   public static Class<?> a(Type var0) {
-      if (var0 instanceof Class var1) {
+   public static Class<?> a(Type type) {
+      if (type instanceof Class var1) {
          return var1.isArray() ? var1.getComponentType() : var1;
-      } else if (var0 instanceof ParameterizedType var2) {
+      } else if (type instanceof ParameterizedType var2) {
          return (Class<?>)var2.getRawType();
       } else {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("The type cannot be processed!"));

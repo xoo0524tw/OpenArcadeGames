@@ -5,8 +5,8 @@ import ro.fr33styler.arcade.api.engine.text.Context;
 public class LiteralText implements Text {
    private final String a;
 
-   public LiteralText(String var1) {
-      this.a = var1;
+   public LiteralText(String text) {
+      this.a = text;
    }
 
    @Override
@@ -14,8 +14,8 @@ public class LiteralText implements Text {
       return "%" + this.a + "%";
    }
 
-   public String a(Context var1) {
-      String var2 = var1.getVariable(this.a);
-      return var2 == null ? this.toString() : var2;
+   public String a(Context context) {
+      String text = context.getVariable(this.a);
+      return text == null ? this.toString() : text;
    }
 }

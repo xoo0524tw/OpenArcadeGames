@@ -10,25 +10,25 @@ import ro.fr33styler.arcade.api.engine.config.ConfigManager;
 import ro.fr33styler.arcade.api.engine.config.InvalidConfigException;
 
 public class GameMapStorage<M extends BaseGameMap> {
-   private final File a;
-   private final ConfigManager b;
+   private final File file;
+   private final ConfigManager configManager;
    private final Supplier<M> c;
 
-   public GameMapStorage(ConfigManager var1, File var2, Supplier<M> var3) {
-      this.b = var1;
-      this.a = new File(var2, "maps");
-      this.a.mkdirs();
-      this.c = var3;
+   public GameMapStorage(ConfigManager configManager2, File file2, Supplier<M> supplier) {
+      this.configManager = configManager2;
+      this.file = new File(file2, "maps");
+      this.file.mkdirs();
+      this.c = supplier;
    }
 
-   public M a(File var1) {
-      if (var1.isFile() && var1.getName().endsWith(".yml")) {
+   public M a(File file2) {
+      if (file2.isFile() && file2.getName().endsWith(".yml")) {
          try {
-            M var2 = this.c.get();
-            this.re$load(var2, var1);
-            return (M)var2;
-         } catch (InvalidConfigException var3) {
-            this.b.getLogger().sendError(var3.getMessage());
+            M baseGameMap = this.c.get();
+            this.re$load(baseGameMap, file2);
+            return (M)baseGameMap;
+         } catch (InvalidConfigException ex) {
+            this.configManager.getLogger().sendError(ex.getMessage());
          }
       }
 
@@ -37,22 +37,22 @@ public class GameMapStorage<M extends BaseGameMap> {
 
    private void re$load(ro.fr33styler.arcade.api.engine.config.serialize.Configuration configuration, File file)
          throws InvalidConfigException {
-      this.b.load(configuration, file);
+      this.configManager.load(configuration, file);
    }
 
-   public void a(M var1) {
-      this.b.trySave(var1, new File(this.a, var1.getId() + ".yml"));
+   public void a(M baseGameMap) {
+      this.configManager.trySave(baseGameMap, new File(this.file, baseGameMap.getId() + ".yml"));
    }
 
-   public void a(String var1) {
-      new File(this.a, var1 + ".yml").delete();
+   public void a(String text) {
+      new File(this.file, text + ".yml").delete();
    }
 
-   public void a(Consumer<M> var1) {
-      Files.a(this.a, var2 -> {
-         M var3 = this.a(var2);
-         if (var3 != null) {
-            var1.accept(var3);
+   public void a(Consumer<M> consumer) {
+      Files.a(this.file, file2 -> {
+         M baseGameMap = this.a(file2);
+         if (baseGameMap != null) {
+            consumer.accept(baseGameMap);
          }
       });
    }

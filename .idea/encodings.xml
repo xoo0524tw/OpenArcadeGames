@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/build-support/modules/jdk21/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/jdk21/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platform-api-latest/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platform-api-latest/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platform-api-legacy/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platform-api-legacy/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-modern-a/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-modern-a/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-modern-b/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-modern-b/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-v1_18_R2/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-v1_18_R2/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-v1_19_R3/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-v1_19_R3/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-v1_20_R4/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-v1_20_R4/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-v1_21_R7/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/latest-v1_21_R7/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/legacy-v1_12_R1/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/legacy-v1_12_R1/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/legacy-v1_8_R3/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/build-support/modules/platforms/legacy-v1_8_R3/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/common/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/common/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/jdk21/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/jdk21/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/latest/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/latest/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/legacy/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/legacy/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platform-api-latest/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platform-api-latest/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platform-api-legacy/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platform-api-legacy/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-modern-a/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-modern-a/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-modern-b/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-modern-b/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-v1_18_R2/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-v1_18_R2/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-v1_19_R3/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-v1_19_R3/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-v1_20_R4/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-v1_20_R4/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-v1_21_R7/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/latest-v1_21_R7/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/legacy-v1_12_R1/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/legacy-v1_12_R1/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/legacy-v1_8_R3/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/platforms/legacy-v1_8_R3/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
+  </component>
+</project>

@@ -8,28 +8,28 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class NetworkSettings implements Configuration {
    @Setting("enabled")
-   private boolean a;
+   private boolean enabled;
    @Setting("mode")
    @AllowedStrings({"AutoScale", "Remote"})
-   private String b = "AutoScale";
+   private String mode = "AutoScale";
    @Setting("AutoScale")
-   private AutoJoinSettings c = new AutoJoinSettings();
+   private AutoJoinSettings autoscale = new AutoJoinSettings();
    @Setting("Remote")
-   private RemoteJoinSettings d = new RemoteJoinSettings();
+   private RemoteJoinSettings remote = new RemoteJoinSettings();
 
-   public boolean a() {
-      return this.a;
+   public boolean isEnabled() {
+      return this.enabled;
    }
 
-   public String b() {
-      return this.b;
+   public String getMode() {
+      return this.mode;
    }
 
-   public AutoJoinSettings c() {
-      return this.c;
+   public AutoJoinSettings getAutoscale() {
+      return this.autoscale;
    }
 
-   public RemoteJoinSettings d() {
-      return this.d;
+   public RemoteJoinSettings getRemote() {
+      return this.remote;
    }
 }

@@ -10,123 +10,123 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class BlockPartyMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String f = Strings.a("Block Party");
+   private String displayName = Strings.a("Block Party");
    @Setting("waiting-music-on")
-   private String g = Strings.a("&a&lMusic On");
+   private String waitingMusicOn = Strings.a("&a&lMusic On");
    @Setting("waiting-music-off")
-   private String h = Strings.a("&c&lMusic Off");
+   private String waitingMusicOff = Strings.a("&c&lMusic Off");
    @Setting("points-received")
-   private Text i = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &a✚ &b&l1 point");
+   private Text pointsReceived = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &a✚ &b&l1 point");
    @Setting("player-eliminated")
-   private Text j = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &e%player% &8➲ &c&lELIMINATED!");
+   private Text playerEliminated = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &e%player% &8➲ &c&lELIMINATED!");
    @Setting("floor-waiting")
-   private String k = Strings.a("&b&lWaiting...");
+   private String floorWaiting = Strings.a("&b&lWaiting...");
    @Setting("floor-stop")
-   private String l = Strings.a("&c&l✖ &r&lSTOP &c&l✖");
+   private String floorStop = Strings.a("&c&l✖ &r&lSTOP &c&l✖");
    @Setting("boss_bar-title")
-   private String m = Strings.a("&aPrepare &eto &c&lDANCE!");
+   private String bossBarTitle = Strings.a("&aPrepare &eto &c&lDANCE!");
    @Setting("start-title")
-   private String n = Strings.a("&e&lBlockParty");
+   private String startTitle = Strings.a("&e&lBlockParty");
    @Setting("start-subtitle")
-   private String o = Strings.a("Time to &lDANCE!");
+   private String startSubtitle = Strings.a("Time to &lDANCE!");
    @Setting("ending-title")
-   private String p = Strings.a("&cGame. &lOVER");
+   private String endingTitle = Strings.a("&cGame. &lOVER");
    @Setting("ending-subtitle")
-   private Text q = TextParser.a("%players% &7won the game!");
+   private Text endingSubtitle = TextParser.a("%players% &7won the game!");
    @Setting("ending-subtitle-tie")
-   private Text r = TextParser.a("&bTIE!&7 %winners% players won the game");
+   private Text endingSubtitleTie = TextParser.a("&bTIE!&7 %winners% players won the game");
    @Setting("statistic-wins")
-   private String s = Strings.a("Wins");
+   private String statisticWins = Strings.a("Wins");
    @Setting("statistic-win-streak")
-   private String t = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.a("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String u = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
    @Setting("statistic-loses")
-   private String v = Strings.a("Loses");
+   private String statisticLoses = Strings.a("Loses");
    @Setting("statistic-points")
-   private String w = Strings.a("Points");
+   private String statisticPoints = Strings.a("Points");
    @Setting("color-black")
-   private String x = Strings.a("Black");
+   private String colorBlack = Strings.a("Black");
    @Setting("color-blue")
-   private String y = Strings.a("Blue");
+   private String colorBlue = Strings.a("Blue");
    @Setting("color-brown")
-   private String z = Strings.a("Brown");
+   private String colorBrown = Strings.a("Brown");
    @Setting("color-cyan")
-   private String A = Strings.a("Cyan");
+   private String colorCyan = Strings.a("Cyan");
    @Setting("color-gray")
-   private String B = Strings.a("Gray");
+   private String colorGray = Strings.a("Gray");
    @Setting("color-green")
-   private String C = Strings.a("Green");
+   private String colorGreen = Strings.a("Green");
    @Setting("color-light-blue")
-   private String D = Strings.a("Light Blue");
+   private String colorLightBlue = Strings.a("Light Blue");
    @Setting("color-light-gray")
-   private String E = Strings.a("Light Gray");
+   private String colorLightGray = Strings.a("Light Gray");
    @Setting("color-lime")
-   private String F = Strings.a("Lime");
+   private String colorLime = Strings.a("Lime");
    @Setting("color-magenta")
-   private String G = Strings.a("Magenta");
+   private String colorMagenta = Strings.a("Magenta");
    @Setting("color-orange")
-   private String H = Strings.a("Orange");
+   private String colorOrange = Strings.a("Orange");
    @Setting("color-pink")
-   private String I = Strings.a("Pink");
+   private String colorPink = Strings.a("Pink");
    @Setting("color-purple")
-   private String J = Strings.a("Purple");
+   private String colorPurple = Strings.a("Purple");
    @Setting("color-red")
-   private String K = Strings.a("Red");
+   private String colorRed = Strings.a("Red");
    @Setting("color-white")
-   private String L = Strings.a("White");
+   private String colorWhite = Strings.a("White");
    @Setting("color-yellow")
-   private String M = Strings.a("Yellow");
+   private String colorYellow = Strings.a("Yellow");
    @Setting("color-black-format")
-   private String N = Strings.a("&0");
+   private String colorBlackFormat = Strings.a("&0");
    @Setting("color-blue-format")
-   private String O = Strings.a("&9");
+   private String colorBlueFormat = Strings.a("&9");
    @Setting("color-brown-format")
-   private String P = Strings.a("&7");
+   private String colorBrownFormat = Strings.a("&7");
    @Setting("color-cyan-format")
-   private String Q = Strings.a("&3");
+   private String colorCyanFormat = Strings.a("&3");
    @Setting("color-gray-format")
-   private String R = Strings.a("&8");
+   private String colorGrayFormat = Strings.a("&8");
    @Setting("color-green-format")
-   private String S = Strings.a("&2");
+   private String colorGreenFormat = Strings.a("&2");
    @Setting("color-light-blue-format")
-   private String T = Strings.a("&9");
+   private String colorLightBlueFormat = Strings.a("&9");
    @Setting("color-light-gray-format")
-   private String U = Strings.a("&7");
+   private String colorLightGrayFormat = Strings.a("&7");
    @Setting("color-lime-format")
-   private String V = Strings.a("&a");
+   private String colorLimeFormat = Strings.a("&a");
    @Setting("color-magenta-format")
-   private String W = Strings.a("&5");
+   private String colorMagentaFormat = Strings.a("&5");
    @Setting("color-orange-format")
-   private String X = Strings.a("&6");
+   private String colorOrangeFormat = Strings.a("&6");
    @Setting("color-pink-format")
-   private String Y = Strings.a("&d");
+   private String colorPinkFormat = Strings.a("&d");
    @Setting("color-purple-format")
-   private String Z = Strings.a("&5");
+   private String colorPurpleFormat = Strings.a("&5");
    @Setting("color-red-format")
-   private String aa = Strings.a("&c");
+   private String colorRedFormat = Strings.a("&c");
    @Setting("color-white-format")
-   private String ab = Strings.a("&f");
+   private String colorWhiteFormat = Strings.a("&f");
    @Setting("color-yellow-format")
-   private String ac = Strings.a("&e");
+   private String colorYellowFormat = Strings.a("&e");
    @Setting("power_up-teleport")
-   private String ad = Strings.a("&aTeleport");
+   private String powerUpTeleport = Strings.a("&aTeleport");
    @Setting("power_up-jump-boost")
-   private String ae = Strings.a("&aJump Boost");
+   private String powerUpJumpBoost = Strings.a("&aJump Boost");
    @Setting("power_up-accepted")
-   private Text af = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &a✷ &9%player% &7collected a &b&lPOWERUP!");
+   private Text powerUpAccepted = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &a✷ &9%player% &7collected a &b&lPOWERUP!");
    @Setting("power_up-bomb")
-   private Text ag = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8%▏ &9%player% &7exploded a Color Bomb! Woooo!");
+   private Text powerUpBomb = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8%▏ &9%player% &7exploded a Color Bomb! Woooo!");
    @Setting("power_up-night-vision")
-   private Text ah = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &aPowerup gave you an &lINSTAWIN: &7Night Vision [10s]");
+   private Text powerUpNightVision = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &aPowerup gave you an &lINSTAWIN: &7Night Vision [10s]");
    @Setting("power_up-blindness")
-   private Text ai = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Blindness [10s]");
+   private Text powerUpBlindness = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Blindness [10s]");
    @Setting("power_up-jump-curse")
-   private Text aj = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Jump Disabled [10s]");
+   private Text powerUpJumpCurse = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Jump Disabled [10s]");
    @Setting("power_up-teleport-curse")
-   private Text ak = TextParser.a("&▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Random Teleport");
+   private Text powerUpTeleportCurse = TextParser.a("&▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Random Teleport");
    @Setting("start")
-   private List<Text> al = TextParser.a(
+   private List<Text> start = TextParser.a(
       new String[]{
          "&a%line%",
          "     &lBlockParty",
@@ -138,9 +138,9 @@ public class BlockPartyMessages extends BaseGameMessages {
       }
    );
    @Setting("power-up-block")
-   private List<Text> am = TextParser.a(new String[]{"%power_up_color%&l> Power Up <", "&aPunch Me!"});
+   private List<Text> powerUpBlock = TextParser.a(new String[]{"%power_up_color%&l> Power Up <", "&aPunch Me!"});
    @Setting("ending-top")
-   private List<Text> an = TextParser.a(
+   private List<Text> endingTop = TextParser.a(
       new String[]{
          "&a%line%",
          "    &lBlock Party",
@@ -153,7 +153,7 @@ public class BlockPartyMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> ao = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.a(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -173,257 +173,257 @@ public class BlockPartyMessages extends BaseGameMessages {
    );
 
    public BlockPartyMessages() {
-      this.c = TextParser.a(
+      this.statisticsView = TextParser.a(
          new String[]{"  ", "   &l%display_name% Statistics", "  ", " Wins&a: %wins%", " Loses&a: %loses%", " Played&a: %played%", " Points&a: %points%", " "}
       );
    }
 
    @Override
-   public String a() {
-      return this.f;
+   public String getDisplayName() {
+      return this.displayName;
    }
 
-   public String af() {
-      return this.m;
+   public String getBossBarTitle() {
+      return this.bossBarTitle;
    }
 
-   public String ag() {
-      return this.g;
+   public String getWaitingMusicOn() {
+      return this.waitingMusicOn;
    }
 
-   public String ah() {
-      return this.h;
+   public String getWaitingMusicOff() {
+      return this.waitingMusicOff;
    }
 
-   public String ai() {
-      return this.k;
+   public String getFloorWaiting() {
+      return this.floorWaiting;
    }
 
-   public String aj() {
-      return this.l;
+   public String getFloorStop() {
+      return this.floorStop;
    }
 
-   public Text ak() {
-      return this.i;
+   public Text getPointsReceived() {
+      return this.pointsReceived;
    }
 
-   public Text al() {
-      return this.j;
+   public Text getPlayerEliminated() {
+      return this.playerEliminated;
    }
 
-   public String am() {
-      return this.n;
+   public String getStartTitle() {
+      return this.startTitle;
    }
 
-   public String an() {
-      return this.o;
+   public String getStartSubtitle() {
+      return this.startSubtitle;
    }
 
-   public String ao() {
-      return this.p;
+   public String getEndingTitle() {
+      return this.endingTitle;
    }
 
-   public Text ap() {
-      return this.q;
+   public Text getEndingSubtitle() {
+      return this.endingSubtitle;
    }
 
-   public Text aq() {
-      return this.r;
+   public Text getEndingSubtitleTie() {
+      return this.endingSubtitleTie;
    }
 
-   public String ar() {
-      return this.s;
+   public String getStatisticWins() {
+      return this.statisticWins;
    }
 
-   public String as() {
-      return this.t;
+   public String getStatisticWinStreak() {
+      return this.statisticWinStreak;
    }
 
-   public String at() {
-      return this.u;
+   public String getStatisticCurrentWinStreak() {
+      return this.statisticCurrentWinStreak;
    }
 
-   public String au() {
-      return this.v;
+   public String getStatisticLoses() {
+      return this.statisticLoses;
    }
 
-   public String av() {
-      return this.w;
+   public String getStatisticPoints() {
+      return this.statisticPoints;
    }
 
-   public String aw() {
-      return this.x;
+   public String getColorBlack() {
+      return this.colorBlack;
    }
 
-   public String ax() {
-      return this.y;
+   public String getColorBlue() {
+      return this.colorBlue;
    }
 
-   public String ay() {
-      return this.z;
+   public String getColorBrown() {
+      return this.colorBrown;
    }
 
-   public String az() {
-      return this.A;
+   public String getColorCyan() {
+      return this.colorCyan;
    }
 
-   public String aA() {
-      return this.B;
+   public String getColorGray() {
+      return this.colorGray;
    }
 
-   public String aB() {
-      return this.C;
+   public String getColorGreen() {
+      return this.colorGreen;
    }
 
-   public String aC() {
-      return this.D;
+   public String getColorLightBlue() {
+      return this.colorLightBlue;
    }
 
-   public String aD() {
-      return this.E;
+   public String getColorLightGray() {
+      return this.colorLightGray;
    }
 
-   public String aE() {
-      return this.F;
+   public String getColorLime() {
+      return this.colorLime;
    }
 
-   public String aF() {
-      return this.G;
+   public String getColorMagenta() {
+      return this.colorMagenta;
    }
 
-   public String aG() {
-      return this.H;
+   public String getColorOrange() {
+      return this.colorOrange;
    }
 
-   public String aH() {
-      return this.I;
+   public String getColorPink() {
+      return this.colorPink;
    }
 
-   public String aI() {
-      return this.J;
+   public String getColorPurple() {
+      return this.colorPurple;
    }
 
-   public String aJ() {
-      return this.K;
+   public String getColorRed() {
+      return this.colorRed;
    }
 
-   public String aK() {
-      return this.L;
+   public String getColorWhite() {
+      return this.colorWhite;
    }
 
-   public String aL() {
-      return this.M;
+   public String getColorYellow() {
+      return this.colorYellow;
    }
 
-   public String aM() {
-      return this.N;
+   public String getColorBlackFormat() {
+      return this.colorBlackFormat;
    }
 
-   public String aN() {
-      return this.O;
+   public String getColorBlueFormat() {
+      return this.colorBlueFormat;
    }
 
-   public String aO() {
-      return this.P;
+   public String getColorBrownFormat() {
+      return this.colorBrownFormat;
    }
 
-   public String aP() {
-      return this.Q;
+   public String getColorCyanFormat() {
+      return this.colorCyanFormat;
    }
 
-   public String aQ() {
-      return this.R;
+   public String getColorGrayFormat() {
+      return this.colorGrayFormat;
    }
 
-   public String aR() {
-      return this.S;
+   public String getColorGreenFormat() {
+      return this.colorGreenFormat;
    }
 
-   public String aS() {
-      return this.T;
+   public String getColorLightBlueFormat() {
+      return this.colorLightBlueFormat;
    }
 
-   public String aT() {
-      return this.U;
+   public String getColorLightGrayFormat() {
+      return this.colorLightGrayFormat;
    }
 
-   public String aU() {
-      return this.V;
+   public String getColorLimeFormat() {
+      return this.colorLimeFormat;
    }
 
-   public String aV() {
-      return this.W;
+   public String getColorMagentaFormat() {
+      return this.colorMagentaFormat;
    }
 
-   public String aW() {
-      return this.X;
+   public String getColorOrangeFormat() {
+      return this.colorOrangeFormat;
    }
 
-   public String aX() {
-      return this.Y;
+   public String getColorPinkFormat() {
+      return this.colorPinkFormat;
    }
 
-   public String aY() {
-      return this.Z;
+   public String getColorPurpleFormat() {
+      return this.colorPurpleFormat;
    }
 
-   public String aZ() {
-      return this.aa;
+   public String getColorRedFormat() {
+      return this.colorRedFormat;
    }
 
-   public String ba() {
-      return this.ab;
+   public String getColorWhiteFormat() {
+      return this.colorWhiteFormat;
    }
 
-   public String bb() {
-      return this.ac;
+   public String getColorYellowFormat() {
+      return this.colorYellowFormat;
    }
 
-   public String bc() {
-      return this.ad;
+   public String getPowerUpTeleport() {
+      return this.powerUpTeleport;
    }
 
-   public String bd() {
-      return this.ae;
+   public String getPowerUpJumpBoost() {
+      return this.powerUpJumpBoost;
    }
 
-   public Text be() {
-      return this.af;
+   public Text getPowerUpAccepted() {
+      return this.powerUpAccepted;
    }
 
-   public Text bf() {
-      return this.ag;
+   public Text getPowerUpBomb() {
+      return this.powerUpBomb;
    }
 
-   public Text bg() {
-      return this.ah;
+   public Text getPowerUpNightVision() {
+      return this.powerUpNightVision;
    }
 
-   public Text bh() {
-      return this.ai;
+   public Text getPowerUpBlindness() {
+      return this.powerUpBlindness;
    }
 
-   public Text bi() {
-      return this.aj;
+   public Text getPowerUpJumpCurse() {
+      return this.powerUpJumpCurse;
    }
 
-   public Text bj() {
-      return this.ak;
+   public Text getPowerUpTeleportCurse() {
+      return this.powerUpTeleportCurse;
    }
 
-   public List<Text> bk() {
-      return this.al;
+   public List<Text> getStart() {
+      return this.start;
    }
 
-   public List<Text> bl() {
-      return this.am;
+   public List<Text> getPowerUpBlock() {
+      return this.powerUpBlock;
    }
 
-   public List<Text> bm() {
-      return this.an;
+   public List<Text> getEndingTop() {
+      return this.endingTop;
    }
 
-   public List<Text> bn() {
-      return this.ao;
+   public List<Text> getSidebarPlaying() {
+      return this.sidebarPlaying;
    }
 }

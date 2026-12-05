@@ -8,17 +8,17 @@ public class ArrayArgument extends StringArgument {
    public final String[] a;
    private final String b;
 
-   public ArrayArgument(String var1, String var2, String... var3) {
-      super(var1);
-      this.b = var2;
-      this.a = (String[])var3.clone();
+   public ArrayArgument(String text, String text2, String... texts) {
+      super(text);
+      this.b = text2;
+      this.a = (String[])texts.clone();
    }
 
    @Override
-   public boolean isMatching(String var1) {
+   public boolean isMatching(String text) {
       if (this.b == null) {
-         for (String var5 : this.a) {
-            if (var5.equalsIgnoreCase(var1)) {
+         for (String text2 : this.a) {
+            if (text2.equalsIgnoreCase(text)) {
                return true;
             }
          }
@@ -30,15 +30,15 @@ public class ArrayArgument extends StringArgument {
    }
 
    @Override
-   public void getSuggestions(String var1, Collection<String> var2) {
-      for (String var6 : this.a) {
-         if (Strings.a(var6, var1, true)) {
-            var2.add(var6);
+   public void getSuggestions(String text, Collection<String> collection) {
+      for (String text2 : this.a) {
+         if (Strings.a(text2, text, true)) {
+            collection.add(text2);
          }
       }
 
       if (this.b != null) {
-         var2.add(this.b);
+         collection.add(this.b);
       }
    }
 }
