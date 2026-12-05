@@ -9,21 +9,21 @@ import ro.fr33styler.arcade.game.bomblobbers.team.BombLobbersTeam;
 import java.util.UUID;
 
 public class BombLobbersStatistics extends BaseGameStatistics {
-   private int b;
+   private int kills;
 
    public BombLobbersStatistics(BombLobbersManager bombLobbersManager, UUID uuid, String text) {
       super(bombLobbersManager, uuid, text);
    }
 
-   public int d() {
-      return this.b;
+   public int getKills() {
+      return this.kills;
    }
 
-   public void e(int index) {
-      this.b = index;
+   public void setKills(int index) {
+      this.kills = index;
    }
 
-   private BombLobbersTeam e() {
+   private BombLobbersTeam getCurrentTeam() {
       DefaultUser defaultUser = (DefaultUser)this.manager.getEngine().getUsers().a(this.getUUID());
       if (defaultUser == null) {
          return null;
@@ -33,23 +33,23 @@ public class BombLobbersStatistics extends BaseGameStatistics {
    }
 
    @Override
-   public String a(String text) {
+   public String resolvePlaceholder(String text) {
       return switch (text) {
          case "team" -> {
-            BombLobbersTeam bombLobbersTeam = this.e();
-            yield bombLobbersTeam == null ? "" : bombLobbersTeam.c();
+            BombLobbersTeam bombLobbersTeam = this.getCurrentTeam();
+            yield bombLobbersTeam == null ? "" : bombLobbersTeam.getDisplayName();
          }
          case "team_color" -> {
-            BombLobbersTeam bombLobbersTeam2 = this.e();
+            BombLobbersTeam bombLobbersTeam2 = this.getCurrentTeam();
             yield bombLobbersTeam2 == null ? "" : bombLobbersTeam2.getTeamColor().toString();
          }
-         case "stats_kills" -> String.valueOf(this.b);
-         default -> super.a(text);
+         case "stats_kills" -> String.valueOf(this.kills);
+         default -> super.resolvePlaceholder(text);
       };
    }
 
    @Override
    public String getVariable(String text) {
-      return text.equals("kills") ? String.valueOf(this.b) : super.getVariable(text);
+      return text.equals("kills") ? String.valueOf(this.kills) : super.getVariable(text);
    }
 }

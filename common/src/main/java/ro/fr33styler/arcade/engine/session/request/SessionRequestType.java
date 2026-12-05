@@ -17,7 +17,7 @@ public enum SessionRequestType {
    private final PartySessionResponse partySessionResponse;
    private final PlayerSessionResponse playerSessionResponse;
    private final SessionJoinHandler sessionJoinHandler;
-   private static final SessionRequestType[] h = values();
+   private static final SessionRequestType[] VALUES = values();
 
    SessionRequestType(PartySessionResponse partySessionResponse2, PlayerSessionResponse playerSessionResponse2, SessionJoinHandler sessionJoinHandler2) {
       this.partySessionResponse = partySessionResponse2;
@@ -25,15 +25,15 @@ public enum SessionRequestType {
       this.sessionJoinHandler = sessionJoinHandler2;
    }
 
-   public Result a(Session session, UUID uuid, List<UUID> list) {
+   public Result canJoinParty(Session session, UUID uuid, List<UUID> list) {
       return this.partySessionResponse.response(session, uuid, list);
    }
 
-   public Result a(Session session, User user) {
+   public Result canJoinPlayer(Session session, User user) {
       return this.playerSessionResponse.response(session, user);
    }
 
-   public void a(Session session, DefaultUser defaultUser) {
+   public void join(Session session, DefaultUser defaultUser) {
       this.sessionJoinHandler.join(session, defaultUser);
    }
 }

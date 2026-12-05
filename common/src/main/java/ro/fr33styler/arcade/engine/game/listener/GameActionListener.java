@@ -34,16 +34,16 @@ public class GameActionListener implements Listener {
    public void registerExtraListeners() {
       VersionAdapters.get().registerExtraActionListeners(
          this.engine.getPlugin(),
-         entity -> this.a(entity, GameAction.ITEM_PICKUP),
-         player -> this.a(player, GameAction.ITEM_PICKUP),
-         player -> this.a(player, GameAction.CLICK)
+         entity -> this.isActionBlocked(entity, GameAction.ITEM_PICKUP),
+         player -> this.isActionBlocked(player, GameAction.ITEM_PICKUP),
+         player -> this.isActionBlocked(player, GameAction.CLICK)
       );
    }
 
    @EventHandler
-   public void a(EntityDamageEvent event) {
+   public void onEntityDamage(EntityDamageEvent event) {
       Entity entity = event.getEntity();
-      if (this.a(entity, GameAction.DAMAGE)) {
+      if (this.isActionBlocked(entity, GameAction.DAMAGE)) {
          event.setCancelled(true);
          entity.setFireTicks(0);
       }
@@ -55,85 +55,85 @@ public class GameActionListener implements Listener {
    }
 
    @EventHandler
-   public void a(EntityDamageByEntityEvent event) {
+   public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
       Entity entity = event.getDamager();
       if (entity instanceof Projectile var3 && var3.getShooter() instanceof Entity var4) {
          entity = var4;
       }
 
-      if (this.a(entity, GameAction.ATTACK)) {
+      if (this.isActionBlocked(entity, GameAction.ATTACK)) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(EntityRegainHealthEvent event) {
-      if (this.a(event.getEntity(), GameAction.HEALTH_REGAIN)) {
+   public void onEntityRegainHealth(EntityRegainHealthEvent event) {
+      if (this.isActionBlocked(event.getEntity(), GameAction.HEALTH_REGAIN)) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(PlayerDropItemEvent event) {
-      if (this.a(event.getPlayer(), GameAction.ITEM_DROP)) {
+   public void onPlayerDropItem(PlayerDropItemEvent event) {
+      if (this.isActionBlocked(event.getPlayer(), GameAction.ITEM_DROP)) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(FoodLevelChangeEvent event) {
-      if (this.a(event.getEntity(), GameAction.HUNGER)) {
+   public void onFoodLevelChange(FoodLevelChangeEvent event) {
+      if (this.isActionBlocked(event.getEntity(), GameAction.HUNGER)) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(BlockPlaceEvent event) {
-      if (this.a(event.getPlayer(), GameAction.BLOCK_PLACE)) {
+   public void onBlockPlace(BlockPlaceEvent event) {
+      if (this.isActionBlocked(event.getPlayer(), GameAction.BLOCK_PLACE)) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(BlockBreakEvent event) {
-      if (this.a(event.getPlayer(), GameAction.BLOCK_BREAK)) {
+   public void onBlockBreak(BlockBreakEvent event) {
+      if (this.isActionBlocked(event.getPlayer(), GameAction.BLOCK_BREAK)) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(PlayerInteractEvent event) {
-      if (this.a(event.getPlayer(), GameAction.INTERACT)) {
+   public void onPlayerInteract(PlayerInteractEvent event) {
+      if (this.isActionBlocked(event.getPlayer(), GameAction.INTERACT)) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(PlayerInteractEntityEvent event) {
-      if (this.a(event.getPlayer(), GameAction.ENTITY_INTERACT) && event.getRightClicked().getType() != EntityType.PLAYER) {
+   public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
+      if (this.isActionBlocked(event.getPlayer(), GameAction.ENTITY_INTERACT) && event.getRightClicked().getType() != EntityType.PLAYER) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(PlayerInteractAtEntityEvent event) {
-      if (this.a(event.getPlayer(), GameAction.ENTITY_INTERACT)) {
+   public void onPlayerInteractAtEntity(PlayerInteractAtEntityEvent event) {
+      if (this.isActionBlocked(event.getPlayer(), GameAction.ENTITY_INTERACT)) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(InventoryClickEvent event) {
-      if (this.a(event.getWhoClicked(), GameAction.CLICK)) {
+   public void onInventoryClick(InventoryClickEvent event) {
+      if (this.isActionBlocked(event.getWhoClicked(), GameAction.CLICK)) {
          event.setCancelled(true);
       }
    }
 
-   public boolean a(Entity entity, GameAction gameAction) {
+   public boolean isActionBlocked(Entity entity, GameAction gameAction) {
       DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().a(entity.getUniqueId());
       if (defaultUser != null && defaultUser.isInGame() && defaultUser.getGamer() instanceof BaseGamer var4) {
          AbstractGame abstractGame = var4.getGame();
-         return !var4.f() && abstractGame.getPhase() == abstractGame.getPhaseLifecycle().getPlaying() ? abstractGame instanceof GameEventHandler var6 && var6.getBlockedActions().contains(gameAction) : true;
+         return !var4.isSpectator() && abstractGame.getPhase() == abstractGame.getPhaseLifecycle().getPlaying() ? abstractGame instanceof GameEventHandler var6 && var6.getBlockedActions().contains(gameAction) : true;
       } else {
          return false;
       }

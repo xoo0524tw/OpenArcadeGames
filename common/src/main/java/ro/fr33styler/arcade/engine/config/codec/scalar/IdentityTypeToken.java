@@ -11,7 +11,7 @@ public class IdentityTypeToken implements TypeToken {
    }
 
    public Object deserialize(TypeContext typeContext, Object obj) {
-      Class clazz = ConfigurationReflection.a(typeContext.getField().getGenericType());
+      Class clazz = ConfigurationReflection.resolveRawClass(typeContext.getField().getGenericType());
       return clazz.isInstance(obj) ? obj : typeContext.getField().get();
    }
 }

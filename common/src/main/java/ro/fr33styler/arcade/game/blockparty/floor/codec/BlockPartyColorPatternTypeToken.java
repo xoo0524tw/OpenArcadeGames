@@ -14,27 +14,27 @@ public class BlockPartyColorPatternTypeToken implements TypeToken {
    public Object serialize(TypeContext typeContext, Object obj) {
       BlockPartyFloorPattern blockPartyFloorPattern = (BlockPartyFloorPattern)obj;
       StringBuilder stringBuilder = new StringBuilder();
-      stringBuilder.append(blockPartyFloorPattern.a());
+      stringBuilder.append(blockPartyFloorPattern.getWidth());
       stringBuilder.append(',');
-      stringBuilder.append(blockPartyFloorPattern.b());
+      stringBuilder.append(blockPartyFloorPattern.getLength());
       stringBuilder.append(';');
 
-      for (int index = 0; index < blockPartyFloorPattern.a(); index++) {
+      for (int index = 0; index < blockPartyFloorPattern.getWidth(); index++) {
          if (index > 0) {
             stringBuilder.append('-');
          }
 
-         for (int index2 = 0; index2 < blockPartyFloorPattern.b(); index2++) {
-            stringBuilder.append(blockPartyFloorPattern.getBlockPartyDyeColors3()[index][index2].ordinal());
+         for (int index2 = 0; index2 < blockPartyFloorPattern.getLength(); index2++) {
+            stringBuilder.append(blockPartyFloorPattern.getPatternGrid()[index][index2].ordinal());
             stringBuilder.append(',');
          }
       }
 
-      return new String(Base64.getEncoder().encode(Compression.a(stringBuilder.toString())));
+      return new String(Base64.getEncoder().encode(Compression.compressString(stringBuilder.toString())));
    }
 
    public Object deserialize(TypeContext typeContext, Object obj) {
-      String[] texts = Compression.a(Base64.getDecoder().decode(obj.toString())).split(";");
+      String[] texts = Compression.decompressString(Base64.getDecoder().decode(obj.toString())).split(";");
       String[] texts2 = texts[0].split(",");
       int index = Integer.parseInt(texts2[0]);
       int index2 = Integer.parseInt(texts2[1]);
@@ -47,7 +47,7 @@ public class BlockPartyColorPatternTypeToken implements TypeToken {
          String[] texts4 = texts3[index4].split(",");
 
          for (int index5 = 0; index5 < index2; index5++) {
-            BlockPartyDyeColor blockPartyDyeColor = BlockPartyDyeColor.q[Integer.parseInt(texts4[index5])];
+            BlockPartyDyeColor blockPartyDyeColor = BlockPartyDyeColor.VALUES[Integer.parseInt(texts4[index5])];
             blockPartyDyeColorsArray[index4][index5] = blockPartyDyeColor;
             if (!ArrayUtils.contains(blockPartyDyeColors, blockPartyDyeColor)) {
                blockPartyDyeColors[index3++] = blockPartyDyeColor;

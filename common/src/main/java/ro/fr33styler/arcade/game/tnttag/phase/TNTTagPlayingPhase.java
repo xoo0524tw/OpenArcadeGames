@@ -17,11 +17,11 @@ import ro.fr33styler.arcade.support.text.Strings;
 
 public class TNTTagPlayingPhase implements Phase {
 
-    private int a;
+    private int round;
 
-    private int b;
+    private int intermissionCountdown;
 
-    private int c;
+    private int roundCountdown;
 
     private final TNTTagGame game;
 
@@ -30,18 +30,18 @@ public class TNTTagPlayingPhase implements Phase {
     }
 
     public void start() {
-        this.a = 0;
-        this.game.setGamers((TNTTagGamer[]) this.game.getGamers().a(new TNTTagGamer[this.game.getGamers().size()]));
+        this.round = 0;
+        this.game.setGamers((TNTTagGamer[]) this.game.getGamers().toArray(new TNTTagGamer[this.game.getGamers().size()]));
         for (TNTTagGamer tNTTagGamer : this.game.getGamers()) {
-            this.game.getList20().add(tNTTagGamer);
-            tNTTagGamer.a(this.game.getMap().getSpawn());
+            this.game.getAliveGamers().add(tNTTagGamer);
+            tNTTagGamer.teleport(this.game.getMap().getSpawn());
             tNTTagGamer.toPlayer().addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 1));
         }
-        this.a();
+        this.startNextRound();
     }
 
     public void stop() {
-        this.game.getList20().clear();
+        this.game.getAliveGamers().clear();
         this.game.setPhase(this.game.getPhaseLifecycle().getEnding());
     }
 
@@ -56,92 +56,92 @@ public class TNTTagPlayingPhase implements Phase {
     public String getVariable(String text) {
         return switch(text) {
             case "players_alive" ->
-                String.valueOf(this.game.getList20().size());
+                String.valueOf(this.game.getAliveGamers().size());
             case "round" ->
-                String.valueOf(this.a);
+                String.valueOf(this.round);
             case "countdown" ->
-                Strings.a(this.c, this.game.getSettings().getCountdown());
+                Strings.formatProgressColor(this.roundCountdown, this.game.getSettings().getCountdown());
             default ->
                 null;
         };
     }
 
     public Boolean getCondition(String text) {
-        return text.equals("TICKING") ? this.c % 2 == 0 : null;
+        return text.equals("TICKING") ? this.roundCountdown % 2 == 0 : null;
     }
 
-    public void a() {
-        this.a++;
-        this.c = this.game.getManager().getSettings().getCountdown();
-        if (this.game.getList20().size() > this.game.getManager().getSettings().getDeathmatchAt()) {
-            this.b();
+    public void startNextRound() {
+        this.round++;
+        this.roundCountdown = this.game.getManager().getSettings().getCountdown();
+        if (this.game.getAliveGamers().size() > this.game.getManager().getSettings().getDeathmatchAt()) {
+            this.selectNormalRoundTaggers();
         } else {
-            this.c();
+            this.startDeathmatchRound();
         }
     }
 
-    private void b() {
-        Collections.shuffle(this.game.getList20());
+    private void selectNormalRoundTaggers() {
+        Collections.shuffle(this.game.getAliveGamers());
         TNTTagSettings tNTTagSettings = this.game.getSettings();
         int index = tNTTagSettings.getMinItEachRound();
         int index2 = tNTTagSettings.getMaxItEachRound();
-        int index3 = index == index2 ? index : Randoms.a().nextInt(index, index2);
-        List<TNTTagGamer> list = this.game.getList20().subList(0, index3);
-        list.forEach(TNTTagGamer::r);
+        int index3 = index == index2 ? index : Randoms.current().nextInt(index, index2);
+        List<TNTTagGamer> list = this.game.getAliveGamers().subList(0, index3);
+        list.forEach(TNTTagGamer::markAsIt);
         String text = this.game.getMessages().getDelimiter();
         String text2 = this.game.getMessages().getDelimiterFinal();
-        String text3 = Strings.a(text, text2, list, PlayerHandle::getName);
+        String text3 = Strings.join(text, text2, list, PlayerHandle::getName);
         for (TNTTagGamer tNTTagGamer : this.game.getGamers()) {
-            Context context = Contexts.a(tNTTagGamer, text4 -> text4.equals("it") ? text3 : null);
+            Context context = Contexts.withVariables(tNTTagGamer, text4 -> text4.equals("it") ? text3 : null);
             tNTTagGamer.sendMessages(this.game.getMessages().getRoundStart(), context);
         }
     }
 
-    private void c() {
-        TNTTagGamer tNTTagGamer = (TNTTagGamer) Randoms.a(this.game.getList20());
-        tNTTagGamer.r();
+    private void startDeathmatchRound() {
+        TNTTagGamer tNTTagGamer = (TNTTagGamer) Randoms.pickRandom(this.game.getAliveGamers());
+        tNTTagGamer.markAsIt();
         for (TNTTagGamer tNTTagGamer2 : this.game.getGamers()) {
-            tNTTagGamer2.a(this.game.getMap().getSpawn());
-            Context context = Contexts.a(tNTTagGamer2, text -> text.equals("it") ? tNTTagGamer.getName() : null);
+            tNTTagGamer2.teleport(this.game.getMap().getSpawn());
+            Context context = Contexts.withVariables(tNTTagGamer2, text -> text.equals("it") ? tNTTagGamer.getName() : null);
             tNTTagGamer2.sendMessages(this.game.getMessages().getRoundDeathmatch(), context);
         }
     }
 
-    private void d() {
-        this.b--;
-        if (this.b <= 0) {
-            this.a();
+    private void tickIntermission() {
+        this.intermissionCountdown--;
+        if (this.intermissionCountdown <= 0) {
+            this.startNextRound();
         }
     }
 
-    private void e() {
-        if (this.c > 0) {
-            this.c--;
+    private void tickRoundCountdown() {
+        if (this.roundCountdown > 0) {
+            this.roundCountdown--;
         } else {
             for (TNTTagGamer tNTTagGamer : this.game.getGamers()) {
-                if (tNTTagGamer.q() && !tNTTagGamer.f()) {
-                    tNTTagGamer.o();
+                if (tNTTagGamer.isIt() && !tNTTagGamer.isSpectator()) {
+                    tNTTagGamer.detonate();
                     if (this.game.getPhase() != this) {
                         return;
                     }
                 }
             }
-            this.b = 6;
+            this.intermissionCountdown = 6;
         }
     }
 
     public void onTick(long longVal) {
         if (longVal % 20L == 0L) {
-            if (this.b > 0) {
-                this.d();
+            if (this.intermissionCountdown > 0) {
+                this.tickIntermission();
             } else {
-                this.e();
+                this.tickRoundCountdown();
             }
             if (this.game.getPhase() != this) {
                 return;
             }
             for (TNTTagGamer tNTTagGamer : this.game.getGamers()) {
-                tNTTagGamer.c(this.c);
+                tNTTagGamer.onSecondTick(this.roundCountdown);
             }
         }
     }

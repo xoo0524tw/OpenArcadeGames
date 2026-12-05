@@ -4,15 +4,15 @@ import java.util.UUID;
 import org.bukkit.entity.Player;
 
 public interface ViewerManager {
-   void a(Viewable var1);
+   void register(Viewable var1);
 
-   void b(Viewable var1);
+   void unregister(Viewable var1);
 
-   void a();
+   void clear();
 
-   void a(Player var1);
+   void hideWorld(Player var1);
 
-   void a(Player var1, UUID var2);
+   void hideWorld(Player var1, UUID var2);
 
-   void b(Player var1);
+   void update(Player var1);
 }

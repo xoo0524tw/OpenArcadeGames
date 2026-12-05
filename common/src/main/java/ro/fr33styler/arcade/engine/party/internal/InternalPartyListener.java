@@ -13,11 +13,11 @@ public class InternalPartyListener implements Listener {
    }
 
    @EventHandler
-   public void a(PlayerJoinEvent event) {
+   public void onPlayerJoin(PlayerJoinEvent event) {
       Player player = event.getPlayer();
       InternalParty internalParty = this.manager.getParty(player.getUniqueId());
       if (internalParty != null && internalParty.getLeader().equals(player.getUniqueId())) {
-         internalParty.a(this.manager.getSettings().getPurgeOfflinePartiesInSeconds());
+         internalParty.setOfflinePurgeTimer(this.manager.getSettings().getPurgeOfflinePartiesInSeconds());
       }
    }
 }

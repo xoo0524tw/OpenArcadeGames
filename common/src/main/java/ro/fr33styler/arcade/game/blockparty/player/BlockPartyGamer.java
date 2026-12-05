@@ -21,9 +21,9 @@ import ro.fr33styler.arcade.platform.compat.ArcadeSound;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class BlockPartyGamer extends BaseGamer {
-   private int b;
-   private int c;
-   private boolean d;
+   private int points;
+   private int powerUpsUsed;
+   private boolean musicEnabled;
    private final BlockPartyGame game;
 
    public BlockPartyGamer(BlockPartyGame game2, DefaultUser defaultUser) {
@@ -35,75 +35,75 @@ public class BlockPartyGamer extends BaseGamer {
       return this.game;
    }
 
-   public int m() {
-      return this.b;
+   public int getPoints() {
+      return this.points;
    }
 
-   public void c(int index) {
-      this.b = index;
+   public void setPoints(int index) {
+      this.points = index;
    }
 
-   public int n() {
-      return this.c;
+   public int getPowerUpsUsed() {
+      return this.powerUpsUsed;
    }
 
-   public void d(int index) {
-      this.c = index;
+   public void setPowerUpsUsed(int index) {
+      this.powerUpsUsed = index;
    }
 
-   public boolean o() {
-      return this.d;
+   public boolean isMusicEnabled() {
+      return this.musicEnabled;
    }
 
-   public void q() {
+   public void updateMusicToggleItem() {
       Runnable runnable = () -> {
-         this.d = !this.d;
-         this.q();
+         this.musicEnabled = !this.musicEnabled;
+         this.updateMusicToggleItem();
          this.playSound(ArcadeSound.UI_BUTTON_CLICK, 1.0F, 1.0F);
       };
-      String text = this.d ? this.game.getMessages().getWaitingMusicOn() : this.game.getMessages().getWaitingMusicOff();
-      this.getHotbar().a(7, runnable, new ItemBuilder(Material.JUKEBOX).setDisplayName(text).build());
+      String text = this.musicEnabled ? this.game.getMessages().getWaitingMusicOn() : this.game.getMessages().getWaitingMusicOff();
+      this.getHotbar().setSlot(7, runnable, new ItemBuilder(Material.JUKEBOX).setDisplayName(text).build());
    }
 
-   public void r() {
-      this.b(this.getLoses() + 1);
-      this.b(true);
-      this.a(this.game.getMap().getSpectator());
-      this.game.getGamers().a(this.game.getMessages().getPlayerEliminated(), this);
+   public void eliminate() {
+      this.setLoses(this.getLoses() + 1);
+      this.setSpectator(true);
+      this.teleport(this.game.getMap().getSpectator());
+      this.game.getGamers().broadcast(this.game.getMessages().getPlayerEliminated(), this);
    }
 
-   public void s() {
+   public void activatePowerUpBlock() {
       Block block = this.game.getBlockHologram().block();
       block.setType(Material.AIR);
-      this.game.getViewers().b(this.game.getBlockHologram().hologram());
+      this.game.getViewers().unregister(this.game.getBlockHologram().hologram());
       this.game.setBlockHologram((ro.fr33styler.arcade.game.blockparty.floor.hologram.BlockPartyBlockHologram)null);
-      switch (Randoms.a().nextInt(7)) {
+      switch (Randoms.current().nextInt(7)) {
          case 0:
-            this.a(block);
+            this.triggerBombPowerUp(block);
             break;
          case 1:
-            this.t();
+            this.giveNightVisionPowerUp();
             break;
          case 2:
-            this.u();
+            this.giveJumpBoostPowerUp();
             break;
          case 3:
-            this.v();
+            this.giveEnderPearlPowerUp();
             break;
          case 4:
-            this.w();
+            this.applyBlindnessCurse();
             break;
          case 5:
-            this.x();
+            this.applyJumpCurse();
             break;
          case 6:
-            this.y();
+            this.applyRandomTeleportCurse();
       }
    }
 
-   private void a(Block block) {
-      BlockFloodFill.a(4, block.getRelative(0, -1, 0), block2 -> {
-         if (this.game.getMap().getFloorZone().a(block2) && Randoms.a().nextFloat() <= 0.9F) {
+   private void triggerBombPowerUp(Block block) {
+      BlockFloodFill.forEachInRadius(4, block.getRelative(0, -1, 0), block2 -> {
+         if (this.game.getMap().getFloorZone().contains(block2) && Randoms.current().nextFloat() <= 0.9F) {
             VersionAdapters.get().setBlockPartyBlock(
                this.game.getEngine().getPlatform(),
                block2,
@@ -119,108 +119,108 @@ public class BlockPartyGamer extends BaseGamer {
       }
    }
 
-   private void t() {
+   private void giveNightVisionPowerUp() {
       this.player.addPotionEffect(VersionAdapters.get().createPotionEffect(PotionEffectType.NIGHT_VISION, 210, 0, false, false, false));
-      this.a(this.game.getMessages().getPowerUpNightVision());
-      this.z();
+      this.sendMessage(this.game.getMessages().getPowerUpNightVision());
+      this.notifyPowerUpAccepted();
    }
 
-   private void u() {
+   private void giveJumpBoostPowerUp() {
       this.player.getInventory().addItem(new ItemStack[]{new ItemBuilder(Material.FEATHER).setDisplayName(this.game.getMessages().getPowerUpJumpBoost()).build()});
-      this.z();
+      this.notifyPowerUpAccepted();
    }
 
-   private void v() {
+   private void giveEnderPearlPowerUp() {
       this.player.getInventory().addItem(new ItemStack[]{new ItemBuilder(Material.ENDER_PEARL).setDisplayName(this.game.getMessages().getPowerUpTeleport()).build()});
-      this.z();
+      this.notifyPowerUpAccepted();
    }
 
-   private void w() {
+   private void applyBlindnessCurse() {
       this.player.addPotionEffect(VersionAdapters.get().createPotionEffect(PotionEffectType.BLINDNESS, 210, 0, false, false, false));
-      this.a(this.game.getMessages().getPowerUpBlindness());
-      this.z();
+      this.sendMessage(this.game.getMessages().getPowerUpBlindness());
+      this.notifyPowerUpAccepted();
    }
 
-   private void x() {
+   private void applyJumpCurse() {
       this.player.addPotionEffect(VersionAdapters.get().createPotionEffect(PotionEffectType.JUMP, 210, 250, false, false, false));
-      this.a(this.game.getMessages().getPowerUpJumpCurse());
-      this.z();
+      this.sendMessage(this.game.getMessages().getPowerUpJumpCurse());
+      this.notifyPowerUpAccepted();
    }
 
-   private void y() {
+   private void applyRandomTeleportCurse() {
       Cuboid cuboid = this.game.getMap().getFloorZone();
-      int index = Randoms.a().nextInt(cuboid.c().getBlockX() - cuboid.b().getBlockX() + 1);
-      int index2 = Randoms.a().nextInt(cuboid.c().getBlockZ() - cuboid.b().getBlockZ() + 1);
-      this.player.teleport(Locations.a(cuboid.b()).add(index, 1.0, index2));
-      this.a(this.game.getMessages().getPowerUpTeleportCurse());
-      this.z();
+      int index = Randoms.current().nextInt(cuboid.getMax().getBlockX() - cuboid.getMin().getBlockX() + 1);
+      int index2 = Randoms.current().nextInt(cuboid.getMax().getBlockZ() - cuboid.getMin().getBlockZ() + 1);
+      this.player.teleport(Locations.copy(cuboid.getMin()).add(index, 1.0, index2));
+      this.sendMessage(this.game.getMessages().getPowerUpTeleportCurse());
+      this.notifyPowerUpAccepted();
    }
 
-   private void z() {
+   private void notifyPowerUpAccepted() {
       for (BlockPartyGamer blockPartyGamer : this.game.getGamers()) {
          blockPartyGamer.playSound(ArcadeSound.PLAYER_LEVELUP, 1.0F, 1.0F);
          blockPartyGamer.sendMessage(this.game.getMessages().getPowerUpAccepted(), this);
       }
    }
 
-   private void A() {
+   private void saveStatistics() {
       BlockPartyStatistics blockPartyStatistics = this.game.getManager().getData(this.getUUID());
-      if (blockPartyStatistics.a()) {
-         blockPartyStatistics.a(blockPartyStatistics.getWins() + this.getWins());
+      if (blockPartyStatistics.isLoaded()) {
+         blockPartyStatistics.setWins(blockPartyStatistics.getWins() + this.getWins());
          if (this.getWins() > 0) {
-            blockPartyStatistics.d(blockPartyStatistics.getCurrentWinStreak() + 1);
+            blockPartyStatistics.setCurrentWinStreak(blockPartyStatistics.getCurrentWinStreak() + 1);
             if (blockPartyStatistics.getWinStreak() < blockPartyStatistics.getCurrentWinStreak()) {
-               blockPartyStatistics.c(blockPartyStatistics.getCurrentWinStreak());
+               blockPartyStatistics.setWinStreak(blockPartyStatistics.getCurrentWinStreak());
             }
          } else if (this.getLoses() > 0) {
-            blockPartyStatistics.d(0);
+            blockPartyStatistics.setCurrentWinStreak(0);
          }
 
-         blockPartyStatistics.b(blockPartyStatistics.getLoses() + this.getLoses());
-         blockPartyStatistics.e(blockPartyStatistics.d() + this.b);
-         this.b(blockPartyStatistics.getMap());
-         this.game.getManager().getStorage().e().b(blockPartyStatistics);
-         this.game.getManager().getStorage().e().a(this);
+         blockPartyStatistics.setLoses(blockPartyStatistics.getLoses() + this.getLoses());
+         blockPartyStatistics.setPoints(blockPartyStatistics.getPoints() + this.points);
+         this.saveProperties(blockPartyStatistics.getMap());
+         this.game.getManager().getStorage().getStatisticsRepository().saveStatistics(blockPartyStatistics);
+         this.game.getManager().getStorage().getStatisticsRepository().savePeriodicStatistics(this);
       }
    }
 
    @Override
    public String getVariable(String text) {
       if (text.equals("power_ups")) {
-         return String.valueOf(this.c);
+         return String.valueOf(this.powerUpsUsed);
       } else {
-         return text.equals("points") ? String.valueOf(this.b) : super.getVariable(text);
+         return text.equals("points") ? String.valueOf(this.points) : super.getVariable(text);
       }
    }
 
    @Override
-   public void a(Map<String, String> map) {
-      super.a(map);
-      this.d = Boolean.parseBoolean((String)map.get("music"));
-      this.q();
+   public void loadProperties(Map<String, String> map) {
+      super.loadProperties(map);
+      this.musicEnabled = Boolean.parseBoolean((String)map.get("music"));
+      this.updateMusicToggleItem();
    }
 
    @Override
-   public void b(Map<String, String> map) {
-      super.b(map);
-      map.put("music", String.valueOf(this.d));
+   public void saveProperties(Map<String, String> map) {
+      super.saveProperties(map);
+      map.put("music", String.valueOf(this.musicEnabled));
    }
 
    @Override
    public void leave() {
-      this.A();
-      this.game.getGamers().b(this);
+      this.saveStatistics();
+      this.game.getGamers().remove(this);
       if (this.game.getPhase() == this.game.getPhaseLifecycle().getEnding()) {
          for (Npc npc : this.game.getPodiumNpcs()) {
             npc.removeFromTabList(this.player);
             npc.setVisible(this.player, false);
          }
       } else if (this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying()) {
-         if (this.game.getGamers().a() == 1) {
+         if (this.game.getGamers().getAliveCount() == 1) {
             this.game.finishGame();
          } else {
             if (this.game.getMusic() != null) {
-               this.game.getMusic().b(this.player);
+               this.game.getMusic().removePlayer(this.player);
             }
 
             this.game.getCollisionTeam().removeEntry(this.player.getName());

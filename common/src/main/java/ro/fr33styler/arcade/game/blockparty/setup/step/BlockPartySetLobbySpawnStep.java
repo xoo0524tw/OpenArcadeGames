@@ -15,17 +15,17 @@ public class BlockPartySetLobbySpawnStep implements ClickSetupStep {
         this.blockPartySetup = blockPartySetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.blockPartySetup.getUser();
         defaultUser.sendMessage("§e  Please click the green dye to set where the");
         defaultUser.sendMessage("§e  players spawn in the lobby.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.blockPartySetup.getUser().toPlayer();
-        this.blockPartySetup.getHotbar().a(0, () -> {
+        this.blockPartySetup.getHotbar().setSlot(0, () -> {
             this.blockPartySetup.getMap().setLobby(player.getLocation());
-            this.blockPartySetup.a(new BlockPartySetLobbyRemovalRegionStep(this.blockPartySetup));
+            this.blockPartySetup.advanceStep(new BlockPartySetLobbyRemovalRegionStep(this.blockPartySetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby").build());
     }
 }

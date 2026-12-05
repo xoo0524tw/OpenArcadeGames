@@ -12,20 +12,20 @@ import ro.fr33styler.arcade.game.blockparty.statistics.storage.BlockPartyStatist
 
 public class BlockPartyStorage extends GameStorage {
    private final GameMapStorage<BlockPartyMap> storage;
-   private final NpcStorage storage2;
-   private final SignStorage storage3;
+   private final NpcStorage npcStorage;
+   private final SignStorage signStorage;
    private final BlockPartyStatisticsRepository blockPartyStatisticsRepository;
-   private final LeaderboardStorage storage4;
-   private final GameTemplateStorage<BlockPartyMap> storage5;
+   private final LeaderboardStorage leaderboardStorage;
+   private final GameTemplateStorage<BlockPartyMap> templateStorage;
 
    public BlockPartyStorage(BlockPartyManager blockPartyManager) {
       super(blockPartyManager);
       this.storage = new GameMapStorage(blockPartyManager.getConfigManager(), this.file, BlockPartyMap::new);
-      this.storage2 = new NpcStorage(blockPartyManager.getConfigManager(), this.file);
-      this.storage3 = new SignStorage(blockPartyManager.getConfigManager(), this.file);
+      this.npcStorage = new NpcStorage(blockPartyManager.getConfigManager(), this.file);
+      this.signStorage = new SignStorage(blockPartyManager.getConfigManager(), this.file);
       this.blockPartyStatisticsRepository = new BlockPartyStatisticsRepository(blockPartyManager.getEngine());
-      this.storage4 = new LeaderboardStorage(blockPartyManager.getConfigManager(), this.file);
-      this.storage5 = new GameTemplateStorage(blockPartyManager.getConfigManager(), this.file, BlockPartyMap::new);
+      this.leaderboardStorage = new LeaderboardStorage(blockPartyManager.getConfigManager(), this.file);
+      this.templateStorage = new GameTemplateStorage(blockPartyManager.getConfigManager(), this.file, BlockPartyMap::new);
    }
 
    @Override
@@ -34,26 +34,26 @@ public class BlockPartyStorage extends GameStorage {
    }
 
    @Override
-   public NpcStorage getStorage2() {
-      return this.storage2;
+   public NpcStorage getNpcStorage() {
+      return this.npcStorage;
    }
 
    @Override
-   public SignStorage getStorage3() {
-      return this.storage3;
+   public SignStorage getSignStorage() {
+      return this.signStorage;
    }
 
-   public BlockPartyStatisticsRepository e() {
+   public BlockPartyStatisticsRepository getStatisticsRepository() {
       return this.blockPartyStatisticsRepository;
    }
 
    @Override
-   public LeaderboardStorage getStorage4() {
-      return this.storage4;
+   public LeaderboardStorage getLeaderboardStorage() {
+      return this.leaderboardStorage;
    }
 
    @Override
-   public GameTemplateStorage<BlockPartyMap> getStorage5() {
-      return this.storage5;
+   public GameTemplateStorage<BlockPartyMap> getTemplateStorage() {
+      return this.templateStorage;
    }
 }

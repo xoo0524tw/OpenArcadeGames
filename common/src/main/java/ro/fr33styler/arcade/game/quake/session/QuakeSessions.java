@@ -9,42 +9,42 @@ import ro.fr33styler.arcade.game.quake.map.QuakeMap;
 import org.bukkit.World;
 
 public class QuakeSessions extends BaseSessions<QuakeGame, QuakeMap> {
-   private final QuakeManager a;
+   private final QuakeManager manager;
 
    public QuakeSessions(QuakeManager quakeManager) {
       super(quakeManager);
-      this.a = quakeManager;
+      this.manager = quakeManager;
    }
 
    public QuakeManager getManager() {
-      return this.a;
+      return this.manager;
    }
 
    @Override
-   public void a() {
-      this.a.getStorage().getStorage().a(quakeMap -> this.registerGame(new QuakeGame(this.a, quakeMap)));
-      this.a.getStorage().getStorage5().a(this::b);
+   public void load() {
+      this.manager.getStorage().getStorage().loadAll(quakeMap -> this.registerGame(new QuakeGame(this.manager, quakeMap)));
+      this.manager.getStorage().getTemplateStorage().loadAll(this::registerTemplate);
    }
 
-   protected QuakeMap h(String text) {
+   protected QuakeMap createMap(String text) {
       QuakeMap quakeMap = new QuakeMap();
       quakeMap.setId(text);
       return quakeMap;
    }
 
-   protected QuakeGame a(QuakeMap quakeMap) {
-      return new QuakeGame(this.a, quakeMap);
+   protected QuakeGame createGame(QuakeMap quakeMap) {
+      return new QuakeGame(this.manager, quakeMap);
    }
 
    public QuakeSession createSession(QuakeGame quakeGame) {
       return quakeGame == null ? null : new QuakeSession(quakeGame);
    }
 
-   protected void a(QuakeMap quakeMap, World world, QuakeMap quakeMap2) {
-      super.a(quakeMap, world, quakeMap2);
+   protected void copyMap(QuakeMap quakeMap, World world, QuakeMap quakeMap2) {
+      super.copyMap(quakeMap, world, quakeMap2);
       quakeMap2.getSpawns().clear();
-      quakeMap2.getSpawns().addAll(Locations.a(world, quakeMap.getSpawns()));
-      quakeMap2.setSpectator(Locations.a(world, quakeMap.getSpectator()));
-      quakeMap2.setPlayZone(quakeMap.getPlayZone().a(world));
+      quakeMap2.getSpawns().addAll(Locations.withWorld(world, quakeMap.getSpawns()));
+      quakeMap2.setSpectator(Locations.withWorld(world, quakeMap.getSpectator()));
+      quakeMap2.setPlayZone(quakeMap.getPlayZone().withWorld(world));
    }
 }

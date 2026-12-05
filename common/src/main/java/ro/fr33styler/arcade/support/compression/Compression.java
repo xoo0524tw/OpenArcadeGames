@@ -19,15 +19,15 @@ import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public final class Compression {
 
-    public static byte[] a(String text) {
-        return SharedCompression.a(text);
+    public static byte[] compressString(String text) {
+        return SharedCompression.compressString(text);
     }
 
-    public static String a(byte[] byteVals) {
-        return SharedCompression.a(byteVals);
+    public static String decompressString(byte[] byteVals) {
+        return SharedCompression.decompressString(byteVals);
     }
 
-    public static byte[] a(Gson gson, Object obj) {
+    public static byte[] compressJson(Gson gson, Object obj) {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         try (GZIPOutputStream var3 = new GZIPOutputStream(byteArrayOutputStream)) {
             JsonWriter jsonWriter = VersionAdapters.get().createJsonWriter(gson, new OutputStreamWriter(var3, StandardCharsets.UTF_8));
@@ -38,16 +38,16 @@ public final class Compression {
         return byteArrayOutputStream.toByteArray();
     }
 
-    public static <T> T a(Gson gson, byte[] byteVals, Class<T> clazz) {
-        return SharedCompression.a(gson, byteVals, clazz);
+    public static <T> T decompressJson(Gson gson, byte[] byteVals, Class<T> clazz) {
+        return SharedCompression.decompressJson(gson, byteVals, clazz);
     }
 
-    public static byte[] a(ConfigManager configManager, GameTemplate<?> gameTemplate) throws IOException {
-        return SharedCompression.a(configManager, gameTemplate);
+    public static byte[] serializeTemplate(ConfigManager configManager, GameTemplate<?> gameTemplate) throws IOException {
+        return SharedCompression.serializeTemplate(configManager, gameTemplate);
     }
 
-    public static void a(ConfigManager configManager, byte[] byteVals, GameTemplate<?> gameTemplate) throws IOException {
-        SharedCompression.a(configManager, byteVals, gameTemplate);
+    public static void deserializeTemplate(ConfigManager configManager, byte[] byteVals, GameTemplate<?> gameTemplate) throws IOException {
+        SharedCompression.deserializeTemplate(configManager, byteVals, gameTemplate);
     }
 
     private static String re$saveToString(ConfigManager configManager, ro.fr33styler.arcade.api.engine.config.serialize.Configuration configuration) throws InvalidConfigException {

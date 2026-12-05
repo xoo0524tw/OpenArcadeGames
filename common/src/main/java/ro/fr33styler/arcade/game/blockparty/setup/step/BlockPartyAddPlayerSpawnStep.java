@@ -17,7 +17,7 @@ public class BlockPartyAddPlayerSpawnStep implements ClickSetupStep, RepeatableS
         this.blockPartySetup = blockPartySetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.blockPartySetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  spawn at. If you made a mistake click the");
@@ -25,32 +25,32 @@ public class BlockPartyAddPlayerSpawnStep implements ClickSetupStep, RepeatableS
         defaultUser.sendMessage("§e  yellow dye to continue.");
     }
 
-    public void b() {
+    public void onUndo() {
         this.blockPartySetup.getMap().getSpawns().clear();
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.blockPartySetup.getUser().toPlayer();
-        this.blockPartySetup.getHotbar().a(0, () -> {
+        this.blockPartySetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.blockPartySetup.getMap().getPlayZone().a(location)) {
+            if (this.blockPartySetup.getMap().getPlayZone().contains(location)) {
                 this.blockPartySetup.getMap().getSpawns().add(location);
                 player.sendMessage("§eSpawn location added. §8(§b" + this.blockPartySetup.getMap().getSpawns().size() + "§8)");
                 if (this.blockPartySetup.getMap().getSpawns().size() == 1) {
-                    this.e();
+                    this.addNextStepButton();
                 }
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lAdd spawn").build());
-        this.blockPartySetup.getHotbar().a(1, () -> {
-            this.blockPartySetup.getHotbar().a(2, null, null);
+        this.blockPartySetup.getHotbar().setSlot(1, () -> {
+            this.blockPartySetup.getHotbar().setSlot(2, null, null);
             this.blockPartySetup.getMap().getSpawns().clear();
             player.sendMessage("§eSpawns have been reset!");
         }, new ItemBuilder(ArcadeMaterial.RED_DYE).setDisplayName("§c§lReset spawns").build());
     }
 
-    private void e() {
-        this.blockPartySetup.getHotbar().a(2, () -> this.blockPartySetup.a(new BlockPartySetFloorZoneStep(this.blockPartySetup)), new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§e§lGo to the next step").build());
+    private void addNextStepButton() {
+        this.blockPartySetup.getHotbar().setSlot(2, () -> this.blockPartySetup.advanceStep(new BlockPartySetFloorZoneStep(this.blockPartySetup)), new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§e§lGo to the next step").build());
     }
 }

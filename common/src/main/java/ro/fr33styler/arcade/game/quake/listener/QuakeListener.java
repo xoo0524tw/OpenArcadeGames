@@ -36,9 +36,9 @@ public class QuakeListener extends GameListener {
 
    @EventHandler
    @Override
-   public void a(PlayerToggleSneakEvent event) {
-      QuakeGamer quakeGamer = this.a(event.getPlayer(), QuakeGamer.class);
-      if (quakeGamer != null && !quakeGamer.f()) {
+   public void onPlayerToggleSneak(PlayerToggleSneakEvent event) {
+      QuakeGamer quakeGamer = this.getActiveGamer(event.getPlayer(), QuakeGamer.class);
+      if (quakeGamer != null && !quakeGamer.isSpectator()) {
          if (event.isSneaking()) {
             event.getPlayer().sendMessage(quakeGamer.getGame().getMessages().getSneakingDisabled());
             event.setCancelled(true);
@@ -47,25 +47,25 @@ public class QuakeListener extends GameListener {
    }
 
    @EventHandler
-   public void a(PlayerMoveEvent event) {
+   public void onPlayerMove(PlayerMoveEvent event) {
       Location location = event.getTo();
       Player player = event.getPlayer();
-      QuakeGamer quakeGamer = this.a(player, QuakeGamer.class);
-      if (quakeGamer != null && location != null && !Locations.a(event.getFrom(), location)) {
+      QuakeGamer quakeGamer = this.getActiveGamer(player, QuakeGamer.class);
+      if (quakeGamer != null && location != null && !Locations.isSameBlock(event.getFrom(), location)) {
          QuakeGame quakeGame = quakeGamer.getGame();
-         if (quakeGamer.f()) {
-            if (!quakeGame.getMap().getPlayZone().a(location)) {
+         if (quakeGamer.isSpectator()) {
+            if (!quakeGame.getMap().getPlayZone().contains(location)) {
                player.setFlying(true);
-               quakeGamer.a(quakeGame.getMap().getSpectator());
+               quakeGamer.teleport(quakeGame.getMap().getSpectator());
             }
          } else {
-            if (location.getBlock().getRelative(BlockFace.DOWN).isEmpty() && quakeGamer.q() == 0) {
+            if (location.getBlock().getRelative(BlockFace.DOWN).isEmpty() && quakeGamer.getDashCooldown() == 0) {
                player.setAllowFlight(true);
             }
 
-            if (location.getBlock().isLiquid() || !quakeGame.getMap().getPlayZone().a(location)) {
-               event.setTo((Location)Randoms.a(quakeGame.getMap().getSpawns()));
-               quakeGamer.d(quakeGamer.n() + 1);
+            if (location.getBlock().isLiquid() || !quakeGame.getMap().getPlayZone().contains(location)) {
+               event.setTo((Location)Randoms.pickRandom(quakeGame.getMap().getSpawns()));
+               quakeGamer.setDeaths(quakeGamer.getDeaths() + 1);
                player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, quakeGame.getSettings().getInvincibility(), 1, false, false));
             }
          }
@@ -73,29 +73,29 @@ public class QuakeListener extends GameListener {
    }
 
    @EventHandler
-   public void a(PlayerToggleFlightEvent event) {
+   public void onPlayerToggleFlight(PlayerToggleFlightEvent event) {
       Player player = event.getPlayer();
-      QuakeGamer quakeGamer = this.a(player, QuakeGamer.class);
-      if (quakeGamer != null && !quakeGamer.f()) {
+      QuakeGamer quakeGamer = this.getActiveGamer(player, QuakeGamer.class);
+      if (quakeGamer != null && !quakeGamer.isSpectator()) {
          event.setCancelled(true);
          player.setAllowFlight(false);
          player.setFlying(false);
          QuakeGame quakeGame = quakeGamer.getGame();
-         if (quakeGamer.q() > 0) {
-            quakeGamer.a(quakeGame.getMessages().getDashCooldown());
+         if (quakeGamer.getDashCooldown() > 0) {
+            quakeGamer.sendMessage(quakeGame.getMessages().getDashCooldown());
          } else {
             quakeGamer.playSound(ArcadeSound.ENDER_DRAGON_FLAP, 1.0F, 1.0F);
             player.setVelocity(player.getEyeLocation().getDirection().multiply(quakeGame.getSettings().getDashDistance()).setY(quakeGame.getSettings().getDashHeight()));
-            quakeGamer.f(quakeGame.getSettings().getDashCooldown());
+            quakeGamer.setDashCooldown(quakeGame.getSettings().getDashCooldown());
          }
       }
    }
 
    @EventHandler
-   public void a(PlayerInteractEvent event) {
+   public void onPlayerInteract(PlayerInteractEvent event) {
       Player player = event.getPlayer();
-      QuakeGamer quakeGamer = this.a(player, QuakeGamer.class);
-      if (quakeGamer != null && !quakeGamer.f()) {
+      QuakeGamer quakeGamer = this.getActiveGamer(player, QuakeGamer.class);
+      if (quakeGamer != null && !quakeGamer.isSpectator()) {
          QuakeGame quakeGame = quakeGamer.getGame();
          if (event.getAction() == Action.PHYSICAL) {
             Block block = event.getClickedBlock();
@@ -116,8 +116,8 @@ public class QuakeListener extends GameListener {
                return;
             }
 
-            if (EngineUtils.b(event.getAction())) {
-               if (quakeGamer.o() == 0) {
+            if (EngineUtils.isRightClick(event.getAction())) {
+               if (quakeGamer.getShotCooldown() == 0) {
                   Location location = player.getEyeLocation();
                   Vector vector = location.getDirection();
                   quakeGamer.playSound(ArcadeSound.BLAZE_HURT, 1.0F, 2.0F);
@@ -129,7 +129,7 @@ public class QuakeListener extends GameListener {
                      QuakeGamer quakeGamer2 = null;
 
                      for (QuakeGamer quakeGamer3 : quakeGame.getGamers()) {
-                        if (quakeGamer3 != quakeGamer && !quakeGamer3.f()) {
+                        if (quakeGamer3 != quakeGamer && !quakeGamer3.isSpectator()) {
                            Player player2 = quakeGamer3.toPlayer();
                            if (!player2.hasPotionEffect(PotionEffectType.INVISIBILITY) && player2.getWorld() == player.getWorld()) {
                               double doubleVal2 = player2.getEyeHeight() / 2.0;
@@ -145,15 +145,15 @@ public class QuakeListener extends GameListener {
 
                      if (quakeGamer2 != null) {
                         VersionAdapters.get().playSound(player.getWorld(), location, ArcadeSound.BLAZE_DEATH, 1.0F, 2.0F);
-                        Context context = Contexts.a(quakeGamer2, text -> text.equals("killer") ? quakeGamer.getName() : null);
-                        quakeGame.getGamers().a(quakeGame.getMessages().getPlayerGibbed(), context);
-                        Fireworks.a(quakeGame.getEngine().getPlatform(), location, quakeGame.getSettings().getExplodeColor());
-                        quakeGamer2.a((Location)Randoms.a(quakeGame.getMap().getSpawns()));
-                        quakeGamer2.d(quakeGamer2.n() + 1);
-                        quakeGamer.c(quakeGamer.m() + 1);
+                        Context context = Contexts.withVariables(quakeGamer2, text -> text.equals("killer") ? quakeGamer.getName() : null);
+                        quakeGame.getGamers().broadcast(quakeGame.getMessages().getPlayerGibbed(), context);
+                        Fireworks.detonateColored(quakeGame.getEngine().getPlatform(), location, quakeGame.getSettings().getExplodeColor());
+                        quakeGamer2.teleport((Location)Randoms.pickRandom(quakeGame.getMap().getSpawns()));
+                        quakeGamer2.setDeaths(quakeGamer2.getDeaths() + 1);
+                        quakeGamer.setKills(quakeGamer.getKills() + 1);
                         quakeGamer2.toPlayer().addPotionEffect(VersionAdapters.get().createPotionEffect(PotionEffectType.INVISIBILITY, quakeGame.getSettings().getInvincibility(), 1, false, false, true));
-                        if (quakeGamer.m() >= quakeGame.getSettings().getKillsToWin()) {
-                           quakeGame.w();
+                        if (quakeGamer.getKills() >= quakeGame.getSettings().getKillsToWin()) {
+                           quakeGame.finishGame();
                         }
                         break;
                      }
@@ -161,15 +161,15 @@ public class QuakeListener extends GameListener {
                      location.add(vector);
                   }
 
-                  quakeGamer.e(quakeGame.getSettings().getShotCooldown());
+                  quakeGamer.setShotCooldown(quakeGame.getSettings().getShotCooldown());
                }
-            } else if (EngineUtils.a(event.getAction())) {
-               if (quakeGamer.q() > 0) {
-                  quakeGamer.a(quakeGame.getMessages().getDashCooldown());
+            } else if (EngineUtils.isLeftClick(event.getAction())) {
+               if (quakeGamer.getDashCooldown() > 0) {
+                  quakeGamer.sendMessage(quakeGame.getMessages().getDashCooldown());
                } else {
                   quakeGamer.playSound(ArcadeSound.ENDER_DRAGON_FLAP, 1.0F, 1.0F);
                   player.setVelocity(player.getEyeLocation().getDirection().multiply(quakeGame.getSettings().getDashDistance()).setY(quakeGame.getSettings().getDashHeight()));
-                  quakeGamer.f(quakeGame.getSettings().getDashCooldown());
+                  quakeGamer.setDashCooldown(quakeGame.getSettings().getDashCooldown());
                }
             }
          }

@@ -44,8 +44,8 @@ public class RemoveLeaderboardModeCommand implements CommandExecutor {
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       Player player = (Player)sender;
       Location location = player.getEyeLocation();
-      Collection collection = this.manager.getEngine().getDisplayManager().b().values();
-      LeaderboardGroup leaderboardGroup = (LeaderboardGroup)ViewDistance.a(location, collection, LeaderboardGroup::getLocation);
+      Collection collection = this.manager.getEngine().getDisplayManager().getLeaderboardGroups().values();
+      LeaderboardGroup leaderboardGroup = (LeaderboardGroup)ViewDistance.findTarget(location, collection, LeaderboardGroup::getLocation);
       if (leaderboardGroup == null) {
          player.sendMessage("§cYou must look at the leaderboard!");
       } else {
@@ -53,9 +53,9 @@ public class RemoveLeaderboardModeCommand implements CommandExecutor {
          if (leaderboardSource == null) {
             player.sendMessage("§cThe leaderboard doesn't have this mode!");
          } else {
-            this.manager.getStorage().getStorage4().getLeaderboards().entrySet().removeIf(entry -> entry.getValue() == leaderboardSource.getSettings());
-            this.manager.getStorage().getStorage4().c();
-            this.manager.getEngine().getDisplayManager().a(leaderboardGroup);
+            this.manager.getStorage().getLeaderboardStorage().getLeaderboards().entrySet().removeIf(entry -> entry.getValue() == leaderboardSource.getSettings());
+            this.manager.getStorage().getLeaderboardStorage().save();
+            this.manager.getEngine().getDisplayManager().updateLeaderboardGroup(leaderboardGroup);
             player.sendMessage("§aThe mode has been removed!");
          }
       }

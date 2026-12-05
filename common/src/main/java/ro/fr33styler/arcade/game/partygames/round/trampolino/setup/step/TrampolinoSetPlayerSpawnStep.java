@@ -16,19 +16,19 @@ public class TrampolinoSetPlayerSpawnStep implements ClickSetupStep {
         this.trampolinoSetup = trampolinoSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.trampolinoSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  are teleported to on game start.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.trampolinoSetup.getUser().toPlayer();
-        this.trampolinoSetup.getHotbar().a(0, () -> {
+        this.trampolinoSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.trampolinoSetup.i().getPlayZone().a(location)) {
-                this.trampolinoSetup.i().setSpawn(location);
-                this.trampolinoSetup.a(new TrampolinoSetFloorZoneStep(this.trampolinoSetup));
+            if (this.trampolinoSetup.getRoundMap().getPlayZone().contains(location)) {
+                this.trampolinoSetup.getRoundMap().setSpawn(location);
+                this.trampolinoSetup.advanceStep(new TrampolinoSetFloorZoneStep(this.trampolinoSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

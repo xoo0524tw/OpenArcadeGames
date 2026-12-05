@@ -43,7 +43,7 @@ public abstract class BaseGameSettings implements Configuration {
    @Setting("leave-game-data")
    private int leaveGameData = VersionAdapters.get().getDefaultLeaveGameData();
    @Setting("commands-allowed")
-   private List<String> commandsAllowed = Strings.a(new String[]{"start", "leave", "shout", "rejoin", "party", "par"});
+   private List<String> commandsAllowed = Strings.colorizeLines(new String[]{"start", "leave", "shout", "rejoin", "party", "par"});
 
    public int getWaitingTime() {
       return this.waitingTime;

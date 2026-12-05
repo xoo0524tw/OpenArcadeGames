@@ -11,9 +11,9 @@ import org.bukkit.scoreboard.Team;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 final class SidebarLine {
-   private final int b;
-   private final Team c;
-   private final Score d;
+   private final int scoreValue;
+   private final Team team;
+   private final Score score;
    final Sidebar sidebar;
 
    static SidebarLine re$create(Sidebar sidebar2, GameScoreboard gameScoreboard, int index) {
@@ -23,20 +23,20 @@ final class SidebarLine {
    private SidebarLine(Sidebar sidebar2, GameScoreboard gameScoreboard, int index) {
       this.sidebar = sidebar2;
       String text = ChatColor.values()[index - 1] + "§r";
-      this.c = gameScoreboard.getOrCreateBukkitTeam(text);
-      this.d = sidebar2.re$objective().getScore(text);
-      this.c.addEntry(text);
-      this.b = index;
+      this.team = gameScoreboard.getOrCreateBukkitTeam(text);
+      this.score = sidebar2.re$objective().getScore(text);
+      this.team.addEntry(text);
+      this.scoreValue = index;
    }
 
-   void a(Player player, boolean flag) {
-      this.sidebar.re$engine().getPlatform().sendScorePacket(player, !flag, this.d, this.b);
+   void setVisible(Player player, boolean flag) {
+      this.sidebar.re$engine().getPlatform().sendScorePacket(player, !flag, this.score, this.scoreValue);
    }
 
-   void a(Player player, String text) {
+   void setText(Player player, String text) {
       int index = VersionAdapters.get().getSidebarMaxLineLength(this.sidebar.re$engine().getSettings().isViaBackwardSupport());
       if (text.length() <= index) {
-         this.sidebar.re$engine().getPlatform().sendTeamPacket(player, this.c, text, null, TeamVisibility.ALWAYS);
+         this.sidebar.re$engine().getPlatform().sendTeamPacket(player, this.team, text, null, TeamVisibility.ALWAYS);
       } else {
          String text2 = StringUtils.substring(text, 0, index);
          String text3 = StringUtils.substring(text, text2.length(), index * 2);
@@ -50,7 +50,7 @@ final class SidebarLine {
             text3 = StringUtils.substring(text4.concat(text3), 0, index);
          }
 
-         this.sidebar.re$engine().getPlatform().sendTeamPacket(player, this.c, text2, text3, TeamVisibility.ALWAYS);
+         this.sidebar.re$engine().getPlatform().sendTeamPacket(player, this.team, text2, text3, TeamVisibility.ALWAYS);
       }
    }
 }

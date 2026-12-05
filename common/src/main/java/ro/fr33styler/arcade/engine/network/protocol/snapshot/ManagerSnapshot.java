@@ -8,19 +8,19 @@ import java.util.UUID;
 import ro.fr33styler.arcade.api.engine.game.session.Session;
 
 public class ManagerSnapshot {
-   private final Map<String, Session> a = new HashMap<>();
-   private final Map<UUID, String> b = new HashMap<>();
+   private final Map<String, Session> sessions = new HashMap<>();
+   private final Map<UUID, String> rejoins = new HashMap<>();
 
-   public Map<String, Session> a() {
-      return this.a;
+   public Map<String, Session> getSessions() {
+      return this.sessions;
    }
 
-   public Map<UUID, String> b() {
-      return this.b;
+   public Map<UUID, String> getRejoins() {
+      return this.rejoins;
    }
 
-   public void a(BaseSessions<?, ?> baseSessions) {
-      this.a.putAll(baseSessions.f());
-      this.b.putAll(baseSessions.e());
+   public void captureFrom(BaseSessions<?, ?> baseSessions) {
+      this.sessions.putAll(baseSessions.getSessions());
+      this.rejoins.putAll(baseSessions.getRejoinGames());
    }
 }

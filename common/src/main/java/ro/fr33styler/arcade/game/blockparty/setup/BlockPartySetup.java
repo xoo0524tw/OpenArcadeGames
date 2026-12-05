@@ -29,8 +29,8 @@ public class BlockPartySetup extends ArenaSetup {
    }
 
    @Override
-   public void f() {
-      super.f();
+   public void finish() {
+      super.finish();
       if (this.setupTarget == SetupTarget.TEMPLATE) {
          World world = this.map.getLobby().getWorld();
          if (world == null) {
@@ -38,11 +38,11 @@ public class BlockPartySetup extends ArenaSetup {
          }
 
          GameTemplate gameTemplate = new GameTemplate(this.map.getId(), this.map);
-         this.manager.getSessions().b(gameTemplate);
-         this.manager.getWorldProvider().a(gameTemplate);
+         this.manager.getSessions().registerTemplate(gameTemplate);
+         this.manager.getWorldProvider().saveTemplate(gameTemplate);
       } else if (this.setupTarget == SetupTarget.MAP) {
          this.manager.getSessions().registerGame(new BlockPartyGame(this.manager, this.map));
-         this.manager.getStorage().getStorage().a(this.map);
+         this.manager.getStorage().getStorage().save(this.map);
       }
    }
 }

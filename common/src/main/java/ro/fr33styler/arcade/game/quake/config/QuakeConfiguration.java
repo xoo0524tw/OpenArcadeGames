@@ -9,7 +9,7 @@ public class QuakeConfiguration {
    private final QuakeRewards rewards = new QuakeRewards();
    private final QuakeSettings settings = new QuakeSettings();
 
-   public void a(ConfigManager configManager, File file) {
+   public void load(ConfigManager configManager, File file) {
       configManager.tryLoad(this.rewards, new File(file, "reward.yml"));
       configManager.tryLoad(this.settings, new File(file, "settings.yml"));
    }

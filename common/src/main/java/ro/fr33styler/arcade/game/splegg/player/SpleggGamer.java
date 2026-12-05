@@ -9,13 +9,13 @@ import ro.fr33styler.arcade.game.splegg.statistics.SpleggStatistics;
 
 public class SpleggGamer extends BaseGamer {
 
-    private int b;
+    private int brokenBlocks;
 
-    private int c;
+    private int eggsFired;
 
-    private int d = 1;
+    private int placementScore = 1;
 
-    private int e;
+    private int eggBurstRemaining;
 
     private final SpleggGame game;
 
@@ -28,77 +28,77 @@ public class SpleggGamer extends BaseGamer {
         return this.game;
     }
 
-    public int m() {
-        return this.b;
+    public int getBrokenBlocks() {
+        return this.brokenBlocks;
     }
 
-    public void c(int index) {
-        this.b = index;
+    public void setBrokenBlocks(int index) {
+        this.brokenBlocks = index;
     }
 
-    public int n() {
-        return this.c;
+    public int getEggsFired() {
+        return this.eggsFired;
     }
 
-    public void d(int index) {
-        this.c = index;
+    public void setEggsFired(int index) {
+        this.eggsFired = index;
     }
 
-    public int o() {
-        return this.d;
+    public int getPlacementScore() {
+        return this.placementScore;
     }
 
-    public int q() {
-        return this.e;
+    public int getEggBurstRemaining() {
+        return this.eggBurstRemaining;
     }
 
-    public void e(int index) {
-        this.e = index;
+    public void setEggBurstRemaining(int index) {
+        this.eggBurstRemaining = index;
     }
 
-    private void s() {
+    private void saveStatistics() {
         SpleggStatistics spleggStatistics = this.game.getManager().getData(this.getUUID());
-        if (spleggStatistics.a()) {
-            spleggStatistics.a(spleggStatistics.getWins() + this.getWins());
+        if (spleggStatistics.isLoaded()) {
+            spleggStatistics.setWins(spleggStatistics.getWins() + this.getWins());
             if (this.getWins() > 0) {
-                spleggStatistics.d(spleggStatistics.getCurrentWinStreak() + 1);
+                spleggStatistics.setCurrentWinStreak(spleggStatistics.getCurrentWinStreak() + 1);
                 if (spleggStatistics.getWinStreak() < spleggStatistics.getCurrentWinStreak()) {
-                    spleggStatistics.c(spleggStatistics.getCurrentWinStreak());
+                    spleggStatistics.setWinStreak(spleggStatistics.getCurrentWinStreak());
                 }
             } else if (this.getLoses() > 0) {
-                spleggStatistics.d(0);
+                spleggStatistics.setCurrentWinStreak(0);
             }
-            spleggStatistics.b(spleggStatistics.getLoses() + this.getLoses());
-            spleggStatistics.e(spleggStatistics.d() + this.b);
-            spleggStatistics.f(spleggStatistics.e() + this.c);
-            this.b(spleggStatistics.getMap());
-            this.game.getManager().getStorage().e().b(spleggStatistics);
-            this.game.getManager().getStorage().e().a(this);
+            spleggStatistics.setLoses(spleggStatistics.getLoses() + this.getLoses());
+            spleggStatistics.setBlocksHit(spleggStatistics.getBlocksHit() + this.brokenBlocks);
+            spleggStatistics.setEggsFired(spleggStatistics.getEggsFired() + this.eggsFired);
+            this.saveProperties(spleggStatistics.getMap());
+            this.game.getManager().getStorage().getStatisticsRepository().saveStatistics(spleggStatistics);
+            this.game.getManager().getStorage().getStatisticsRepository().savePeriodicStatistics(this);
         }
     }
 
-    public void r() {
-        this.b(this.getLoses() + 1);
-        this.b(true);
+    public void eliminate() {
+        this.setLoses(this.getLoses() + 1);
+        this.setSpectator(true);
         this.game.getSpectatorTeam().addEntry(this.player.getName());
-        this.a(this.game.getMap().getSpectator());
+        this.teleport(this.game.getMap().getSpectator());
         this.playSound(ArcadeSound.LIGHTNING_THUNDER, 100.0F, 1.0F);
         for (SpleggGamer spleggGamer : this.game.getGamers()) {
             spleggGamer.sendMessage(this.game.getMessages().getPlayerEliminated(), this);
-            if (!spleggGamer.f()) {
-                spleggGamer.d++;
+            if (!spleggGamer.isSpectator()) {
+                spleggGamer.placementScore++;
             }
         }
-        this.game.w();
+        this.game.checkWinCondition();
     }
 
     @Override
     public String getVariable(String text) {
         return switch(text) {
             case "eggs_fired" ->
-                String.valueOf(this.c);
+                String.valueOf(this.eggsFired);
             case "broken_blocks" ->
-                String.valueOf(this.b);
+                String.valueOf(this.brokenBlocks);
             default ->
                 super.getVariable(text);
         };
@@ -107,7 +107,7 @@ public class SpleggGamer extends BaseGamer {
     @Override
     public Boolean getCondition(String text) {
         if (text.equals("IN_TOP")) {
-            SpleggGamer[] spleggGamers = this.game.getGamers10();
+            SpleggGamer[] spleggGamers = this.game.getStandings();
             if (spleggGamers == null) {
                 return null;
             }
@@ -127,10 +127,10 @@ public class SpleggGamer extends BaseGamer {
 
     @Override
     public void leave() {
-        this.s();
-        this.game.getGamers().b(this);
+        this.saveStatistics();
+        this.game.getGamers().remove(this);
         if (this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying()) {
-            this.game.w();
+            this.game.checkWinCondition();
         }
         super.leave();
     }

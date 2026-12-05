@@ -11,6 +11,6 @@ public class TextTypeToken implements TypeToken {
    }
 
    public Object deserialize(TypeContext typeContext, Object obj) {
-      return TextParser.a(obj.toString());
+      return TextParser.parse(obj.toString());
    }
 }

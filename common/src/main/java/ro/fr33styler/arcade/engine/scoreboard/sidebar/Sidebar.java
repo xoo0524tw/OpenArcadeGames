@@ -37,7 +37,7 @@ public class Sidebar {
    }
 
    public void setTitle(Text text, Context context) {
-      this.objective.setDisplayName(text.a(context));
+      this.objective.setDisplayName(text.render(context));
    }
 
    public PlayerSidebar createPlayerSidebar(Player player) {

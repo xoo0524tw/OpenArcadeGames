@@ -12,20 +12,20 @@ import ro.fr33styler.arcade.game.tnttag.statistics.storage.TNTTagStatisticsRepos
 
 public class TNTTagStorage extends GameStorage {
    private final GameMapStorage<TNTTagMap> storage;
-   private final NpcStorage storage2;
-   private final SignStorage storage3;
+   private final NpcStorage npcStorage;
+   private final SignStorage signStorage;
    private final TNTTagStatisticsRepository tNTTagStatisticsRepository;
-   private final LeaderboardStorage storage4;
-   private final GameTemplateStorage<TNTTagMap> storage5;
+   private final LeaderboardStorage leaderboardStorage;
+   private final GameTemplateStorage<TNTTagMap> templateStorage;
 
    public TNTTagStorage(TNTTagManager tNTTagManager) {
       super(tNTTagManager);
       this.storage = new GameMapStorage(tNTTagManager.getConfigManager(), this.file, TNTTagMap::new);
-      this.storage2 = new NpcStorage(tNTTagManager.getConfigManager(), this.file);
-      this.storage3 = new SignStorage(tNTTagManager.getConfigManager(), this.file);
+      this.npcStorage = new NpcStorage(tNTTagManager.getConfigManager(), this.file);
+      this.signStorage = new SignStorage(tNTTagManager.getConfigManager(), this.file);
       this.tNTTagStatisticsRepository = new TNTTagStatisticsRepository(tNTTagManager.getEngine());
-      this.storage4 = new LeaderboardStorage(tNTTagManager.getConfigManager(), this.file);
-      this.storage5 = new GameTemplateStorage(tNTTagManager.getConfigManager(), this.file, TNTTagMap::new);
+      this.leaderboardStorage = new LeaderboardStorage(tNTTagManager.getConfigManager(), this.file);
+      this.templateStorage = new GameTemplateStorage(tNTTagManager.getConfigManager(), this.file, TNTTagMap::new);
    }
 
    @Override
@@ -34,26 +34,26 @@ public class TNTTagStorage extends GameStorage {
    }
 
    @Override
-   public NpcStorage getStorage2() {
-      return this.storage2;
+   public NpcStorage getNpcStorage() {
+      return this.npcStorage;
    }
 
    @Override
-   public SignStorage getStorage3() {
-      return this.storage3;
+   public SignStorage getSignStorage() {
+      return this.signStorage;
    }
 
-   public TNTTagStatisticsRepository e() {
+   public TNTTagStatisticsRepository getStatisticsRepository() {
       return this.tNTTagStatisticsRepository;
    }
 
    @Override
-   public LeaderboardStorage getStorage4() {
-      return this.storage4;
+   public LeaderboardStorage getLeaderboardStorage() {
+      return this.leaderboardStorage;
    }
 
    @Override
-   public GameTemplateStorage<TNTTagMap> getStorage5() {
-      return this.storage5;
+   public GameTemplateStorage<TNTTagMap> getTemplateStorage() {
+      return this.templateStorage;
    }
 }

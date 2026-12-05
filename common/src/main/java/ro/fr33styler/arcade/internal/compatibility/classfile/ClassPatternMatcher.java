@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import java.util.function.Predicate;
 
 public class ClassPatternMatcher {
-   public static boolean a(Class<?> clazz, Predicate<Method> predicate) {
+   public static boolean hasMatchingMethod(Class<?> clazz, Predicate<Method> predicate) {
       for (Method method : clazz.getDeclaredMethods()) {
          if (predicate.test(method)) {
             return true;
@@ -16,7 +16,7 @@ public class ClassPatternMatcher {
       return false;
    }
 
-   public static boolean a(InputStream inputStream, int[] indexs) {
+   public static boolean containsByteSequence(InputStream inputStream, int[] indexs) {
       try {
          int index = 0;
 

@@ -22,36 +22,36 @@ public class PigFishingSetPlayerHoleZoneStep implements ClickSetupStep {
         this.pigFishingSetup = pigFishingSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.pigFishingSetup.getUser();
         defaultUser.sendMessage("§e  Make a selection using the selection tool, then");
         defaultUser.sendMessage("§e  click the lime dye to set the player hole zone.");
         defaultUser.sendMessage("§e  Make sure to include the player pistons too!");
     }
 
-    public boolean d() {
+    public boolean usesSelectionTool() {
         return true;
     }
 
-    public void a() {
+    public void configureHotbar() {
         DefaultUser defaultUser = this.pigFishingSetup.getUser();
-        this.pigFishingSetup.getHotbar().a(0, () -> {
+        this.pigFishingSetup.getHotbar().setSlot(0, () -> {
         }, new ItemBuilder(Material.DIAMOND_SWORD).setDisplayName("§a§lSelection Tool").build());
-        this.pigFishingSetup.getHotbar().a(1, () -> {
-            Block block = defaultUser.k();
-            Block block2 = defaultUser.l();
+        this.pigFishingSetup.getHotbar().setSlot(1, () -> {
+            Block block = defaultUser.getSelectionPos1();
+            Block block2 = defaultUser.getSelectionPos2();
             if (block != null && block2 != null && block.getWorld() == block2.getWorld()) {
                 Cuboid cuboid = new Cuboid(block, block2);
-                if (!this.pigFishingSetup.i().getPlayZone().a(cuboid)) {
+                if (!this.pigFishingSetup.getRoundMap().getPlayZone().contains(cuboid)) {
                     defaultUser.sendMessage("§cMust be inside the Play Zone!");
                 } else {
-                    defaultUser.a((org.bukkit.block.Block) null);
-                    defaultUser.b((org.bukkit.block.Block) null);
+                    defaultUser.setSelectionPos1((org.bukkit.block.Block) null);
+                    defaultUser.setSelectionPos2((org.bukkit.block.Block) null);
                     this.pigFishingLane.setHoleZone(cuboid);
-                    if (this.pigFishingSetup.getMap2().getMaximumPlayers() == this.pigFishingSetup.i().getColorsData().size()) {
-                        this.pigFishingSetup.a((ro.fr33styler.arcade.engine.setup.SetupStep) null);
+                    if (this.pigFishingSetup.getPartyGamesMap().getMaximumPlayers() == this.pigFishingSetup.getRoundMap().getColorsData().size()) {
+                        this.pigFishingSetup.advanceStep((ro.fr33styler.arcade.engine.setup.SetupStep) null);
                     } else {
-                        this.pigFishingSetup.a(new PigFishingAddLaneStep(this.pigFishingSetup));
+                        this.pigFishingSetup.advanceStep(new PigFishingAddLaneStep(this.pigFishingSetup));
                     }
                 }
             } else {

@@ -32,10 +32,10 @@ public class RemoveRemoteJoinCommand implements CommandExecutor {
       if (this.engine.getNetworkManager().getNetworkFeature() instanceof RemoteJoinController var6) {
          if (var6.getNetworkEndpoint() instanceof GameServerEndpoint var7) {
             String text2 = texts[index];
-            if (!var7.a(text2)) {
+            if (!var7.hasHubServer(text2)) {
                sender.sendMessage(ChatColor.RED + "No hub found with such id!");
             } else {
-               var7.b(text2);
+               var7.removeHubServer(text2);
                sender.sendMessage(ChatColor.GREEN + "The Hub has been removed.");
             }
          } else {

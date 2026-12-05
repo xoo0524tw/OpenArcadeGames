@@ -16,8 +16,8 @@ import ro.fr33styler.arcade.api.engine.config.InvalidConfigException;
 import ro.fr33styler.arcade.api.engine.config.SettingField;
 
 public class ConfigurationReflection {
-   public static Object a(SettingField settingField) {
-      Class clazz = a(settingField.getGenericType());
+   public static Object getOrCreateConfiguration(SettingField settingField) {
+      Class clazz = resolveRawClass(settingField.getGenericType());
       if (settingField.getType() == clazz) {
          Object obj = settingField.get();
          if (obj != null) {
@@ -28,13 +28,13 @@ public class ConfigurationReflection {
       return settingField.newInstance();
    }
 
-   public static Object b(SettingField settingField) {
-      Class clazz = a(settingField.getGenericType());
+   public static Object getOrCreateArray(SettingField settingField) {
+      Class clazz = resolveRawClass(settingField.getGenericType());
       return settingField.getType() == clazz ? settingField.get() : Array.newInstance(clazz, 0);
    }
 
-   public static Collection<Object> c(SettingField settingField) {
-      Class clazz = a(settingField.getGenericType());
+   public static Collection<Object> getOrCreateCollection(SettingField settingField) {
+      Class clazz = resolveRawClass(settingField.getGenericType());
       if (settingField.getType() == clazz) {
          return (Collection<Object>)settingField.get();
       } else if (Set.class.isAssignableFrom(clazz)) {
@@ -46,12 +46,12 @@ public class ConfigurationReflection {
       }
    }
 
-   public static Map<String, Object> d(SettingField settingField) {
-      Class clazz = a(settingField.getGenericType());
+   public static Map<String, Object> getOrCreateMap(SettingField settingField) {
+      Class clazz = resolveRawClass(settingField.getGenericType());
       return settingField.getType() == clazz ? (Map)settingField.get() : new HashMap<>();
    }
 
-   public static Class<?> a(Type type) {
+   public static Class<?> resolveRawClass(Type type) {
       if (type instanceof Class var1) {
          return var1.isArray() ? var1.getComponentType() : var1;
       } else if (type instanceof ParameterizedType var2) {

@@ -15,17 +15,17 @@ public class PropHuntSetLobbySpawnStep implements ClickSetupStep {
         this.propHuntSetup = propHuntSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.propHuntSetup.getUser();
         defaultUser.sendMessage("§e  Please click the green dye to set where the");
         defaultUser.sendMessage("§e  players spawn in the lobby.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.propHuntSetup.getUser().toPlayer();
-        this.propHuntSetup.getHotbar().a(0, () -> {
-            this.propHuntSetup.getMap35().setLobby(player.getLocation());
-            this.propHuntSetup.a(new PropHuntSetLobbyRemovalRegionStep(this.propHuntSetup));
+        this.propHuntSetup.getHotbar().setSlot(0, () -> {
+            this.propHuntSetup.getMap().setLobby(player.getLocation());
+            this.propHuntSetup.advanceStep(new PropHuntSetLobbyRemovalRegionStep(this.propHuntSetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby").build());
     }
 }

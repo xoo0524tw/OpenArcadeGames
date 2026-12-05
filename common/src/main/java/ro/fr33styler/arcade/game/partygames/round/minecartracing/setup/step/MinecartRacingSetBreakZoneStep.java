@@ -17,33 +17,33 @@ public class MinecartRacingSetBreakZoneStep implements ClickSetupStep {
         this.minecartRacingSetup = minecartRacingSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.minecartRacingSetup.getUser();
         defaultUser.sendMessage("§e  Make a selection using the selection tool, then");
         defaultUser.sendMessage("§e  click the lime dye to set the break zone. If you");
         defaultUser.sendMessage("§e  can't click a block, your feet will be used.");
     }
 
-    public boolean d() {
+    public boolean usesSelectionTool() {
         return true;
     }
 
-    public void a() {
+    public void configureHotbar() {
         DefaultUser defaultUser = this.minecartRacingSetup.getUser();
-        this.minecartRacingSetup.getHotbar().a(0, () -> {
+        this.minecartRacingSetup.getHotbar().setSlot(0, () -> {
         }, new ItemBuilder(Material.DIAMOND_SWORD).setDisplayName("§a§lSelection Tool").build());
-        this.minecartRacingSetup.getHotbar().a(1, () -> {
-            Block block = defaultUser.k();
-            Block block2 = defaultUser.l();
+        this.minecartRacingSetup.getHotbar().setSlot(1, () -> {
+            Block block = defaultUser.getSelectionPos1();
+            Block block2 = defaultUser.getSelectionPos2();
             if (block != null && block2 != null && block.getWorld() == block2.getWorld()) {
                 Cuboid cuboid = new Cuboid(block, block2);
-                if (!this.minecartRacingSetup.i().getPlayZone().a(cuboid)) {
+                if (!this.minecartRacingSetup.getRoundMap().getPlayZone().contains(cuboid)) {
                     defaultUser.sendMessage("§cMust be inside the Play Zone!");
                 } else {
-                    defaultUser.a((org.bukkit.block.Block) null);
-                    defaultUser.b((org.bukkit.block.Block) null);
-                    this.minecartRacingSetup.i().setBreakZone(cuboid);
-                    this.minecartRacingSetup.a(new MinecartRacingSetFinishZoneStep(this.minecartRacingSetup));
+                    defaultUser.setSelectionPos1((org.bukkit.block.Block) null);
+                    defaultUser.setSelectionPos2((org.bukkit.block.Block) null);
+                    this.minecartRacingSetup.getRoundMap().setBreakZone(cuboid);
+                    this.minecartRacingSetup.advanceStep(new MinecartRacingSetFinishZoneStep(this.minecartRacingSetup));
                 }
             } else {
                 defaultUser.sendMessage("§cMust make a selection!");

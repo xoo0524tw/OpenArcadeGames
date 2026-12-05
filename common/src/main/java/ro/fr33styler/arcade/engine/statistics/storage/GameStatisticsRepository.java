@@ -12,23 +12,23 @@ import org.bukkit.entity.Player;
 
 public abstract class GameStatisticsRepository {
    protected final DefaultEngine engine;
-   protected final String b;
+   protected final String tableName;
 
    public GameStatisticsRepository(DefaultEngine engine2, String text) {
       this.engine = engine2;
-      this.b = text;
+      this.tableName = text;
    }
 
-   protected SqlDatabase a() {
+   protected SqlDatabase getDatabase() {
       return this.engine.getDatabaseManager().getSqlDatabase();
    }
 
-   public abstract void b();
+   public abstract void createTables();
 
-   public void a(String text, String text2, Consumer<LeaderboardEntry[]> consumer) {
-      this.a()
-         .a(
-            "SELECT b.name, a." + text2 + " FROM " + text + " a LEFT JOIN " + this.a().b() + "_id b ON b.id = a.id ORDER BY a." + text2 + " DESC LIMIT 10;",
+   public void fetchTopEntries(String text, String text2, Consumer<LeaderboardEntry[]> consumer) {
+      this.getDatabase()
+         .executeAsync(
+            "SELECT b.name, a." + text2 + " FROM " + text + " a LEFT JOIN " + this.getDatabase().getTablePrefix() + "_id b ON b.id = a.id ORDER BY a." + text2 + " DESC LIMIT 10;",
             preparedStatement -> {
                int index = 0;
                LeaderboardEntry[] leaderboardEntrys = new LeaderboardEntry[10];
@@ -48,9 +48,9 @@ public abstract class GameStatisticsRepository {
          );
    }
 
-   public void a(Player player, String text, String text2, BiConsumer<LeaderboardEntry, Integer> biConsumer) {
-      this.a()
-         .a(
+   public void fetchPlayerRank(Player player, String text, String text2, BiConsumer<LeaderboardEntry, Integer> biConsumer) {
+      this.getDatabase()
+         .executeAsync(
             "SELECT a."
                + text2
                + ", (SELECT COUNT(*) FROM "
@@ -62,7 +62,7 @@ public abstract class GameStatisticsRepository {
                + ") + 1 AS position FROM "
                + text
                + " a WHERE a.id IN (SELECT id FROM "
-               + this.a().b()
+               + this.getDatabase().getTablePrefix()
                + "_id WHERE uuid = ?);",
             preparedStatement -> {
                preparedStatement.setString(1, player.getUniqueId().toString());
@@ -80,11 +80,11 @@ public abstract class GameStatisticsRepository {
          );
    }
 
-   public void c() {
-      this.a().a("DELETE FROM " + this.b + "_monthly");
+   public void clearMonthly() {
+      this.getDatabase().executeAsync("DELETE FROM " + this.tableName + "_monthly");
    }
 
-   public void d() {
-      this.a().a("DELETE FROM " + this.b + "_weekly");
+   public void clearWeekly() {
+      this.getDatabase().executeAsync("DELETE FROM " + this.tableName + "_weekly");
    }
 }

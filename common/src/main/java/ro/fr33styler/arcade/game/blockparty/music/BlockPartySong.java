@@ -9,12 +9,12 @@ import java.io.File;
 import java.util.Arrays;
 
 public class BlockPartySong {
-   private final Song[] a;
+   private final Song[] songs;
 
    public BlockPartySong(File file) {
       File[] files = file.listFiles();
       if (files == null) {
-         this.a = new Song[0];
+         this.songs = new Song[0];
       } else {
          int index = 0;
          Song[] songs = new Song[files.length];
@@ -28,12 +28,12 @@ public class BlockPartySong {
             }
          }
 
-         this.a = Arrays.copyOf(songs, index);
+         this.songs = Arrays.copyOf(songs, index);
       }
    }
 
-   Playlist a() {
-      Randoms.b(this.a);
-      return new Playlist(this.a);
+   Playlist createShuffledPlaylist() {
+      Randoms.shuffle(this.songs);
+      return new Playlist(this.songs);
    }
 }

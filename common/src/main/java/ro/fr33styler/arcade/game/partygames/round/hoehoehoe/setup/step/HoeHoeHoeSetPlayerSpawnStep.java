@@ -16,19 +16,19 @@ public class HoeHoeHoeSetPlayerSpawnStep implements ClickSetupStep {
         this.hoeHoeHoeSetup = hoeHoeHoeSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.hoeHoeHoeSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  are teleported to on game start.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.hoeHoeHoeSetup.getUser().toPlayer();
-        this.hoeHoeHoeSetup.getHotbar().a(0, () -> {
+        this.hoeHoeHoeSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.hoeHoeHoeSetup.i().getPlayZone().a(location)) {
-                this.hoeHoeHoeSetup.i().setSpawn(location);
-                this.hoeHoeHoeSetup.a(new HoeHoeHoeSetFloorZoneStep(this.hoeHoeHoeSetup));
+            if (this.hoeHoeHoeSetup.getRoundMap().getPlayZone().contains(location)) {
+                this.hoeHoeHoeSetup.getRoundMap().setSpawn(location);
+                this.hoeHoeHoeSetup.advanceStep(new HoeHoeHoeSetFloorZoneStep(this.hoeHoeHoeSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

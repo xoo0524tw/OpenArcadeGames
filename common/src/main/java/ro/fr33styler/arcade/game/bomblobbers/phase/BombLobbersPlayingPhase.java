@@ -23,25 +23,25 @@ public class BombLobbersPlayingPhase implements Phase {
    }
 
    public void start() {
-      this.game.a(this.game.getSettings().getTimeDuration());
-      this.game.setGamers((BombLobbersGamer[])this.game.getGamers().a(new BombLobbersGamer[this.game.getGamers().size()]));
-      this.game.getMap().getPlayZone().b(chunk -> VersionAdapters.get().loadArenaChunk(this.game.getEngine().getPlugin(), chunk));
-      this.a();
-      this.game.getTeam().h();
-      this.game.getTeam3().h();
+      this.game.setTimeLeft(this.game.getSettings().getTimeDuration());
+      this.game.setGamers((BombLobbersGamer[])this.game.getGamers().toArray(new BombLobbersGamer[this.game.getGamers().size()]));
+      this.game.getMap().getPlayZone().forEachChunk(chunk -> VersionAdapters.get().loadArenaChunk(this.game.getEngine().getPlugin(), chunk));
+      this.assignTeams();
+      this.game.getTeam().preparePlayers();
+      this.game.getBlueTeam().preparePlayers();
    }
 
-   private void a() {
-      List list = this.game.getGamers().d();
+   private void assignTeams() {
+      List list = this.game.getGamers().toList();
       int index = list.size() / 2;
       int index2 = list.size() % 2;
-      BombLobbersTeam[] bombLobbersTeams = new BombLobbersTeam[]{this.game.getTeam(), this.game.getTeam3()};
-      Randoms.b(bombLobbersTeams);
-      this.a(bombLobbersTeams, list, index, index2);
+      BombLobbersTeam[] bombLobbersTeams = new BombLobbersTeam[]{this.game.getTeam(), this.game.getBlueTeam()};
+      Randoms.shuffle(bombLobbersTeams);
+      this.assignParties(bombLobbersTeams, list, index, index2);
       Collections.shuffle(list);
 
       for (BombLobbersTeam bombLobbersTeam : bombLobbersTeams) {
-         int index3 = bombLobbersTeam.a() < index2 ? index + 1 : index;
+         int index3 = bombLobbersTeam.getIndex() < index2 ? index + 1 : index;
 
          while (!list.isEmpty() && bombLobbersTeam.getList().size() < index3) {
             bombLobbersTeam.getList().add((BombLobbersGamer)list.remove(list.size() - 1));
@@ -49,11 +49,11 @@ public class BombLobbersPlayingPhase implements Phase {
       }
    }
 
-   private void a(BombLobbersTeam[] bombLobbersTeams, List<BombLobbersGamer> list, int index, int index2) {
+   private void assignParties(BombLobbersTeam[] bombLobbersTeams, List<BombLobbersGamer> list, int index, int index2) {
       HashMap<java.util.UUID, List<BombLobbersGamer>> map = new HashMap<>();
 
       for (BombLobbersGamer bombLobbersGamer : list) {
-         Party party = bombLobbersGamer.d();
+         Party party = bombLobbersGamer.getParty();
          if (party != null && party.size() > 1 && list.size() > party.size()) {
             map.computeIfAbsent(party.getLeader(), uuid -> new ArrayList<>()).add(bombLobbersGamer);
          }
@@ -61,11 +61,11 @@ public class BombLobbersPlayingPhase implements Phase {
 
       for (List list2 : map.values()) {
          for (BombLobbersTeam bombLobbersTeam : bombLobbersTeams) {
-            int index3 = bombLobbersTeam.a() < index2 ? index + 1 : index;
+            int index3 = bombLobbersTeam.getIndex() < index2 ? index + 1 : index;
             if (index3 - bombLobbersTeam.getList().size() >= list2.size()) {
                bombLobbersTeam.getList().addAll(list2);
                list.removeAll(list2);
-               Randoms.b(bombLobbersTeams);
+               Randoms.shuffle(bombLobbersTeams);
                break;
             }
          }
@@ -73,12 +73,12 @@ public class BombLobbersPlayingPhase implements Phase {
    }
 
    public void stop() {
-      this.game.getTeam().i();
-      this.game.getTeam3().i();
-      this.game.r().values().forEach(Entity::remove);
-      this.game.r().clear();
+      this.game.getTeam().clear();
+      this.game.getBlueTeam().clear();
+      this.game.getThrownTntEntities().values().forEach(Entity::remove);
+      this.game.getThrownTntEntities().clear();
       this.game.setGamers((ro.fr33styler.arcade.game.bomblobbers.player.BombLobbersGamer[])null);
-      this.game.getMap().getPlayZone().b(chunk -> VersionAdapters.get().unloadArenaChunk(this.game.getEngine().getPlugin(), chunk));
+      this.game.getMap().getPlayZone().forEachChunk(chunk -> VersionAdapters.get().unloadArenaChunk(this.game.getEngine().getPlugin(), chunk));
       this.game.setPhase(this.game.getPhaseLifecycle().getEnding());
    }
 
@@ -92,17 +92,17 @@ public class BombLobbersPlayingPhase implements Phase {
 
    public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.game.w() <= 0) {
-            this.game.a((ro.fr33styler.arcade.game.bomblobbers.team.BombLobbersTeam)null);
+         if (this.game.getTimeLeft() <= 0) {
+            this.game.finishGame((ro.fr33styler.arcade.game.bomblobbers.team.BombLobbersTeam)null);
             return;
          }
 
-         this.game.getGamers().a(this.game.getMessages().getSidebarPlaying());
-         this.game.a(this.game.w() - 1);
+         this.game.getGamers().updateSidebars(this.game.getMessages().getSidebarPlaying());
+         this.game.setTimeLeft(this.game.getTimeLeft() - 1);
       }
 
       for (BombLobbersGamer bombLobbersGamer : this.game.getGamers()) {
-         bombLobbersGamer.q();
+         bombLobbersGamer.tickCooldown();
       }
    }
 }

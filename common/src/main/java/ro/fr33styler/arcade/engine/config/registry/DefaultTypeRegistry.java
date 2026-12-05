@@ -38,11 +38,11 @@ public class DefaultTypeRegistry implements TypeRegistry {
    private final Map<Class<?>, TypeToken> map = new HashMap<>();
 
    public DefaultTypeRegistry(ConfigManager configManager) {
-      this.a();
-      this.a(configManager);
+      this.registerScalarTokens();
+      this.registerComplexTokens(configManager);
    }
 
-   private void a() {
+   private void registerScalarTokens() {
       this.register(boolean.class, Boolean.class, new BooleanTypeToken());
       this.register(int.class, Integer.class, new IntegerTypeToken());
       this.register(long.class, Long.class, new LongTypeToken());
@@ -52,7 +52,7 @@ public class DefaultTypeRegistry implements TypeRegistry {
       this.register(String.class, new StringTypeToken());
    }
 
-   private void a(ConfigManager configManager) {
+   private void registerComplexTokens(ConfigManager configManager) {
       this.register(Block.class, new BlockTypeToken());
       this.register(Location.class, new LocationTypeToken());
       this.register(Enum.class, new EnumTypeToken());
@@ -72,7 +72,7 @@ public class DefaultTypeRegistry implements TypeRegistry {
       this.map.put(clazz, typeToken);
    }
 
-   private Class<?> a(Class<?> clazz) {
+   private Class<?> resolveRegisteredType(Class<?> clazz) {
       if (this.map.containsKey(clazz)) {
          return clazz;
       }
@@ -87,7 +87,7 @@ public class DefaultTypeRegistry implements TypeRegistry {
    }
 
    public TypeToken get(Class<?> clazz, String text) {
-      TypeToken typeToken = this.map.get(this.a(clazz));
+      TypeToken typeToken = this.map.get(this.resolveRegisteredType(clazz));
       if (typeToken == null) {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("The type for the setting '" + text + "' is not registered!"));
       } else {

@@ -16,19 +16,19 @@ public class PunchTheBatsSetPlayerSpawnStep implements ClickSetupStep {
         this.punchTheBatsSetup = punchTheBatsSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.punchTheBatsSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  are teleported to on game start.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.punchTheBatsSetup.getUser().toPlayer();
-        this.punchTheBatsSetup.getHotbar().a(0, () -> {
+        this.punchTheBatsSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.punchTheBatsSetup.i().getPlayZone().a(location)) {
-                this.punchTheBatsSetup.i().setSpawn(location);
-                this.punchTheBatsSetup.a(new PunchTheBatsSetBatZoneStep(this.punchTheBatsSetup));
+            if (this.punchTheBatsSetup.getRoundMap().getPlayZone().contains(location)) {
+                this.punchTheBatsSetup.getRoundMap().setSpawn(location);
+                this.punchTheBatsSetup.advanceStep(new PunchTheBatsSetBatZoneStep(this.punchTheBatsSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

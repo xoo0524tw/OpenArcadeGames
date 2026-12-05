@@ -60,45 +60,45 @@ import ro.fr33styler.arcade.platform.compat.ColoredBlockType;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class PartyGamesListener extends GameListener {
-   private final PartyGamesManager manager2;
-   private static final BlockFace[] b = new BlockFace[]{BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
+   private final PartyGamesManager partyGamesManager;
+   private static final BlockFace[] HORIZONTAL_FACES = new BlockFace[]{BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
 
    public PartyGamesListener(PartyGamesManager manager22) {
       super(manager22);
-      this.manager2 = manager22;
+      this.partyGamesManager = manager22;
    }
 
    @EventHandler
-   public void a(PlayerMoveEvent event) {
+   public void onSpectatorOrBoundaryMove(PlayerMoveEvent event) {
       Location location = event.getFrom();
       Location location2 = event.getTo();
       Player player = event.getPlayer();
-      PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-      if (partyGamesGamer != null && location2 != null && !Locations.a(location, location2)) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+      if (partyGamesGamer != null && location2 != null && !Locations.isSameBlock(location, location2)) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
-         if (partyGamesGamer.f()) {
+         if (partyGamesGamer.isSpectator()) {
             PartyRound partyRound = partyGamesGame.getCurrentRound();
             if (partyRound == null) {
-               if (Locations.b(partyGamesGame.getMap().getTopLobby(), location2) >= 3600.0) {
+               if (Locations.distanceSquared(partyGamesGame.getMap().getTopLobby(), location2) >= 3600.0) {
                   player.setFlying(true);
                   event.setTo(partyGamesGame.getMap().getTopLobby());
                }
-            } else if (!partyRound.b().getPlayZone().a(location2)) {
+            } else if (!partyRound.getRoundMap().getPlayZone().contains(location2)) {
                player.setFlying(true);
-               event.setTo(partyRound.b().getSpectator());
+               event.setTo(partyRound.getRoundMap().getSpectator());
             }
          } else if (partyGamesGame.isRoundStarting() && partyGamesGame.isGameEnding()) {
             event.setTo(location);
-         } else if (partyGamesGame.isRoundEnding() && !partyGamesGame.getCurrentRound().b().getPlayZone().a(location2)) {
+         } else if (partyGamesGame.isRoundEnding() && !partyGamesGame.getCurrentRound().getRoundMap().getPlayZone().contains(location2)) {
             event.setTo(location);
          }
       }
    }
 
    @EventHandler
-   public void a(EntityDeathEvent event) {
-      for (PartyGamesGame partyGamesGame : this.manager2.getSessions().d().values()) {
-         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof AnimalSlaughterRound var4 && var4.getMap18().remove(event.getEntity().getUniqueId()) != null) {
+   public void onAnimalSlaughterEntityDeath(EntityDeathEvent event) {
+      for (PartyGamesGame partyGamesGame : this.partyGamesManager.getSessions().getGames().values()) {
+         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof AnimalSlaughterRound var4 && var4.getSpawnedAnimals().remove(event.getEntity().getUniqueId()) != null) {
             event.getDrops().clear();
             event.setDroppedExp(0);
             break;
@@ -107,28 +107,28 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void a(EntityDamageByEntityEvent event) {
-      PartyGamesGamer partyGamesGamer = this.a(event.getDamager(), PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+   public void onAnimalSlaughterDamage(EntityDamageByEntityEvent event) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(event.getDamager(), PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof AnimalSlaughterRound var4) {
             Player player = partyGamesGamer.toPlayer();
             if (player.getInventory().getHeldItemSlot() == 0) {
-               LivingEntity livingEntity = (LivingEntity)var4.getMap18().get(event.getEntity().getUniqueId());
+               LivingEntity livingEntity = (LivingEntity)var4.getSpawnedAnimals().get(event.getEntity().getUniqueId());
                if (livingEntity != null && livingEntity.getCustomName() != null && livingEntity.getNoDamageTicks() == 0) {
                   event.setDamage(1.0);
                   if (livingEntity.getCustomName().equals("§c-50%")) {
-                     partyGamesGamer.getGamer().a(partyGamesGamer.getGamer().a() / 2);
+                     partyGamesGamer.getGamer().setScore(partyGamesGamer.getGamer().getScore() / 2);
                      event.setDamage(3.0);
                   }
 
                   if (livingEntity.getHealth() <= event.getDamage()) {
                      if (livingEntity.getCustomName().equals("§a+1")) {
-                        partyGamesGamer.getGamer().a(partyGamesGamer.getGamer().a() + 1);
+                        partyGamesGamer.getGamer().setScore(partyGamesGamer.getGamer().getScore() + 1);
                      } else if (livingEntity.getCustomName().equals("§a+3")) {
-                        partyGamesGamer.getGamer().a(partyGamesGamer.getGamer().a() + 3);
+                        partyGamesGamer.getGamer().setScore(partyGamesGamer.getGamer().getScore() + 3);
                      } else if (livingEntity.getCustomName().equals("§a+5")) {
-                        partyGamesGamer.getGamer().a(partyGamesGamer.getGamer().a() + 5);
+                        partyGamesGamer.getGamer().setScore(partyGamesGamer.getGamer().getScore() + 5);
                      }
 
                      partyGamesGamer.playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
@@ -145,9 +145,9 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void a(EntityDamageEvent event) {
-      PartyGamesGamer partyGamesGamer = this.a(event.getEntity(), PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+   public void onAvalancheDamage(EntityDamageEvent event) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(event.getEntity(), PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof AvalancheRound) {
             event.setDamage(0.0);
@@ -156,9 +156,9 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void b(EntityDamageEvent event) {
-      PartyGamesGamer partyGamesGamer = this.a(event.getEntity(), PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f() && event.getCause() != DamageCause.PROJECTILE) {
+   public void onFrozenFloorDamage(EntityDamageEvent event) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(event.getEntity(), PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator() && event.getCause() != DamageCause.PROJECTILE) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof FrozenFloorRound) {
             event.setCancelled(true);
@@ -167,16 +167,16 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void a(PlayerInteractEvent event) {
+   public void onFrozenFloorInteract(PlayerInteractEvent event) {
       Player player = event.getPlayer();
-      PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof FrozenFloorRound) {
             FrozenFloorGamer frozenFloorGamer = (FrozenFloorGamer)partyGamesGamer.getGamer();
-            if (System.currentTimeMillis() - frozenFloorGamer.d() >= 150L) {
-               frozenFloorGamer.b(frozenFloorGamer.b() + 1);
-               frozenFloorGamer.a(System.currentTimeMillis());
+            if (System.currentTimeMillis() - frozenFloorGamer.getLastShotTimestamp() >= 150L) {
+               frozenFloorGamer.setShots(frozenFloorGamer.getShots() + 1);
+               frozenFloorGamer.setLastShotTimestamp(System.currentTimeMillis());
             } else {
                event.setCancelled(true);
             }
@@ -191,12 +191,12 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void b(EntityDamageByEntityEvent event) {
-      PartyGamesGamer partyGamesGamer = this.a(event.getEntity(), PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f() && event.getCause() == DamageCause.PROJECTILE) {
+   public void onFrozenFloorSnowballHit(EntityDamageByEntityEvent event) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(event.getEntity(), PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator() && event.getCause() == DamageCause.PROJECTILE) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof FrozenFloorRound && ((Snowball)event.getDamager()).getShooter() instanceof Player var4) {
-            PartyGamesGamer partyGamesGamer2 = this.a(var4, PartyGamesGamer.class);
+            PartyGamesGamer partyGamesGamer2 = this.getActiveGamer(var4, PartyGamesGamer.class);
             if (partyGamesGamer2 == null) {
                event.setCancelled(true);
             } else {
@@ -210,47 +210,47 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler(priority = EventPriority.LOWEST)
-   public void b(PlayerMoveEvent event) {
+   public void onFrozenFloorMove(PlayerMoveEvent event) {
       Location location = event.getTo();
       Player player = event.getPlayer();
-      PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f() && location != null) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator() && location != null) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
-         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof FrozenFloorRound var6 && !Locations.a(event.getFrom(), location) && !var6.b().getPlayZone().a(location)) {
-            event.setTo(var6.b().getSpectator());
-            partyGamesGamer.a(true);
+         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof FrozenFloorRound var6 && !Locations.isSameBlock(event.getFrom(), location) && !var6.getRoundMap().getPlayZone().contains(location)) {
+            event.setTo(var6.getRoundMap().getSpectator());
+            partyGamesGamer.setTemporarySpectator(true);
             FrozenFloorGamer frozenFloorGamer = (FrozenFloorGamer)partyGamesGamer.getGamer();
-            if (frozenFloorGamer.getGamer3() != null) {
-               frozenFloorGamer.getGamer3().playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
+            if (frozenFloorGamer.getLastAttacker() != null) {
+               frozenFloorGamer.getLastAttacker().playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
             }
 
             for (PartyGamesGamer partyGamesGamer2 : partyGamesGame.getGamers()) {
-               if (!partyGamesGamer2.f()) {
-                  partyGamesGamer2.getGamer().a(partyGamesGamer2.getGamer().a() + 1);
+               if (!partyGamesGamer2.isSpectator()) {
+                  partyGamesGamer2.getGamer().setScore(partyGamesGamer2.getGamer().getScore() + 1);
                }
             }
 
-            if (partyGamesGame.getGamers().a() <= 1) {
-               var6.h();
+            if (partyGamesGame.getGamers().getAliveCount() <= 1) {
+               var6.finishRound();
             }
          }
       }
    }
 
    @EventHandler
-   public void b(PlayerInteractEvent event) {
+   public void onHoeHoeHoeInteract(PlayerInteractEvent event) {
       Player player = event.getPlayer();
-      PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f() && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator() && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          Block block = event.getClickedBlock();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof HoeHoeHoeRound var6 && block != null && player.getInventory().getHeldItemSlot() == 0) {
             HoeHoeHoeGamer hoeHoeHoeGamer = (HoeHoeHoeGamer)partyGamesGamer.getGamer();
-            if (var6.b().getFloorZone().a(block) && !Materials.a(block.getType())) {
-               if (partyGamesGamer.getGamer().a() > 0) {
+            if (var6.getRoundMap().getFloorZone().contains(block) && !Materials.isWool(block.getType())) {
+               if (partyGamesGamer.getGamer().getScore() > 0) {
                   boolean flag = true;
 
-                  for (BlockFace blockFace : b) {
+                  for (BlockFace blockFace : HORIZONTAL_FACES) {
                      Block block2 = block.getRelative(blockFace);
                      if (VersionAdapters.get().readColoredBlock(block2, ColoredBlockType.WOOL) == hoeHoeHoeGamer.getTeamColor().toArcadeColor()) {
                         flag = false;
@@ -259,12 +259,12 @@ public class PartyGamesListener extends GameListener {
                   }
 
                   if (flag) {
-                     partyGamesGamer.a(partyGamesGame.getMessages().getHoeHoeHoeYourOnly());
+                     partyGamesGamer.sendMessage(partyGamesGame.getMessages().getHoeHoeHoeYourOnly());
                      return;
                   }
                }
 
-               hoeHoeHoeGamer.a(hoeHoeHoeGamer.a() + 1);
+               hoeHoeHoeGamer.setScore(hoeHoeHoeGamer.getScore() + 1);
                partyGamesGame.getRollbackQueue().add(block.getState());
                VersionAdapters.get().setColoredBlock(partyGamesGame.getEngine().getPlatform(), block, ColoredBlockType.WOOL, hoeHoeHoeGamer.getTeamColor().toArcadeColor());
                Location location = block.getLocation().add(0.5, 0.9, 0.5);
@@ -276,9 +276,9 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void a(VehicleDestroyEvent event) {
-      for (PartyGamesGame partyGamesGame : this.manager2.getSessions().d().values()) {
-         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof MinecartRacingRound var4 && var4.getSet9().contains(event.getVehicle())) {
+   public void onMinecartDestroy(VehicleDestroyEvent event) {
+      for (PartyGamesGame partyGamesGame : this.partyGamesManager.getSessions().getGames().values()) {
+         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof MinecartRacingRound var4 && var4.getMinecarts().contains(event.getVehicle())) {
             event.setCancelled(true);
             break;
          }
@@ -286,9 +286,9 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void a(VehicleExitEvent event) {
-      PartyGamesGamer partyGamesGamer = this.a(event.getExited(), PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+   public void onMinecartExit(VehicleExitEvent event) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(event.getExited(), PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof MinecartRacingRound) {
             event.setCancelled(true);
@@ -297,27 +297,27 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void a(ProjectileHitEvent event) {
+   public void onMinecartArrowHit(ProjectileHitEvent event) {
       if (event.getEntityType() == EntityType.ARROW) {
          Projectile projectile = event.getEntity();
          if (projectile.getShooter() instanceof Player var3) {
             Block block = VersionAdapters.get().getProjectileHitBlock(event);
-            PartyGamesGamer partyGamesGamer = this.a(var3, PartyGamesGamer.class);
-            if (partyGamesGamer == null || partyGamesGamer.f() || block == null) {
+            PartyGamesGamer partyGamesGamer = this.getActiveGamer(var3, PartyGamesGamer.class);
+            if (partyGamesGamer == null || partyGamesGamer.isSpectator() || block == null) {
                return;
             }
 
             PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
-            if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof MinecartRacingRound var7 && var7.b().getBreakZone().a(block)) {
+            if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof MinecartRacingRound var7 && var7.getRoundMap().getBreakZone().contains(block)) {
                projectile.remove();
-               if (Materials.a(block.getType())) {
+               if (Materials.isWool(block.getType())) {
                   ArcadeColor blockColor = VersionAdapters.get().readColoredBlock(block, ColoredBlockType.WOOL);
                   for (PartyGamesGamer partyGamesGamer2 : partyGamesGame.getGamers()) {
-                     if (!partyGamesGamer2.f()) {
+                     if (!partyGamesGamer2.isSpectator()) {
                         MinecartRacingGamer minecartRacingGamer = (MinecartRacingGamer)partyGamesGamer2.getGamer();
                         if (minecartRacingGamer.getMinecartRacingLane().getColor().toArcadeColor() == blockColor) {
                            partyGamesGamer2.playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
-                           minecartRacingGamer.a(minecartRacingGamer.d() + partyGamesGame.getSettings().getMinecartRacingSpeed());
+                           minecartRacingGamer.setSpeed(minecartRacingGamer.getSpeed() + partyGamesGame.getSettings().getMinecartRacingSpeed());
                            break;
                         }
                      }
@@ -333,28 +333,28 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void a(VehicleMoveEvent event) {
+   public void onMinecartMove(VehicleMoveEvent event) {
       Location location = event.getTo();
       Vehicle vehicle = event.getVehicle();
       Entity passenger = VersionAdapters.get().getSingleVehiclePassenger(vehicle);
-      if (!Locations.a(event.getFrom(), location) && passenger instanceof Player) {
-         PartyGamesGamer partyGamesGamer = this.a(passenger, PartyGamesGamer.class);
-         if (partyGamesGamer == null || partyGamesGamer.f()) {
+      if (!Locations.isSameBlock(event.getFrom(), location) && passenger instanceof Player) {
+         PartyGamesGamer partyGamesGamer = this.getActiveGamer(passenger, PartyGamesGamer.class);
+         if (partyGamesGamer == null || partyGamesGamer.isSpectator()) {
             return;
          }
 
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
-         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof MinecartRacingRound var6 && var6.b().getFinishZone().a(location)) {
-            var6.h();
+         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof MinecartRacingRound var6 && var6.getRoundMap().getFinishZone().contains(location)) {
+            var6.finishRound();
          }
       }
    }
 
-   private int a(PartyGamesGame partyGamesGame) {
+   private int countFinishedPlayers(PartyGamesGame partyGamesGame) {
       int index = 0;
 
       for (PartyGamesGamer partyGamesGamer : partyGamesGame.getGamers()) {
-         if (partyGamesGamer.f() && partyGamesGamer.getSpectatorOptions().f()) {
+         if (partyGamesGamer.isSpectator() && partyGamesGamer.getSpectatorOptions().isTemporary()) {
             index++;
          }
       }
@@ -363,35 +363,35 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void c(PlayerMoveEvent event) {
+   public void onParkourMove(PlayerMoveEvent event) {
       Location location = event.getTo();
-      if (location != null && !Locations.a(event.getFrom(), location)) {
+      if (location != null && !Locations.isSameBlock(event.getFrom(), location)) {
          Player player = event.getPlayer();
-         PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-         if (partyGamesGamer == null || partyGamesGamer.f()) {
+         PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+         if (partyGamesGamer == null || partyGamesGamer.isSpectator()) {
             return;
          }
 
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof ParkourRound var6) {
             ParkourGamer parkourGamer = (ParkourGamer)partyGamesGamer.getGamer();
-            double doubleVal = Locations.b(var6.b().getSpawn(), var6.b().getFinishZone().b());
-            parkourGamer.a((int)(Locations.b(player.getLocation(), var6.b().getSpawn()) / doubleVal * 100.0));
-            if (var6.b().getPlayZone().a(location) && !location.getBlock().isLiquid()) {
-               if (var6.b().getCheckpointZone().a(location)) {
-                  if (parkourGamer.getLocation() == var6.b().getSpawn()) {
+            double doubleVal = Locations.distanceSquared(var6.getRoundMap().getSpawn(), var6.getRoundMap().getFinishZone().getMin());
+            parkourGamer.setScore((int)(Locations.distanceSquared(player.getLocation(), var6.getRoundMap().getSpawn()) / doubleVal * 100.0));
+            if (var6.getRoundMap().getPlayZone().contains(location) && !location.getBlock().isLiquid()) {
+               if (var6.getRoundMap().getCheckpointZone().contains(location)) {
+                  if (parkourGamer.getLocation() == var6.getRoundMap().getSpawn()) {
                      partyGamesGamer.playSound(ArcadeSound.UI_BUTTON_CLICK, 1.0F, 1.0F);
                      parkourGamer.setLocation(player.getLocation());
                      partyGamesGamer.sendMessage(partyGamesGame.getMessages().getParkourCheckpoint());
                   }
-               } else if (var6.b().getFinishZone().a(location)) {
-                  partyGamesGamer.a(true);
+               } else if (var6.getRoundMap().getFinishZone().contains(location)) {
+                  partyGamesGamer.setTemporarySpectator(true);
                   partyGamesGamer.sendTitle("", "", 0, 0, 0);
-                  parkourGamer.a(100);
-                  parkourGamer.b(parkourGamer.b() + 1);
-                  int index = this.a(partyGamesGame);
+                  parkourGamer.setScore(100);
+                  parkourGamer.setFinishRank(parkourGamer.getFinishRank() + 1);
+                  int index = this.countFinishedPlayers(partyGamesGame);
                   if (index == partyGamesGame.getStandings().size()) {
-                     var6.h();
+                     var6.finishRound();
                   } else if (partyGamesGame.getRoundTicks() > 10 && partyGamesGame.getGamers().size() > 3 && index == 3) {
                      partyGamesGame.setRoundTicks(10);
                   }
@@ -401,8 +401,8 @@ public class PartyGamesListener extends GameListener {
 
                   for (PartyGamesGamer partyGamesGamer2 : partyGamesGame.getGamers()) {
                      partyGamesGamer2.sendMessage(partyGamesGame.getMessages().getParkourFinished(), partyGamesGamer);
-                     if (!partyGamesGamer2.f()) {
-                        PlayerVisibility.a(javaPlugin, partyGamesGamer2.toPlayer(), partyGamesGame.getGamers(), partyGamesGame.getGamers());
+                     if (!partyGamesGamer2.isSpectator()) {
+                        PlayerVisibility.syncVisibility(javaPlugin, partyGamesGamer2.toPlayer(), partyGamesGame.getGamers(), partyGamesGame.getGamers());
                      }
                   }
                }
@@ -415,9 +415,9 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void c(EntityDamageEvent event) {
-      for (PartyGamesGame partyGamesGame : this.manager2.getSessions().d().values()) {
-         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof PigFishingRound var4 && var4.getSet10().contains(event.getEntity())) {
+   public void onPigFishingDamage(EntityDamageEvent event) {
+      for (PartyGamesGame partyGamesGame : this.partyGamesManager.getSessions().getGames().values()) {
+         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof PigFishingRound var4 && var4.getPigs().contains(event.getEntity())) {
             event.setDamage(0.0);
             break;
          }
@@ -430,27 +430,27 @@ public class PartyGamesListener extends GameListener {
          return;
       }
 
-      PartyGamesGamer partyGamesGamer = this.a(event.getDamager(), PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(event.getDamager(), PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
-         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof PigFishingRound var4 && !var4.getSet10().contains(event.getEntity())) {
+         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof PigFishingRound var4 && !var4.getPigs().contains(event.getEntity())) {
             event.setCancelled(true);
          }
       }
    }
 
    @EventHandler
-   public void d(PlayerMoveEvent event) {
+   public void onPigFishingMove(PlayerMoveEvent event) {
       Player player = event.getPlayer();
-      PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof PigFishingRound) {
             Location location = event.getTo();
-            if (location != null && !Locations.a(event.getFrom(), location)) {
+            if (location != null && !Locations.isSameBlock(event.getFrom(), location)) {
                PigFishingGamer pigFishingGamer = (PigFishingGamer)partyGamesGamer.getGamer();
-               if (!pigFishingGamer.getPigFishingLane().getSafeZone().a(location)) {
-                  partyGamesGamer.a(pigFishingGamer.getPigFishingLane().getSpawn());
+               if (!pigFishingGamer.getPigFishingLane().getSafeZone().contains(location)) {
+                  partyGamesGamer.teleport(pigFishingGamer.getPigFishingLane().getSpawn());
                }
             }
          }
@@ -458,10 +458,10 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void a(PlayerToggleFlightEvent event) {
+   public void onPunchTheBatsDoubleJump(PlayerToggleFlightEvent event) {
       Player player = event.getPlayer();
-      PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof PunchTheBatsRound) {
             event.setCancelled(true);
@@ -474,10 +474,10 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler(priority = EventPriority.LOWEST)
-   public void e(PlayerMoveEvent event) {
+   public void onPunchTheBatsMove(PlayerMoveEvent event) {
       Player player = event.getPlayer();
-      PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f() && event.getTo() != null) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator() && event.getTo() != null) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof PunchTheBatsRound) {
             Block block = event.getFrom().getBlock().getRelative(BlockFace.DOWN);
@@ -490,30 +490,30 @@ public class PartyGamesListener extends GameListener {
    }
 
    @EventHandler
-   public void c(EntityDamageByEntityEvent event) {
-      PartyGamesGamer partyGamesGamer = this.a(event.getDamager(), PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+   public void onPunchTheBatsHit(EntityDamageByEntityEvent event) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(event.getDamager(), PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
          if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof PunchTheBatsRound var4) {
             Entity entity = event.getEntity();
-            if (var4.getSet11().remove(entity)) {
+            if (var4.getBats().remove(entity)) {
                event.setDamage(20.0);
                if (partyGamesGame.getMessages().getPunchTheBatsBat().equals(entity.getCustomName())) {
-                  partyGamesGamer.getGamer().a(partyGamesGamer.getGamer().a() + 1);
+                  partyGamesGamer.getGamer().setScore(partyGamesGamer.getGamer().getScore() + 1);
                } else if (partyGamesGame.getMessages().getPunchTheBatsBonusBat().equals(entity.getCustomName())) {
-                  partyGamesGamer.getGamer().a(partyGamesGamer.getGamer().a() + 5);
+                  partyGamesGamer.getGamer().setScore(partyGamesGamer.getGamer().getScore() + 5);
                }
 
                entity.setCustomName(partyGamesGame.getMessages().getPunchTheBatsKilled());
-               if (var4.getSet11().size() <= 40) {
-                  var4.m();
+               if (var4.getBats().size() <= 40) {
+                  var4.spawnBats();
                }
             }
          }
       }
    }
 
-   private void a(Entity marker, PartyGamesGamer partyGamesGamer, TrampolinoRound trampolinoRound) {
+   private void handleTrampolinoMarkerCollect(Entity marker, PartyGamesGamer partyGamesGamer, TrampolinoRound trampolinoRound) {
       Player player = partyGamesGamer.toPlayer();
       String text = VersionAdapters.get().getTrampolinoMarkerLabel(marker);
       if (text != null) {
@@ -522,84 +522,84 @@ public class PartyGamesListener extends GameListener {
                player.setVelocity(new Vector(0, 3, 0));
                break;
             case "§a+1":
-               partyGamesGamer.getGamer().a(partyGamesGamer.getGamer().a() + 1);
+               partyGamesGamer.getGamer().setScore(partyGamesGamer.getGamer().getScore() + 1);
                break;
             case "§a+3":
-               partyGamesGamer.getGamer().a(partyGamesGamer.getGamer().a() + 3);
+               partyGamesGamer.getGamer().setScore(partyGamesGamer.getGamer().getScore() + 3);
                break;
             case "§c+10":
-               partyGamesGamer.getGamer().a(partyGamesGamer.getGamer().a() + 10);
+               partyGamesGamer.getGamer().setScore(partyGamesGamer.getGamer().getScore() + 10);
          }
 
          VersionAdapters.get().removeTrampolinoMarker(marker);
          partyGamesGamer.playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
-         if (partyGamesGamer.getGamer().a() >= partyGamesGamer.getGame().getSettings().getTrampolinoScoreToWin()) {
-            trampolinoRound.h();
+         if (partyGamesGamer.getGamer().getScore() >= partyGamesGamer.getGame().getSettings().getTrampolinoScoreToWin()) {
+            trampolinoRound.finishRound();
          } else {
-            trampolinoRound.a(text);
+            trampolinoRound.spawnMarker(text);
          }
       }
    }
 
    @EventHandler(priority = EventPriority.LOWEST)
-   public void f(PlayerMoveEvent event) {
+   public void onTrampolinoMove(PlayerMoveEvent event) {
       Player player = event.getPlayer();
-      PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          Location location = event.getTo();
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
-         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof TrampolinoRound var6 && location != null && !Locations.a(event.getFrom(), location)) {
-            if (var6.b().getPlayZone().a(location)) {
+         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof TrampolinoRound var6 && location != null && !Locations.isSameBlock(event.getFrom(), location)) {
+            if (var6.getRoundMap().getPlayZone().contains(location)) {
                Block block = location.getBlock();
                Block block2 = block.getRelative(BlockFace.UP);
-               Entity marker = var6.getMap29().remove(block);
+               Entity marker = var6.getMarkers().remove(block);
                if (marker != null) {
-                  this.a(marker, partyGamesGamer, var6);
+                  this.handleTrampolinoMarkerCollect(marker, partyGamesGamer, var6);
                } else {
-                  Entity marker2 = var6.getMap29().remove(block2);
+                  Entity marker2 = var6.getMarkers().remove(block2);
                   if (marker2 != null) {
-                     this.a(marker2, partyGamesGamer, var6);
+                     this.handleTrampolinoMarkerCollect(marker2, partyGamesGamer, var6);
                   }
                }
 
                Block block3 = location.getBlock().getRelative(BlockFace.DOWN);
-               if (var6.b().getFloorZone().a(block3)) {
+               if (var6.getRoundMap().getFloorZone().contains(block3)) {
                   Vector vector = player.getEyeLocation().getDirection();
                   vector.setY(1.27);
                   player.setVelocity(vector);
                }
             } else {
-               event.setTo(var6.b().getSpawn());
+               event.setTo(var6.getRoundMap().getSpawn());
             }
          }
       }
    }
 
    @EventHandler(priority = EventPriority.LOWEST)
-   public void g(PlayerMoveEvent event) {
+   public void onVolcanoMove(PlayerMoveEvent event) {
       Player player = event.getPlayer();
-      PartyGamesGamer partyGamesGamer = this.a(player, PartyGamesGamer.class);
-      if (partyGamesGamer != null && !partyGamesGamer.f()) {
+      PartyGamesGamer partyGamesGamer = this.getActiveGamer(player, PartyGamesGamer.class);
+      if (partyGamesGamer != null && !partyGamesGamer.isSpectator()) {
          Location location = event.getTo();
          PartyGamesGame partyGamesGame = partyGamesGamer.getGame();
-         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof VolcanoRound var6 && location != null && !Locations.a(event.getFrom(), location)) {
-            if (var6.b().getPlayZone().a(location)) {
+         if (partyGamesGame.isRoundEnding() && partyGamesGame.getCurrentRound() instanceof VolcanoRound var6 && location != null && !Locations.isSameBlock(event.getFrom(), location)) {
+            if (var6.getRoundMap().getPlayZone().contains(location)) {
                Block block = location.getBlock().getRelative(BlockFace.DOWN);
-               if (var6.b().getFloorZone().a(block) && var6.getList17().remove(block)) {
-                  var6.getMap31().put(block, 13);
+               if (var6.getRoundMap().getFloorZone().contains(block) && var6.getIntactFloorBlocks().remove(block)) {
+                  var6.getFallingFloorBlocks().put(block, 13);
                }
             } else {
-               event.setTo(var6.b().getSpectator());
-               partyGamesGamer.a(true);
+               event.setTo(var6.getRoundMap().getSpectator());
+               partyGamesGamer.setTemporarySpectator(true);
 
                for (PartyGamesGamer partyGamesGamer2 : partyGamesGame.getGamers()) {
-                  if (!partyGamesGamer2.f()) {
-                     partyGamesGamer2.getGamer().a(partyGamesGamer2.getGamer().a() + 1);
+                  if (!partyGamesGamer2.isSpectator()) {
+                     partyGamesGamer2.getGamer().setScore(partyGamesGamer2.getGamer().getScore() + 1);
                   }
                }
 
-               if (partyGamesGame.getGamers().a() <= 1) {
-                  var6.h();
+               if (partyGamesGame.getGamers().getAliveCount() <= 1) {
+                  var6.finishRound();
                }
             }
          }

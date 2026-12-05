@@ -10,8 +10,8 @@ import org.bukkit.block.Block;
 public record BlockPartyBlockHologram(Block block, Hologram hologram) {
    public static final ChatColor[] chatColors = new ChatColor[]{ChatColor.RED, ChatColor.AQUA, ChatColor.GREEN, ChatColor.LIGHT_PURPLE};
 
-   public void a(ViewerManager viewerManager) {
+   public void remove(ViewerManager viewerManager) {
       this.block.setType(Material.AIR);
-      viewerManager.b(this.hologram);
+      viewerManager.unregister(this.hologram);
    }
 }

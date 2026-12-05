@@ -36,7 +36,7 @@ public class PartyInviteCommand implements CommandExecutor {
       return this.arguments;
    }
 
-   private TextComponent a(String text) {
+   private TextComponent createInviteComponent(String text) {
       TextComponent textComponent = new TextComponent("[Accept]");
       textComponent.setColor(ChatColor.GREEN);
       textComponent.setClickEvent(new ClickEvent(Action.RUN_COMMAND, "/party accept " + text));
@@ -54,26 +54,26 @@ public class PartyInviteCommand implements CommandExecutor {
       Player player = Bukkit.getPlayer(texts[index]);
       if (player != null) {
          if (player == sender) {
-            sender.sendMessage(this.manager.a().getPartyInvitationYourself());
+            sender.sendMessage(this.manager.getMessages().getPartyInvitationYourself());
          } else if (this.manager.getParty(player.getUniqueId()) != null) {
-            sender.sendMessage(this.manager.a().getPartyAlreadyInAParty());
+            sender.sendMessage(this.manager.getMessages().getPartyAlreadyInAParty());
          } else {
             Player player2 = (Player)sender;
             InternalParty internalParty = this.manager.getParty(player2.getUniqueId());
             if (internalParty == null) {
                internalParty = new InternalParty(player2.getUniqueId(), this.manager.getSettings().getPurgeOfflinePartiesInSeconds());
-               this.manager.a(player2.getUniqueId(), player2.getName(), internalParty);
+               this.manager.registerMember(player2.getUniqueId(), player2.getName(), internalParty);
             }
 
             if (!internalParty.getLeader().equals(player2.getUniqueId())) {
-               sender.sendMessage(this.manager.a().getPartyNotALeader());
+               sender.sendMessage(this.manager.getMessages().getPartyNotALeader());
             } else {
                internalParty.getList().add(new PartyInvitation(player.getUniqueId()));
-               Context context = Contexts.a((VariableProvider) text2 -> text2.equals("player") ? player.getName() : null);
-               sender.sendMessage(this.manager.a().getPartyInvitedSent().a(context));
-               Context context2 = Contexts.a((VariableProvider) text3 -> text3.equals("player") ? player2.getName() : null);
-               player.sendMessage(this.manager.a().getPartyInvitedReceived().a(context2));
-               player.spigot().sendMessage(this.a(player2.getName()));
+               Context context = Contexts.ofVariables((VariableProvider) text2 -> text2.equals("player") ? player.getName() : null);
+               sender.sendMessage(this.manager.getMessages().getPartyInvitedSent().render(context));
+               Context context2 = Contexts.ofVariables((VariableProvider) text3 -> text3.equals("player") ? player2.getName() : null);
+               player.sendMessage(this.manager.getMessages().getPartyInvitedReceived().render(context2));
+               player.spigot().sendMessage(this.createInviteComponent(player2.getName()));
             }
          }
       }

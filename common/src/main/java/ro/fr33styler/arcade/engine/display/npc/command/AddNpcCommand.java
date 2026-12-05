@@ -24,13 +24,13 @@ public class AddNpcCommand extends BaseCommandExecutor {
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       Player player = (Player)sender;
-      if (this.manager.getEngine().getDisplayManager().a(player.getLocation()) != null) {
+      if (this.manager.getEngine().getDisplayManager().getNpcDisplay(player.getLocation()) != null) {
          player.sendMessage("§cYou can only have 1 npc on the same location!");
       } else {
          Location location = player.getLocation();
          this.manager.spawnNpcDisplay(location);
-         this.manager.getStorage().getStorage2().getNpcs().add(location);
-         this.manager.getStorage().getStorage2().c();
+         this.manager.getStorage().getNpcStorage().getNpcs().add(location);
+         this.manager.getStorage().getNpcStorage().save();
          player.sendMessage("§aNPC added!");
       }
    }

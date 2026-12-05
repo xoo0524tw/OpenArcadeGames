@@ -6,20 +6,20 @@ import org.bukkit.Location;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class ParkourGamer extends PartyRoundGamer implements Context {
-   private int a;
-   private boolean b;
+   private int finishRank;
+   private boolean finished;
    private Location location;
 
-   public int b() {
-      return this.a;
+   public int getFinishRank() {
+      return this.finishRank;
    }
 
-   public void b(int index) {
-      this.a = index;
+   public void setFinishRank(int index) {
+      this.finishRank = index;
    }
 
-   public boolean c() {
-      return this.b;
+   public boolean isFinished() {
+      return this.finished;
    }
 
    public Location getLocation() {

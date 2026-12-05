@@ -16,19 +16,19 @@ public class ParkourSetPlayerSpawnStep implements ClickSetupStep {
         this.parkourSetup = parkourSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.parkourSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  are teleported to on game start.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.parkourSetup.getUser().toPlayer();
-        this.parkourSetup.getHotbar().a(0, () -> {
+        this.parkourSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.parkourSetup.i().getPlayZone().a(location)) {
-                this.parkourSetup.i().setSpawn(location);
-                this.parkourSetup.a(new ParkourSetBarrierZoneStep(this.parkourSetup));
+            if (this.parkourSetup.getRoundMap().getPlayZone().contains(location)) {
+                this.parkourSetup.getRoundMap().setSpawn(location);
+                this.parkourSetup.advanceStep(new ParkourSetBarrierZoneStep(this.parkourSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

@@ -16,7 +16,7 @@ public class StopGameCommand implements CommandExecutor {
 
    public StopGameCommand(AbstractGameManager manager2) {
       this.manager = manager2;
-      this.arguments = new DefaultArgumentSet(new Argument[]{new CollectionArgument("id", null, manager2.getSessions().d().keySet())});
+      this.arguments = new DefaultArgumentSet(new Argument[]{new CollectionArgument("id", null, manager2.getSessions().getGames().keySet())});
    }
 
    public ArgumentSet getArguments() {
@@ -29,6 +29,6 @@ public class StopGameCommand implements CommandExecutor {
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       String text2 = texts[index];
-      ((AbstractGame)this.manager.getSessions().d().get(text2)).handleStopCommand(sender);
+      ((AbstractGame)this.manager.getSessions().getGames().get(text2)).handleStopCommand(sender);
    }
 }

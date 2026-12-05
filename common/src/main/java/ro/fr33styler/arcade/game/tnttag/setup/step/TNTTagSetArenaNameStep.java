@@ -10,12 +10,12 @@ public class TNTTagSetArenaNameStep implements ChatSetupStep {
       this.tNTTagSetup = tNTTagSetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.tNTTagSetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
-      this.tNTTagSetup.getMap42().setName(text);
-      this.tNTTagSetup.a(new TNTTagSetLobbySpawnStep(this.tNTTagSetup));
+   public void onChatInput(String text) {
+      this.tNTTagSetup.getMap().setName(text);
+      this.tNTTagSetup.advanceStep(new TNTTagSetLobbySpawnStep(this.tNTTagSetup));
    }
 }

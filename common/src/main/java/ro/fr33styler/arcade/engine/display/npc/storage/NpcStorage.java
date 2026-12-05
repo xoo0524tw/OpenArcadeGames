@@ -23,11 +23,11 @@ public class NpcStorage implements Configuration {
       return this.npcs;
    }
 
-   public void b() {
+   public void load() {
       this.configManager.tryLoad(this, this.file);
    }
 
-   public void c() {
+   public void save() {
       this.configManager.trySave(this, this.file);
    }
 }

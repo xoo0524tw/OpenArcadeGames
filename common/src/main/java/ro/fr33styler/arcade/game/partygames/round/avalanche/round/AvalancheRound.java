@@ -29,9 +29,9 @@ import ro.fr33styler.arcade.platform.compat.ArcadeSound;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class AvalancheRound extends PartyRound {
-   private int d;
-   private int e = 1;
-   private int f;
+   private int waveCooldownTicks;
+   private int wave = 1;
+   private int countdownSeconds;
    private final Set<Block> set = new HashSet<>();
    private final List<Snowball> list = new ArrayList<>();
 
@@ -40,106 +40,106 @@ public class AvalancheRound extends PartyRound {
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getAvalancheName();
    }
 
-   public AvalancheMap b() {
+   public AvalancheMap getRoundMap() {
       return this.game.getMap().getPartyGamesAvalanche();
    }
 
    @Override
-   public PartyRoundGamer c() {
+   public PartyRoundGamer createRoundGamer() {
       return new PartyRoundGamer();
    }
 
    @Override
-   protected List<Text> e() {
+   protected List<Text> getSidebarLines() {
       return this.game.getMessages().getAvalancheSidebar();
    }
 
    @Override
-   public void f() {
-      this.f = 8;
+   public void prepareRound() {
+      this.countdownSeconds = 8;
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
          } else {
-            partyGamesGamer.a(this.b().getSpawn());
+            partyGamesGamer.teleport(this.getRoundMap().getSpawn());
          }
 
-         partyGamesGamer.setGamer(this.c());
+         partyGamesGamer.setGamer(this.createRoundGamer());
          partyGamesGamer.sendMessages(this.game.getMessages().getAvalancheStart(), this.game);
       }
 
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
+   public void startRound() {
+      super.startRound();
       this.game.getBossBar().setVisible(true);
-      if (this.game.getGamers().a() <= 1) {
-         this.h();
+      if (this.game.getGamers().getAliveCount() <= 1) {
+         this.finishRound();
       }
    }
 
    @Override
-   public void h() {
+   public void finishRound() {
       this.list.forEach(Entity::remove);
       this.list.clear();
       this.set.forEach(block -> block.setType(Material.AIR));
       this.set.clear();
       this.game.getBossBar().setVisible(false);
-      if (this.e > 10) {
+      if (this.wave > 10) {
          this.game.getBlockedActions().add(GameAction.DAMAGE);
          this.game.getBlockedActions().add(GameAction.ATTACK);
       }
 
-      super.h();
+      super.finishRound();
    }
 
    @Override
-   public void i() {
-      this.e = 1;
-      this.d = 0;
-      super.i();
+   public void cleanupRound() {
+      this.wave = 1;
+      this.waveCooldownTicks = 0;
+      super.cleanupRound();
    }
 
    @Override
    public String getVariable(String text) {
       return switch (text) {
-         case "wave" -> String.valueOf(this.e);
-         case "countdown" -> this.game.isRoundEnding() ? String.valueOf(this.f) : null;
+         case "wave" -> String.valueOf(this.wave);
+         case "countdown" -> this.game.isRoundEnding() ? String.valueOf(this.countdownSeconds) : null;
          case "safe_points" -> String.valueOf(this.set.size());
          default -> super.getVariable(text);
       };
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.d == 0) {
-            if (this.f == 8) {
-               this.f = 3;
+         if (this.waveCooldownTicks == 0) {
+            if (this.countdownSeconds == 8) {
+               this.countdownSeconds = 3;
                int index = 1;
-               if (this.e < 7) {
+               if (this.wave < 7) {
                   index = 4;
-                  this.f = 9 - this.e;
-               } else if (this.e < 9) {
-                  index = 10 - this.e;
+                  this.countdownSeconds = 9 - this.wave;
+               } else if (this.wave < 9) {
+                  index = 10 - this.wave;
                }
 
                this.set.forEach(block -> block.setType(Material.AIR));
                this.set.clear();
 
                while (this.set.size() < index) {
-                  Block block2 = this.b().getFloorZone().b().getBlock();
-                  Block block3 = this.b().getFloorZone().c().getBlock();
-                  int index2 = Randoms.a().nextInt(block2.getX(), block3.getX());
-                  int index3 = Randoms.a().nextInt(block2.getZ(), block3.getZ());
-                  Block block4 = this.b().getFloorZone().a().getBlockAt(index2, block3.getY() + 4, index3);
+                  Block block2 = this.getRoundMap().getFloorZone().getMin().getBlock();
+                  Block block3 = this.getRoundMap().getFloorZone().getMax().getBlock();
+                  int index2 = Randoms.current().nextInt(block2.getX(), block3.getX());
+                  int index3 = Randoms.current().nextInt(block2.getZ(), block3.getZ());
+                  Block block4 = this.getRoundMap().getFloorZone().getWorld().getBlockAt(index2, block3.getY() + 4, index3);
                   if (this.set.add(block4)) {
                      block4.setType(VersionAdapters.get().resolveMaterial(ArcadeMaterial.OAK_SLAB));
                      block4.getWorld().playEffect(block4.getLocation(), Effect.STEP_SOUND, block4.getType());
@@ -148,61 +148,61 @@ public class AvalancheRound extends PartyRound {
 
                for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
                   partyGamesGamer.sendMessage(this.game.getMessages().getAvalancheStartsIn(), this);
-                  if (this.e == 10) {
+                  if (this.wave == 10) {
                      partyGamesGamer.sendMessage(this.game.getMessages().getAvalancheCanHit());
                   }
                }
 
-               if (this.e == 10) {
+               if (this.wave == 10) {
                   this.game.getBlockedActions().remove(GameAction.DAMAGE);
                   this.game.getBlockedActions().remove(GameAction.ATTACK);
                }
             }
 
-            if (this.f > 0) {
-               if (this.f < 4) {
+            if (this.countdownSeconds > 0) {
+               if (this.countdownSeconds < 4) {
                   this.game.getGamers().forEach(partyGamesGamer2 -> partyGamesGamer2.playSound(ArcadeSound.NOTE_HAT, 1.0F, 1.0F));
                }
 
-               this.game.getBossBar().setTitle(this.game.getMessages().getAvalancheBossBarNext().a(this));
-               this.f--;
+               this.game.getBossBar().setTitle(this.game.getMessages().getAvalancheBossBarNext().render(this));
+               this.countdownSeconds--;
             } else {
-               this.d = 1;
-               this.f = 1;
-               this.b().getFloorZone().a(block5 -> {
-                  Location location = block5.getLocation().add(0.5, 20 + Randoms.a().nextInt(0, 5), 0.5);
+               this.waveCooldownTicks = 1;
+               this.countdownSeconds = 1;
+               this.getRoundMap().getFloorZone().forEachBlock(block5 -> {
+                  Location location = block5.getLocation().add(0.5, 20 + Randoms.current().nextInt(0, 5), 0.5);
                   if (location.getBlock().isEmpty()) {
                      this.list.add((Snowball)block5.getWorld().spawn(location, Snowball.class));
                   }
                });
             }
-         } else if (this.d == 1) {
-            if (this.f > 0) {
-               this.f--;
+         } else if (this.waveCooldownTicks == 1) {
+            if (this.countdownSeconds > 0) {
+               this.countdownSeconds--;
             } else {
-               this.e++;
-               this.d = 0;
+               this.wave++;
+               this.waveCooldownTicks = 0;
                this.list.clear();
-               this.f = 8;
+               this.countdownSeconds = 8;
 
                for (PartyGamesGamer partyGamesGamer3 : this.game.getGamers()) {
                   Player player = partyGamesGamer3.toPlayer();
                   Block block6 = player.getLocation().getBlock();
-                  if (!partyGamesGamer3.f()) {
-                     int index4 = this.b().getFloorZone().c().getBlockY() + 4;
+                  if (!partyGamesGamer3.isSpectator()) {
+                     int index4 = this.getRoundMap().getFloorZone().getMax().getBlockY() + 4;
                      if (!this.set.contains(player.getWorld().getBlockAt(block6.getX(), index4, block6.getZ()))) {
-                        partyGamesGamer3.a(true);
-                        player.teleport(this.b().getSpectator());
+                        partyGamesGamer3.setTemporarySpectator(true);
+                        player.teleport(this.getRoundMap().getSpectator());
                         player.playEffect(EntityEffect.HURT);
 
                         for (PartyGamesGamer partyGamesGamer4 : this.game.getGamers()) {
-                           if (!partyGamesGamer4.f()) {
-                              partyGamesGamer4.getGamer().a(partyGamesGamer4.getGamer().a() + 1);
+                           if (!partyGamesGamer4.isSpectator()) {
+                              partyGamesGamer4.getGamer().setScore(partyGamesGamer4.getGamer().getScore() + 1);
                            }
                         }
 
-                        if (this.game.getGamers().a() <= 1) {
-                           this.h();
+                        if (this.game.getGamers().getAliveCount() <= 1) {
+                           this.finishRound();
                            return;
                         }
                      }
@@ -212,11 +212,11 @@ public class AvalancheRound extends PartyRound {
          }
       }
 
-      if (this.d == 1 && longVal % 5L == 0L) {
-         Context context = Contexts.a((ConditionProvider) text -> text.equals("COVER") ? longVal % 10L == 0L : null);
-         this.game.getBossBar().setTitle(this.game.getMessages().getAvalancheBossBarCover().a(context));
+      if (this.waveCooldownTicks == 1 && longVal % 5L == 0L) {
+         Context context = Contexts.ofConditions((ConditionProvider) text -> text.equals("COVER") ? longVal % 10L == 0L : null);
+         this.game.getBossBar().setTitle(this.game.getMessages().getAvalancheBossBarCover().render(context));
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 }

@@ -14,17 +14,17 @@ public class AdvancedSlimePaperIntegration extends PluginIntegration {
    }
 
    @Override
-   public boolean a() {
+   public boolean canEnable() {
       return Bukkit.getPluginManager().getPlugin("ASPaperPlugin") != null;
    }
 
    @Override
-   public void b() {
+   public void onEnable() {
       this.manager.setWorldProvider(new AdvancedSlimeWorldProvider(this.manager));
    }
 
    @Override
-   public void c() {
+   public void onDisable() {
       this.manager.setWorldProvider((ro.fr33styler.arcade.engine.world.spi.WorldProvider)null);
    }
 }

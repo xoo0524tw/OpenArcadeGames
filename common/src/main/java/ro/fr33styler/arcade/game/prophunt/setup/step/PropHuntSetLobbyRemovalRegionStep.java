@@ -17,7 +17,7 @@ public class PropHuntSetLobbyRemovalRegionStep implements ClickSetupStep {
         this.propHuntSetup = propHuntSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.propHuntSetup.getUser();
         defaultUser.sendMessage("§e  Make a selection using the selection tool, then");
         defaultUser.sendMessage("§e  click the lime dye to set the lobby for removal");
@@ -25,29 +25,29 @@ public class PropHuntSetLobbyRemovalRegionStep implements ClickSetupStep {
         defaultUser.sendMessage("§e  click a block, your feet will be used.");
     }
 
-    public boolean d() {
+    public boolean usesSelectionTool() {
         return true;
     }
 
-    public void a() {
+    public void configureHotbar() {
         DefaultUser defaultUser = this.propHuntSetup.getUser();
-        this.propHuntSetup.getHotbar().a(0, () -> {
+        this.propHuntSetup.getHotbar().setSlot(0, () -> {
         }, new ItemBuilder(Material.DIAMOND_SWORD).setDisplayName("§a§lSelection Tool").build());
-        this.propHuntSetup.getHotbar().a(1, () -> {
-            Block block = defaultUser.k();
-            Block block2 = defaultUser.l();
+        this.propHuntSetup.getHotbar().setSlot(1, () -> {
+            Block block = defaultUser.getSelectionPos1();
+            Block block2 = defaultUser.getSelectionPos2();
             if (block != null && block2 != null && block.getWorld() == block2.getWorld()) {
-                this.propHuntSetup.getMap35().setLobbyZone(new Cuboid(block, block2));
-                defaultUser.a((org.bukkit.block.Block) null);
-                defaultUser.b((org.bukkit.block.Block) null);
-                this.propHuntSetup.a(new PropHuntSetPlayZoneStep(this.propHuntSetup));
+                this.propHuntSetup.getMap().setLobbyZone(new Cuboid(block, block2));
+                defaultUser.setSelectionPos1((org.bukkit.block.Block) null);
+                defaultUser.setSelectionPos2((org.bukkit.block.Block) null);
+                this.propHuntSetup.advanceStep(new PropHuntSetPlayZoneStep(this.propHuntSetup));
             } else {
                 defaultUser.sendMessage("§cMust make a selection!");
             }
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby zone").build());
-        this.propHuntSetup.getHotbar().a(2, () -> {
-            this.propHuntSetup.getMap35().setLobbyZone((ro.fr33styler.arcade.engine.world.region.Cuboid) null);
-            this.propHuntSetup.a(new PropHuntSetPlayZoneStep(this.propHuntSetup));
+        this.propHuntSetup.getHotbar().setSlot(2, () -> {
+            this.propHuntSetup.getMap().setLobbyZone((ro.fr33styler.arcade.engine.world.region.Cuboid) null);
+            this.propHuntSetup.advanceStep(new PropHuntSetPlayZoneStep(this.propHuntSetup));
         }, new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§a§lSkip step").build());
     }
 }

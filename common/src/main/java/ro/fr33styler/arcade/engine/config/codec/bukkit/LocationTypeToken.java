@@ -13,11 +13,11 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 public class LocationTypeToken implements TypeToken {
    public Object serialize(TypeContext typeContext, Object obj) {
       Location location = (Location)obj;
-      String text = Strings.a(location.getX(), 2);
-      String text2 = Strings.a(location.getY(), 2);
-      String text3 = Strings.a(location.getZ(), 2);
-      String text4 = Strings.a(location.getYaw(), 2);
-      String text5 = Strings.a(location.getPitch(), 2);
+      String text = Strings.formatFixedDecimal(location.getX(), 2);
+      String text2 = Strings.formatFixedDecimal(location.getY(), 2);
+      String text3 = Strings.formatFixedDecimal(location.getZ(), 2);
+      String text4 = Strings.formatFixedDecimal(location.getYaw(), 2);
+      String text5 = Strings.formatFixedDecimal(location.getPitch(), 2);
       return location.getWorld().getName() + "," + text + "," + text2 + "," + text3 + "," + text4 + "," + text5;
    }
 

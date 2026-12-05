@@ -15,7 +15,7 @@ public class DeleteGameCommand implements CommandExecutor {
 
    public DeleteGameCommand(AbstractGameManager manager2) {
       this.manager = manager2;
-      this.arguments = new DefaultArgumentSet(new Argument[]{new CollectionArgument("id", null, manager2.getSessions().d().keySet())});
+      this.arguments = new DefaultArgumentSet(new Argument[]{new CollectionArgument("id", null, manager2.getSessions().getGames().keySet())});
    }
 
    public ArgumentSet getArguments() {
@@ -28,8 +28,8 @@ public class DeleteGameCommand implements CommandExecutor {
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       String text2 = texts[index];
-      if (this.manager.getSessions().c(text2)) {
-         this.manager.getStorage().getStorage().a(text2);
+      if (this.manager.getSessions().unregisterGame(text2)) {
+         this.manager.getStorage().getStorage().delete(text2);
          sender.sendMessage("§aThe game has been deleted!");
       }
    }

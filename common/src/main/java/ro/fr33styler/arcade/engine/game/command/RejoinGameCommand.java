@@ -25,7 +25,7 @@ public class RejoinGameCommand extends BaseCommandExecutor {
     public void execute(CommandSender sender, String text, String[] texts, int index) {
         DefaultUser defaultUser = (DefaultUser) this.manager.getEngine().getUsers().c((Player) sender);
         if (defaultUser != null) {
-            this.manager.getSessions().a(defaultUser);
+            this.manager.getSessions().rejoin(defaultUser);
         }
     }
 }

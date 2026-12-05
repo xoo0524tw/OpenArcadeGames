@@ -21,112 +21,112 @@ import ro.fr33styler.arcade.platform.compat.ArcadeMaterial;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class AnimalSlaughterRound extends PartyRound {
-   private int d;
+   private int remainingSeconds;
    private final Map<UUID, LivingEntity> map = new HashMap<>();
 
    public AnimalSlaughterRound(PartyGamesGame partyGamesGame) {
       super(partyGamesGame);
    }
 
-   public Map<UUID, LivingEntity> getMap18() {
+   public Map<UUID, LivingEntity> getSpawnedAnimals() {
       return this.map;
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getAnimalSlaughterName();
    }
 
-   public AnimalSlaughterMap b() {
+   public AnimalSlaughterMap getRoundMap() {
       return this.game.getMap().getPartyGamesAnimalSlaughter();
    }
 
    @Override
-   public PartyRoundGamer c() {
+   public PartyRoundGamer createRoundGamer() {
       return new PartyRoundGamer();
    }
 
    @Override
-   public void f() {
-      this.d = this.game.getSettings().getAnimalSlaughterPlayTime();
+   public void prepareRound() {
+      this.remainingSeconds = this.game.getSettings().getAnimalSlaughterPlayTime();
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
          } else {
-            partyGamesGamer.a(this.b().getSpawn());
+            partyGamesGamer.teleport(this.getRoundMap().getSpawn());
          }
 
-         partyGamesGamer.setGamer(this.c());
+         partyGamesGamer.setGamer(this.createRoundGamer());
          partyGamesGamer.sendMessages(this.game.getMessages().getAnimalSlaughterStart(), this.game);
       }
 
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
+   public void startRound() {
+      super.startRound();
       this.game.getBossBar().setVisible(true);
       this.game.getBlockedActions().remove(GameAction.ATTACK);
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (!partyGamesGamer.f()) {
+         if (!partyGamesGamer.isSpectator()) {
             partyGamesGamer.toPlayer().getInventory().setItem(0, new ItemBuilder(ArcadeMaterial.WOODEN_SWORD).setUnbreakable(true).build());
          }
       }
    }
 
    @Override
-   public void h() {
+   public void finishRound() {
       this.game.getBlockedActions().add(GameAction.ATTACK);
       this.map.values().forEach(Entity::remove);
       this.map.clear();
       this.game.getBossBar().setVisible(false);
-      super.h();
+      super.finishRound();
    }
 
    @Override
    public String getVariable(String text) {
-      return this.game.isRoundEnding() && text.equals("countdown") ? String.valueOf(this.d) : super.getVariable(text);
+      return this.game.isRoundEnding() && text.equals("countdown") ? String.valueOf(this.remainingSeconds) : super.getVariable(text);
    }
 
-   private void a(EntityType entityType, String text, int index) {
-      int index2 = Randoms.a().nextInt(-13, 13);
-      int index3 = Randoms.a().nextInt(-13, 13);
-      Location location = Locations.a(this.b().getSpawn()).add(index2, 0.0, index3);
+   private void spawnAnimal(EntityType entityType, String text, int index) {
+      int index2 = Randoms.current().nextInt(-13, 13);
+      int index3 = Randoms.current().nextInt(-13, 13);
+      Location location = Locations.copy(this.getRoundMap().getSpawn()).add(index2, 0.0, index3);
       LivingEntity livingEntity = (LivingEntity)location.getWorld().spawnEntity(location, entityType);
       VersionAdapters.get().setMovementSpeed(this.game.getEngine().getPlatform(), livingEntity, 0.3);
-      livingEntity.setCustomName(Randoms.a().nextFloat() < 0.1 ? "§c-50%" : text);
+      livingEntity.setCustomName(Randoms.current().nextFloat() < 0.1 ? "§c-50%" : text);
       livingEntity.setHealth(index);
       this.map.put(livingEntity.getUniqueId(), livingEntity);
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.d <= 0) {
-            this.h();
+         if (this.remainingSeconds <= 0) {
+            this.finishRound();
             return;
          }
 
-         this.d--;
-         if (this.d % 2 == 0 && this.map.size() <= 50) {
+         this.remainingSeconds--;
+         if (this.remainingSeconds % 2 == 0 && this.map.size() <= 50) {
             for (int index = 0; index < 4; index++) {
-               this.a(EntityType.CHICKEN, "§a+1", 1);
+               this.spawnAnimal(EntityType.CHICKEN, "§a+1", 1);
             }
 
             for (int index2 = 0; index2 < 2; index2++) {
-               this.a(EntityType.PIG, "§a+3", 2);
+               this.spawnAnimal(EntityType.PIG, "§a+3", 2);
             }
 
-            this.a(EntityType.COW, "§a+5", 3);
+            this.spawnAnimal(EntityType.COW, "§a+5", 3);
          }
 
-         this.j();
-         this.game.getBossBar().setTitle(this.game.getMessages().getAnimalSlaughterTimeLeft().a(this));
+         this.sortStandings();
+         this.game.getBossBar().setTitle(this.game.getMessages().getAnimalSlaughterTimeLeft().render(this));
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 }

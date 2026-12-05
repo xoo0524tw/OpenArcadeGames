@@ -10,11 +10,11 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class StringTypeToken implements TypeToken {
    public Object serialize(TypeContext typeContext, Object obj) {
-      return Strings.c(obj.toString()).replace('§', '&');
+      return Strings.stripHexColors(obj.toString()).replace('§', '&');
    }
 
    public Object deserialize(TypeContext typeContext, Object obj) {
-      return Strings.a(obj.toString());
+      return Strings.colorize(obj.toString());
    }
 
    public boolean canModify(SettingField settingField, Object obj) {

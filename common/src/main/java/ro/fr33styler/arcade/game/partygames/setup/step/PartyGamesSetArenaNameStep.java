@@ -10,12 +10,12 @@ public class PartyGamesSetArenaNameStep implements ChatSetupStep {
       this.partyGamesSetup = partyGamesSetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.partyGamesSetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
-      this.partyGamesSetup.getMap33().setName(text);
-      this.partyGamesSetup.a(new PartyGamesSetLobbySpawnStep(this.partyGamesSetup));
+   public void onChatInput(String text) {
+      this.partyGamesSetup.getMap().setName(text);
+      this.partyGamesSetup.advanceStep(new PartyGamesSetLobbySpawnStep(this.partyGamesSetup));
    }
 }

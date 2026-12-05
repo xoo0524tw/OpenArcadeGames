@@ -12,27 +12,27 @@ import java.util.UUID;
 import ro.fr33styler.arcade.api.engine.party.Party;
 
 public class InternalParty implements Party {
-   private int a;
-   private final UUID b;
+   private int offlinePurgeTimer;
+   private final UUID leader;
    private final Set<UUID> set = new HashSet<>();
    private final Map<UUID, String> map = new HashMap<>();
    private final List<PartyInvitation> list = new ArrayList<>();
 
    public InternalParty(UUID uuid, int index) {
-      this.b = uuid;
-      this.a = index;
+      this.leader = uuid;
+      this.offlinePurgeTimer = index;
    }
 
-   public int a() {
-      return this.a;
+   public int getOfflinePurgeTimer() {
+      return this.offlinePurgeTimer;
    }
 
-   public void a(int index) {
-      this.a = index;
+   public void setOfflinePurgeTimer(int index) {
+      this.offlinePurgeTimer = index;
    }
 
    public UUID getLeader() {
-      return this.b;
+      return this.leader;
    }
 
    public Set<UUID> getMembers() {
@@ -47,10 +47,10 @@ public class InternalParty implements Party {
       return this.list;
    }
 
-   void e() {
+   void tickInvitations() {
       this.list.removeIf(partyInvitation -> {
-         if (partyInvitation.b() > 0) {
-            partyInvitation.a(partyInvitation.b() - 1);
+         if (partyInvitation.getRemainingSeconds() > 0) {
+            partyInvitation.setRemainingSeconds(partyInvitation.getRemainingSeconds() - 1);
             return false;
          } else {
             return true;

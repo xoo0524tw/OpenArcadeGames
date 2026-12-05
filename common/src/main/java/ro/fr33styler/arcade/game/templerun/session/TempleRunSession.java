@@ -22,11 +22,11 @@ public class TempleRunSession extends BaseSession {
 
    @Override
    public void addPlayer(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          TempleRunGamer templeRunGamer = new TempleRunGamer(this.game, defaultUser);
-         this.game.getGamers().a(templeRunGamer);
-         templeRunGamer.a(this.game.getMessages().getStart());
-         templeRunGamer.a(this.game.getMap().getLobby());
+         this.game.getGamers().add(templeRunGamer);
+         templeRunGamer.sendMessages(this.game.getMessages().getStart());
+         templeRunGamer.teleport(this.game.getMap().getLobby());
          return templeRunGamer;
       });
    }
@@ -40,7 +40,7 @@ public class TempleRunSession extends BaseSession {
    public Result canSpectate(User user) {
       if (user.getGamer() instanceof TempleRunGamer var2) {
          TempleRunGame templeRunGame = var2.getGame();
-         if (templeRunGame.getPhase() != templeRunGame.getPhaseLifecycle().getEnding() || !var2.g()) {
+         if (templeRunGame.getPhase() != templeRunGame.getPhaseLifecycle().getEnding() || !var2.isActiveSpectator()) {
             return new Result(false, templeRunGame.getMessages().getJoinAlreadyInGame());
          }
       }
@@ -50,12 +50,12 @@ public class TempleRunSession extends BaseSession {
 
    @Override
    public void addSpectator(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          TempleRunGamer templeRunGamer = new TempleRunGamer(this.game, defaultUser);
-         this.game.getGamers().a(templeRunGamer);
-         templeRunGamer.a(this.game.getMap().getSpectator());
-         templeRunGamer.b(true);
-         templeRunGamer.getSpectatorOptions().e(true);
+         this.game.getGamers().add(templeRunGamer);
+         templeRunGamer.teleport(this.game.getMap().getSpectator());
+         templeRunGamer.setSpectator(true);
+         templeRunGamer.getSpectatorOptions().setExternal(true);
          this.game.getSpectatorTeam().addEntry(templeRunGamer.getName());
          return templeRunGamer;
       });

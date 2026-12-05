@@ -30,12 +30,12 @@ public class QuakeManager extends AbstractGameManager {
    private final Command command;
    private final QuakeStorage storage;
    private final QuakeMessages messages = new QuakeMessages();
-   private final Map<UUID, QuakeStatistics> f = new HashMap<>();
+   private final Map<UUID, QuakeStatistics> playerStatistics = new HashMap<>();
    private final QuakeConfiguration configuration = new QuakeConfiguration();
    private final QuakeListener listener = new QuakeListener(this);
-   private final Map<String, QuakeConfiguration> i = new HashMap<>();
+   private final Map<String, QuakeConfiguration> perGameConfigurations = new HashMap<>();
    private final QuakeSessions sessions = new QuakeSessions(this);
-   private final Map<String, Supplier<String>> k = Map.of(
+   private final Map<String, Supplier<String>> leaderboardSources = Map.of(
       "wins", this.messages::getStatisticWins, "win_streak", this.messages::getStatisticWinStreak, "current_win_streak", this.messages::getStatisticCurrentWinStreak, "loses", this.messages::getStatisticLoses, "kills", this.messages::getStatisticKills, "deaths", this.messages::getStatisticDeaths
    );
 
@@ -64,7 +64,7 @@ public class QuakeManager extends AbstractGameManager {
       return this.sessions;
    }
 
-   public QuakeConfiguration getConfiguration5() {
+   public QuakeConfiguration getConfiguration() {
       return this.configuration;
    }
 
@@ -79,21 +79,21 @@ public class QuakeManager extends AbstractGameManager {
    @Override
    public void loadPlayerData(Player player) {
       QuakeStatistics quakeStatistics = new QuakeStatistics(this, player.getUniqueId(), player.getName());
-      this.storage.e().a(quakeStatistics);
-      this.f.put(player.getUniqueId(), quakeStatistics);
+      this.storage.getStatisticsRepository().loadStatistics(quakeStatistics);
+      this.playerStatistics.put(player.getUniqueId(), quakeStatistics);
    }
 
    public QuakeStatistics getData(UUID uuid) {
-      return this.f.get(uuid);
+      return this.playerStatistics.get(uuid);
    }
 
    @Override
    public void unloadPlayerData(UUID uuid) {
-      this.f.remove(uuid);
+      this.playerStatistics.remove(uuid);
    }
 
-   public Map<String, QuakeConfiguration> G() {
-      return this.i;
+   public Map<String, QuakeConfiguration> getPerGameConfigurations() {
+      return this.perGameConfigurations;
    }
 
    @Override
@@ -110,7 +110,7 @@ public class QuakeManager extends AbstractGameManager {
 
    @Override
    public Map<String, Supplier<String>> getLeaderboardSources() {
-      return this.k;
+      return this.leaderboardSources;
    }
 
    @Override
@@ -118,16 +118,16 @@ public class QuakeManager extends AbstractGameManager {
       return new StoredLeaderboard(this, gameLeaderboardSettings, "quake");
    }
 
-   private void H() {
+   private void loadPerGameConfigurations() {
       File file = new File(this.getDataFolder(), "tweaks/per game/");
       QuakeConfiguration quakeConfiguration = new QuakeConfiguration();
-      quakeConfiguration.a(this.getConfigManager(), new File(file, "id_1"));
-      this.i.put("id_1", this.configuration);
-      Files.a(file, file2 -> {
+      quakeConfiguration.load(this.getConfigManager(), new File(file, "id_1"));
+      this.perGameConfigurations.put("id_1", this.configuration);
+      Files.forEachChild(file, file2 -> {
          if (file2.isDirectory()) {
             QuakeConfiguration quakeConfiguration2 = new QuakeConfiguration();
-            quakeConfiguration2.a(this.getConfigManager(), file2);
-            this.i.put(file2.getName(), quakeConfiguration2);
+            quakeConfiguration2.load(this.getConfigManager(), file2);
+            this.perGameConfigurations.put(file2.getName(), quakeConfiguration2);
          }
       });
    }
@@ -135,15 +135,15 @@ public class QuakeManager extends AbstractGameManager {
    @Override
    protected void reloadConfig() {
       super.reloadConfig();
-      this.configuration.a(this.getEngine().getConfigManager(), this.getDataFolder());
-      this.H();
+      this.configuration.load(this.getEngine().getConfigManager(), this.getDataFolder());
+      this.loadPerGameConfigurations();
    }
 
    @Override
    public void start() {
-      this.storage.e().b();
+      this.storage.getStatisticsRepository().createTables();
       super.start();
-      this.getMenuPage().page().a(35, null, null);
+      this.getMenuPage().page().setSlot(35, null, null);
       this.getEngine().getAddonManager().registerListener(this.listener);
    }
 

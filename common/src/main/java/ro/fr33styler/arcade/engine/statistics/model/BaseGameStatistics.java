@@ -15,82 +15,82 @@ import ro.fr33styler.arcade.api.engine.game.gamer.GameStatistics;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public abstract class BaseGameStatistics implements GameStatistics, Context {
-   private int b;
-   private int c;
-   private int d;
-   private int e;
-   private boolean f;
-   private final UUID g;
-   private final String h;
+   private int wins;
+   private int loses;
+   private int winStreak;
+   private int currentWinStreak;
+   private boolean loaded;
+   private final UUID uuid;
+   private final String name;
    protected final AbstractGameManager manager;
    private final Map<String, String> map = new HashMap<>();
 
    public BaseGameStatistics(AbstractGameManager manager2, UUID uuid, String text) {
-      this.g = uuid;
-      this.h = text;
+      this.uuid = uuid;
+      this.name = text;
       this.manager = manager2;
       this.map.putAll(manager2.getDefaultProperties());
    }
 
    public UUID getUUID() {
-      return this.g;
+      return this.uuid;
    }
 
    public String getName() {
-      return this.h;
+      return this.name;
    }
 
    public int getWins() {
-      return this.b;
+      return this.wins;
    }
 
-   public void a(int index) {
-      this.b = index;
+   public void setWins(int index) {
+      this.wins = index;
    }
 
    public int getLoses() {
-      return this.c;
+      return this.loses;
    }
 
-   public void b(int index) {
-      this.c = index;
+   public void setLoses(int index) {
+      this.loses = index;
    }
 
    public int getWinStreak() {
-      return this.d;
+      return this.winStreak;
    }
 
-   public void c(int index) {
-      this.d = index;
+   public void setWinStreak(int index) {
+      this.winStreak = index;
    }
 
    public int getCurrentWinStreak() {
-      return this.e;
+      return this.currentWinStreak;
    }
 
-   public void d(int index) {
-      this.e = index;
+   public void setCurrentWinStreak(int index) {
+      this.currentWinStreak = index;
    }
 
-   public boolean a() {
-      return this.f;
+   public boolean isLoaded() {
+      return this.loaded;
    }
 
-   public void a(boolean flag) {
-      this.f = flag;
+   public void setLoaded(boolean flag) {
+      this.loaded = flag;
    }
 
    public Map<String, String> getMap() {
       return this.map;
    }
 
-   public String a(String text) {
+   public String resolvePlaceholder(String text) {
       return switch (text) {
-         case "stats_wins" -> String.valueOf(this.b);
+         case "stats_wins" -> String.valueOf(this.wins);
          case "stats_win_streak" -> String.valueOf(this.getWinStreak());
          case "stats_current_win_streak" -> String.valueOf(this.getCurrentWinStreak());
-         case "stats_loses" -> String.valueOf(this.c);
-         case "stats_played" -> String.valueOf(this.b + this.c);
+         case "stats_loses" -> String.valueOf(this.loses);
+         case "stats_played" -> String.valueOf(this.wins + this.loses);
          default -> null;
       };
    }
@@ -106,15 +106,15 @@ public abstract class BaseGameStatistics implements GameStatistics, Context {
       };
    }
 
-   public String c() {
+   public String serializeProperties() {
       HashMap map2 = new HashMap<>(this.map);
       this.manager.getDefaultProperties().forEach(map2::remove);
       return EngineUtils.gson.toJson(map2);
    }
 
-   public void b(String text) {
+   public void deserializeProperties(String text) {
       if (!text.startsWith("{")) {
-         text = Strings.b(text);
+         text = Strings.decodeBase64(text);
       }
 
       Map<String, String> map2 = (Map<String, String>)EngineUtils.gson.fromJson(text, this.map.getClass());
@@ -124,9 +124,9 @@ public abstract class BaseGameStatistics implements GameStatistics, Context {
       }
 
       Bukkit.getScheduler().runTask(this.manager.getEngine().getPlugin(), () -> {
-         DefaultUser defaultUser = (DefaultUser)this.manager.getEngine().getUsers().a(this.g);
+         DefaultUser defaultUser = (DefaultUser)this.manager.getEngine().getUsers().a(this.uuid);
          if (defaultUser != null && defaultUser.getGamer() instanceof BaseGamer var2x && var2x.getGame().getManager() == this.manager) {
-            var2x.a(this.map);
+            var2x.loadProperties(this.map);
          }
       });
    }

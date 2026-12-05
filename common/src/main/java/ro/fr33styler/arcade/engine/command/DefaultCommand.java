@@ -14,50 +14,50 @@ import ro.fr33styler.arcade.api.engine.command.CommandExecutor;
 import ro.fr33styler.arcade.api.engine.util.Path;
 
 public class DefaultCommand implements Command {
-   private final String a;
-   private final String b;
+   private final String command;
+   private final String displayName;
    private final List<String> list;
    private final CommandNode commandNode;
 
    public DefaultCommand(DefaultEngine defaultEngine, String text, String text2, String... texts) {
-      this.a = text2;
-      this.b = text;
+      this.command = text2;
+      this.displayName = text;
       this.list = List.of(texts);
       this.commandNode = new CommandNode(text);
-      this.a(defaultEngine.getSettings());
+      this.registerDefaultExecutors(defaultEngine.getSettings());
    }
 
    public String getDisplayName() {
-      return this.b;
+      return this.displayName;
    }
 
    public String getCommand() {
-      return this.a;
+      return this.command;
    }
 
    public List<String> getAliases() {
       return this.list;
    }
 
-   private void a(EngineSettings engineSettings) {
-      this.putExecutor(new RootCommand(this.b, engineSettings));
+   private void registerDefaultExecutors(EngineSettings engineSettings) {
+      this.putExecutor(new RootCommand(this.displayName, engineSettings));
       this.putExecutor(Path.of("help"), new HelpListCommand(this.commandNode));
       this.putExecutor(Path.of("help"), new HelpPageCommand(this.commandNode));
    }
 
    public void putExecutor(Path path, CommandExecutor commandExecutor) {
-      this.commandNode.a(path, path, commandExecutor);
+      this.commandNode.registerExecutor(path, path, commandExecutor);
    }
 
    public List<String> onSuggestion(CommandSender sender, String[] texts) {
       ArrayList list2 = new ArrayList();
-      this.commandNode.a(sender, list2, texts, 0);
+      this.commandNode.collectSuggestions(sender, list2, texts, 0);
       Collections.sort(list2);
       return list2;
    }
 
    public void onExecute(CommandSender sender, String text, String[] texts) {
-      if (!this.commandNode.a(sender, text, texts, 0)) {
+      if (!this.commandNode.execute(sender, text, texts, 0)) {
          sender.sendMessage("§cInvalid command. Please use §e/" + text + " help§c for the available commands!");
       }
    }

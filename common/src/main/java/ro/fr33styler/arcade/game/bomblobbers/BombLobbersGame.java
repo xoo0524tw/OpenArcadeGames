@@ -28,40 +28,40 @@ import ro.fr33styler.arcade.api.engine.game.phase.Lifecycle;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class BombLobbersGame extends AbstractGame implements GameEventHandler {
-   private int c;
+   private int timeLeft;
    private final BombLobbersTeam team;
-   private final BombLobbersTeam team3;
+   private final BombLobbersTeam blueTeam;
    private BombLobbersGamer[] gamers;
-   private final BombLobbersMap g;
+   private final BombLobbersMap map;
    private final BombLobbersManager manager;
-   private final Map<UUID, TNTPrimed> i = new HashMap<>();
+   private final Map<UUID, TNTPrimed> thrownTntEntities = new HashMap<>();
    private final Lifecycle lifecycle = new BombLobbersLifecycle(this);
    private final Set<GameAction> set = EnumSet.allOf(GameAction.class);
-   private final DefaultGamerSet<BombLobbersGamer> gamers2 = new DefaultGamerSet();
+   private final DefaultGamerSet<BombLobbersGamer> gamerSet = new DefaultGamerSet();
 
    public BombLobbersGame(BombLobbersManager manager2, BombLobbersMap bombLobbersMap) {
-      this.g = bombLobbersMap;
+      this.map = bombLobbersMap;
       this.manager = manager2;
       this.setPhase(this.lifecycle.getWaiting());
       this.team = new BombLobbersTeam(this, BombLobbersTeamColor.RED);
-      this.team3 = new BombLobbersTeam(this, BombLobbersTeamColor.BLUE);
+      this.blueTeam = new BombLobbersTeam(this, BombLobbersTeamColor.BLUE);
       this.set.remove(GameAction.DAMAGE);
    }
 
    public BombLobbersMap getMap() {
-      return this.g;
+      return this.map;
    }
 
    public BombLobbersTeam getTeam() {
       return this.team;
    }
 
-   public BombLobbersTeam getTeam3() {
-      return this.team3;
+   public BombLobbersTeam getBlueTeam() {
+      return this.blueTeam;
    }
 
-   public Map<UUID, TNTPrimed> r() {
-      return this.i;
+   public Map<UUID, TNTPrimed> getThrownTntEntities() {
+      return this.thrownTntEntities;
    }
 
    public Lifecycle getPhaseLifecycle() {
@@ -72,17 +72,17 @@ public class BombLobbersGame extends AbstractGame implements GameEventHandler {
       return this.manager.getMessages();
    }
 
-   private BombLobbersConfiguration y() {
-      BombLobbersConfiguration bombLobbersConfiguration = (BombLobbersConfiguration)this.getManager().H().get(this.getMap().getId());
+   private BombLobbersConfiguration getActiveConfiguration() {
+      BombLobbersConfiguration bombLobbersConfiguration = (BombLobbersConfiguration)this.getManager().getPerGameConfigurations().get(this.getMap().getId());
       return bombLobbersConfiguration == null ? this.getManager().getConfiguration() : bombLobbersConfiguration;
    }
 
    public BombLobbersSettings getSettings() {
-      return this.y().getSettings();
+      return this.getActiveConfiguration().getSettings();
    }
 
-   public BombLobbersRewards u() {
-      return this.y().getRewards();
+   public BombLobbersRewards getRewards() {
+      return this.getActiveConfiguration().getRewards();
    }
 
    public BombLobbersManager getManager() {
@@ -97,56 +97,56 @@ public class BombLobbersGame extends AbstractGame implements GameEventHandler {
       this.gamers = gamers3;
    }
 
-   public int w() {
-      return this.c;
+   public int getTimeLeft() {
+      return this.timeLeft;
    }
 
-   public void a(int index) {
-      this.c = index;
+   public void setTimeLeft(int index) {
+      this.timeLeft = index;
    }
 
    @Override
    public DefaultGamerSet<BombLobbersGamer> getGamers() {
-      return this.gamers2;
+      return this.gamerSet;
    }
 
    @Override
    public String getVariable(String text) {
       return switch (text) {
-         case "time_left" -> Strings.a(this.c);
-         case "red_alive" -> String.valueOf(this.team.f());
-         case "blue_alive" -> String.valueOf(this.team3.f());
+         case "time_left" -> Strings.formatDuration(this.timeLeft);
+         case "red_alive" -> String.valueOf(this.team.getAliveCount());
+         case "blue_alive" -> String.valueOf(this.blueTeam.getAliveCount());
          default -> super.getVariable(text);
       };
    }
 
-   public void x() {
-      if (this.team.f() == 0) {
-         this.a(this.team3);
-      } else if (this.team3.f() == 0) {
-         this.a(this.team);
+   public void checkWinCondition() {
+      if (this.team.getAliveCount() == 0) {
+         this.finishGame(this.blueTeam);
+      } else if (this.blueTeam.getAliveCount() == 0) {
+         this.finishGame(this.team);
       }
    }
 
-   public void a(BombLobbersTeam bombLobbersTeam) {
-      Arrays.sort(this.gamers, Comparator.comparingInt(BombLobbersGamer::m).reversed());
-      Context context = Contexts.a(this.manager, this.gamers);
+   public void finishGame(BombLobbersTeam bombLobbersTeam) {
+      Arrays.sort(this.gamers, Comparator.comparingInt(BombLobbersGamer::getKills).reversed());
+      Context context = Contexts.withPodium(this.manager, this.gamers);
 
-      for (BombLobbersGamer bombLobbersGamer : this.gamers2) {
+      for (BombLobbersGamer bombLobbersGamer : this.gamerSet) {
          bombLobbersGamer.sendMessages(this.getMessages().getEndingTop(), context);
-         bombLobbersGamer.a(this.getMessages().getSidebarPlaying(), bombLobbersGamer);
-         if (!bombLobbersGamer.getSpectatorOptions().g()) {
+         bombLobbersGamer.updateSidebar(this.getMessages().getSidebarPlaying(), bombLobbersGamer);
+         if (!bombLobbersGamer.getSpectatorOptions().isExternal()) {
             if (bombLobbersTeam != null && bombLobbersTeam == bombLobbersGamer.getTeam()) {
-               bombLobbersGamer.a(1);
+               bombLobbersGamer.setWins(1);
                bombLobbersGamer.sendTitle(this.getMessages().getTitleWon(), "", 0, 80, 0);
-               if (this.u().isEnabled()) {
-                  bombLobbersGamer.a(this.u().getWinners(), text -> text.replace("%team%", bombLobbersGamer.getTeam().c()));
+               if (this.getRewards().isEnabled()) {
+                  bombLobbersGamer.setRewardCommands(this.getRewards().getWinners(), text -> text.replace("%team%", bombLobbersGamer.getTeam().getDisplayName()));
                }
             } else {
-               bombLobbersGamer.b(1);
+               bombLobbersGamer.setLoses(1);
                bombLobbersGamer.sendTitle(this.getMessages().getTitleLost(), "", 0, 80, 0);
-               if (this.u().isEnabled()) {
-                  bombLobbersGamer.a(this.u().getLosers(), text2 -> text2.replace("%team%", bombLobbersGamer.getTeam().c()));
+               if (this.getRewards().isEnabled()) {
+                  bombLobbersGamer.setRewardCommands(this.getRewards().getLosers(), text2 -> text2.replace("%team%", bombLobbersGamer.getTeam().getDisplayName()));
                }
             }
          }

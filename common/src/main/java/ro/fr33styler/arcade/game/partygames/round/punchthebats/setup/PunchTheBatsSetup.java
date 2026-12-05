@@ -16,18 +16,18 @@ public class PunchTheBatsSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "Punch The Bats");
    }
 
-   public PunchTheBatsMap i() {
+   public PunchTheBatsMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new PunchTheBatsSetPlayerSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesPunchTheBats(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesPunchTheBats(this.map);
+      super.finish();
    }
 }

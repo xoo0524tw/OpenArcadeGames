@@ -12,19 +12,19 @@ import ro.fr33styler.arcade.api.engine.config.InvalidConfigException;
 public class GameMapStorage<M extends BaseGameMap> {
    private final File file;
    private final ConfigManager configManager;
-   private final Supplier<M> c;
+   private final Supplier<M> mapFactory;
 
    public GameMapStorage(ConfigManager configManager2, File file2, Supplier<M> supplier) {
       this.configManager = configManager2;
       this.file = new File(file2, "maps");
       this.file.mkdirs();
-      this.c = supplier;
+      this.mapFactory = supplier;
    }
 
-   public M a(File file2) {
+   public M load(File file2) {
       if (file2.isFile() && file2.getName().endsWith(".yml")) {
          try {
-            M baseGameMap = this.c.get();
+            M baseGameMap = this.mapFactory.get();
             this.re$load(baseGameMap, file2);
             return (M)baseGameMap;
          } catch (InvalidConfigException ex) {
@@ -40,17 +40,17 @@ public class GameMapStorage<M extends BaseGameMap> {
       this.configManager.load(configuration, file);
    }
 
-   public void a(M baseGameMap) {
+   public void save(M baseGameMap) {
       this.configManager.trySave(baseGameMap, new File(this.file, baseGameMap.getId() + ".yml"));
    }
 
-   public void a(String text) {
+   public void delete(String text) {
       new File(this.file, text + ".yml").delete();
    }
 
-   public void a(Consumer<M> consumer) {
-      Files.a(this.file, file2 -> {
-         M baseGameMap = this.a(file2);
+   public void loadAll(Consumer<M> consumer) {
+      Files.forEachChild(this.file, file2 -> {
+         M baseGameMap = this.load(file2);
          if (baseGameMap != null) {
             consumer.accept(baseGameMap);
          }

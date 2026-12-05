@@ -36,17 +36,17 @@ public class BombLobbersListener extends GameListener {
    }
 
    @EventHandler
-   public void a(EntityDamageEvent event) {
-      if (this.a(event.getEntity(), BombLobbersGamer.class) != null && event.getCause() != DamageCause.CUSTOM) {
+   public void onEntityDamage(EntityDamageEvent event) {
+      if (this.getActiveGamer(event.getEntity(), BombLobbersGamer.class) != null && event.getCause() != DamageCause.CUSTOM) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(PlayerToggleFlightEvent event) {
+   public void onPlayerToggleFlight(PlayerToggleFlightEvent event) {
       Player player = event.getPlayer();
-      BombLobbersGamer bombLobbersGamer = this.a(player, BombLobbersGamer.class);
-      if (bombLobbersGamer != null && !bombLobbersGamer.f()) {
+      BombLobbersGamer bombLobbersGamer = this.getActiveGamer(player, BombLobbersGamer.class);
+      if (bombLobbersGamer != null && !bombLobbersGamer.isSpectator()) {
          event.setCancelled(true);
          player.setAllowFlight(false);
          player.setFlying(false);
@@ -55,7 +55,7 @@ public class BombLobbersListener extends GameListener {
             BombLobbersGame bombLobbersGame = bombLobbersGamer.getGame();
             item.setAmount(item.getAmount() - 1);
             player.getInventory().setItem(0, item.getAmount() == 0 ? null : item);
-            bombLobbersGamer.d(bombLobbersGame.getSettings().getTntReplenishCooldown());
+            bombLobbersGamer.setTntCooldownTicks(bombLobbersGame.getSettings().getTntReplenishCooldown());
             VersionAdapters.get().spawnParticle(player, ArcadeParticle.EXPLOSION_LARGE, player.getLocation(), 5);
             VersionAdapters.get().playSound(player, ArcadeSound.GENERIC_EXPLODE, 1.0F, 1.0F);
             player.setVelocity(player.getLocation().getDirection().multiply(bombLobbersGame.getSettings().getDoubleJumpDistance()).setY(bombLobbersGame.getSettings().getDoubleJumpHeight()));
@@ -64,10 +64,10 @@ public class BombLobbersListener extends GameListener {
    }
 
    @EventHandler
-   public void a(ExplosionPrimeEvent event) {
+   public void onExplosionPrime(ExplosionPrimeEvent event) {
       if (event.getEntityType() == EntityType.PRIMED_TNT) {
          TNTPrimed tNTPrimed = (TNTPrimed)event.getEntity();
-         BombLobbersGamer bombLobbersGamer = this.a(tNTPrimed.getSource(), BombLobbersGamer.class);
+         BombLobbersGamer bombLobbersGamer = this.getActiveGamer(tNTPrimed.getSource(), BombLobbersGamer.class);
          if (bombLobbersGamer == null) {
             return;
          }
@@ -77,10 +77,10 @@ public class BombLobbersListener extends GameListener {
    }
 
    @EventHandler
-   public void a(EntityExplodeEvent event) {
+   public void onEntityExplode(EntityExplodeEvent event) {
       if (event.getEntityType() == EntityType.PRIMED_TNT) {
          TNTPrimed tNTPrimed = (TNTPrimed)event.getEntity();
-         BombLobbersGamer bombLobbersGamer = this.a(tNTPrimed.getSource(), BombLobbersGamer.class);
+         BombLobbersGamer bombLobbersGamer = this.getActiveGamer(tNTPrimed.getSource(), BombLobbersGamer.class);
          if (bombLobbersGamer == null) {
             return;
          }
@@ -88,25 +88,25 @@ public class BombLobbersListener extends GameListener {
          BombLobbersGame bombLobbersGame = bombLobbersGamer.getGame();
          if (bombLobbersGame.getPhase() != bombLobbersGame.getPhaseLifecycle().getPlaying()) {
             event.setCancelled(true);
-         } else if (bombLobbersGame.r().remove(tNTPrimed.getUniqueId()) != null) {
-            if (bombLobbersGamer.getTeam().getSettings().getPlayZone().a(event.getLocation())) {
+         } else if (bombLobbersGame.getThrownTntEntities().remove(tNTPrimed.getUniqueId()) != null) {
+            if (bombLobbersGamer.getTeam().getSettings().getPlayZone().contains(event.getLocation())) {
                event.setCancelled(true);
             } else {
                for (BombLobbersGamer bombLobbersGamer2 : bombLobbersGame.getGamers()) {
-                  if (bombLobbersGamer2.getTeam() != bombLobbersGamer.getTeam() && !bombLobbersGamer2.g()) {
+                  if (bombLobbersGamer2.getTeam() != bombLobbersGamer.getTeam() && !bombLobbersGamer2.isActiveSpectator()) {
                      Player player = bombLobbersGamer2.toPlayer();
                      if (tNTPrimed.getWorld() == player.getWorld()) {
                         double doubleVal = tNTPrimed.getLocation().distanceSquared(player.getLocation());
                         if (!(doubleVal > 16.0)) {
                            if (bombLobbersGamer2.toPlayer().getHealth() <= 16.0 - doubleVal) {
                               player.damage(0.0);
-                              bombLobbersGamer2.b(true);
+                              bombLobbersGamer2.setSpectator(true);
                               bombLobbersGame.getSpectatorTeam().addEntry(bombLobbersGamer2.getName());
-                              bombLobbersGamer2.a(bombLobbersGame.getMap().getSpectator());
-                              bombLobbersGamer.c(bombLobbersGamer.m() + 1);
+                              bombLobbersGamer2.teleport(bombLobbersGame.getMap().getSpectator());
+                              bombLobbersGamer.setKills(bombLobbersGamer.getKills() + 1);
                               bombLobbersGamer.playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
-                              Context context = Contexts.a(bombLobbersGamer2, text -> text.equals("killer") ? bombLobbersGamer.getName() : null);
-                              bombLobbersGame.getGamers().a(bombLobbersGame.getMessages().getPlayerKilled(), context);
+                              Context context = Contexts.withVariables(bombLobbersGamer2, text -> text.equals("killer") ? bombLobbersGamer.getName() : null);
+                              bombLobbersGame.getGamers().broadcast(bombLobbersGame.getMessages().getPlayerKilled(), context);
                            } else {
                               bombLobbersGamer2.toPlayer().damage(16.0 - doubleVal);
                            }
@@ -117,58 +117,58 @@ public class BombLobbersListener extends GameListener {
 
                event.blockList().forEach(block -> {
                   if (!block.isEmpty()) {
-                     BlockPhysics.a(block, var1xx -> {
+                     BlockPhysics.forEachDependent(block, var1xx -> {
                         bombLobbersGame.getRollbackQueue().add(var1xx.getState());
                         var1xx.setType(Material.AIR);
                      });
                   }
                });
                event.blockList().clear();
-               bombLobbersGame.x();
+               bombLobbersGame.checkWinCondition();
             }
          }
       }
    }
 
    @EventHandler
-   public void a(PlayerMoveEvent event) {
+   public void onPlayerMove(PlayerMoveEvent event) {
       Location location = event.getTo();
-      if (location != null && !Locations.a(location, event.getFrom())) {
+      if (location != null && !Locations.isSameBlock(location, event.getFrom())) {
          Player player = event.getPlayer();
-         BombLobbersGamer bombLobbersGamer = this.a(player, BombLobbersGamer.class);
+         BombLobbersGamer bombLobbersGamer = this.getActiveGamer(player, BombLobbersGamer.class);
          if (bombLobbersGamer == null) {
             return;
          }
 
          BombLobbersGame bombLobbersGame = bombLobbersGamer.getGame();
-         if (bombLobbersGamer.f()) {
-            if (!bombLobbersGame.getMap().getPlayZone().a(location)) {
+         if (bombLobbersGamer.isSpectator()) {
+            if (!bombLobbersGame.getMap().getPlayZone().contains(location)) {
                event.setTo(bombLobbersGame.getMap().getSpectator());
                player.setFlying(true);
             }
-         } else if (bombLobbersGamer.getTeam().getSettings().getPlayZone().a(location)) {
+         } else if (bombLobbersGamer.getTeam().getSettings().getPlayZone().contains(location)) {
             if (player.getInventory().getItem(0) != null && location.getBlock().getRelative(BlockFace.DOWN).isEmpty()) {
                player.setAllowFlight(true);
             }
          } else {
-            bombLobbersGamer.b(true);
+            bombLobbersGamer.setSpectator(true);
             bombLobbersGame.getSpectatorTeam().addEntry(bombLobbersGamer.getName());
             event.setTo(bombLobbersGame.getMap().getSpectator());
-            bombLobbersGame.getGamers().a(bombLobbersGame.getMessages().getPlayerKilledByBorder(), bombLobbersGamer);
-            bombLobbersGame.x();
+            bombLobbersGame.getGamers().broadcast(bombLobbersGame.getMessages().getPlayerKilledByBorder(), bombLobbersGamer);
+            bombLobbersGame.checkWinCondition();
          }
       }
    }
 
    @EventHandler
-   public void a(PlayerInteractEvent event) {
-      if (!EngineUtils.b(event.getAction())) {
+   public void onPlayerInteract(PlayerInteractEvent event) {
+      if (!EngineUtils.isRightClick(event.getAction())) {
          return;
       }
 
       Player player = event.getPlayer();
-      BombLobbersGamer bombLobbersGamer = this.a(player, BombLobbersGamer.class);
-      if (bombLobbersGamer == null || bombLobbersGamer.f()) {
+      BombLobbersGamer bombLobbersGamer = this.getActiveGamer(player, BombLobbersGamer.class);
+      if (bombLobbersGamer == null || bombLobbersGamer.isSpectator()) {
          return;
       }
 
@@ -182,11 +182,11 @@ public class BombLobbersListener extends GameListener {
          if (item != null && item.getAmount() > 0) {
             item.setAmount(item.getAmount() - 1);
             player.getInventory().setItem(0, item.getAmount() == 0 ? null : item);
-            bombLobbersGamer.d(bombLobbersGame.getSettings().getTntReplenishCooldown());
+            bombLobbersGamer.setTntCooldownTicks(bombLobbersGame.getSettings().getTntReplenishCooldown());
             Vector vector = player.getEyeLocation().getDirection().multiply(bombLobbersGame.getSettings().getTntLaunchSpeed());
             TNTPrimed tNTPrimed = bombLobbersGame.getManager().getTntFactory().spawnTnt(player, bombLobbersGamer.getTeam().getTeamColor().getColor(), vector);
             tNTPrimed.setFuseTicks(60);
-            bombLobbersGame.r().put(tNTPrimed.getUniqueId(), tNTPrimed);
+            bombLobbersGame.getThrownTntEntities().put(tNTPrimed.getUniqueId(), tNTPrimed);
          }
       }
    }

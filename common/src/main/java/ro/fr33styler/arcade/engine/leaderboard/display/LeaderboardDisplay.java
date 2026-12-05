@@ -29,7 +29,7 @@ public class LeaderboardDisplay implements Context, Viewable {
 
     private LeaderboardSource leaderboardSource;
 
-    private int c;
+    private int viewerRank;
 
     private LeaderboardEntry leaderboardEntry;
 
@@ -45,7 +45,7 @@ public class LeaderboardDisplay implements Context, Viewable {
         this.hologram = new Hologram(leaderboardGroup2.getLocation());
         this.leaderboardPeriod = leaderboardGroup2.getEngine().getSettings().getLeaderboardDefaultPosition();
         this.leaderboardSource = (LeaderboardSource) Iterables.getFirst(leaderboardGroup2.getMap().values(), null);
-        this.e();
+        this.refreshViewerPosition();
     }
 
     public LeaderboardGroup getLeaderboardGroup() {
@@ -56,18 +56,18 @@ public class LeaderboardDisplay implements Context, Viewable {
         return this.leaderboardPeriod;
     }
 
-    public void a(LeaderboardPeriod leaderboardPeriod2) {
+    public void setLeaderboardPeriod(LeaderboardPeriod leaderboardPeriod2) {
         this.leaderboardPeriod = leaderboardPeriod2;
-        this.e();
+        this.refreshViewerPosition();
     }
 
-    public void a(String text) {
+    public void setMode(String text) {
         this.leaderboardSource = (LeaderboardSource) this.leaderboardGroup.getMap().get(text);
-        this.e();
+        this.refreshViewerPosition();
     }
 
-    public boolean a(int index) {
-        return this.hologram.a(index);
+    public boolean hasEntityId(int index) {
+        return this.hologram.hasEntityId(index);
     }
 
     public Location getLocation() {
@@ -78,8 +78,8 @@ public class LeaderboardDisplay implements Context, Viewable {
         return this.hologram.getSet();
     }
 
-    public void a(Player player2, boolean flag) {
-        this.hologram.a(player2, flag);
+    public void setVisible(Player player2, boolean flag) {
+        this.hologram.setVisible(player2, flag);
     }
 
     public Boolean getCondition(String text) {
@@ -101,61 +101,61 @@ public class LeaderboardDisplay implements Context, Viewable {
         if (text.startsWith("position_")) {
             boolean flag = text.endsWith("_score");
             int index = NumberUtils.toInt(text.substring(9, text.length() - (flag ? 6 : 0))) - 1;
-            LeaderboardEntry[] leaderboardEntrys = this.leaderboardSource.a(this.leaderboardPeriod);
+            LeaderboardEntry[] leaderboardEntrys = this.leaderboardSource.getTopEntries(this.leaderboardPeriod);
             if (index < 0 || index >= leaderboardEntrys.length) {
                 return null;
             } else {
-                return flag ? Strings.b(leaderboardEntrys[index].score(), 3) : this.b(leaderboardEntrys[index].name());
+                return flag ? Strings.groupDigits(leaderboardEntrys[index].score(), 3) : this.formatPlayerName(leaderboardEntrys[index].name());
             }
         } else {
             return switch(text) {
                 case "type" ->
-                    this.leaderboardSource.b();
+                    this.leaderboardSource.getSourceTitle();
                 case "mode" ->
-                    this.leaderboardSource.c();
+                    this.leaderboardSource.getModeTitle();
                 case "time" ->
-                    this.leaderboardPeriod.a(this.getLeaderboardGroup().getEngine().getMessages());
+                    this.leaderboardPeriod.getDisplayName(this.getLeaderboardGroup().getEngine().getMessages());
                 case "viewer_rank" ->
-                    this.leaderboardEntry == null ? null : Strings.b(this.c, 3);
+                    this.leaderboardEntry == null ? null : Strings.groupDigits(this.viewerRank, 3);
                 case "viewer_name" ->
-                    this.leaderboardEntry == null ? null : this.b(this.leaderboardEntry.name());
+                    this.leaderboardEntry == null ? null : this.formatPlayerName(this.leaderboardEntry.name());
                 case "viewer_score" ->
-                    this.leaderboardEntry == null ? null : Strings.b(this.leaderboardEntry.score(), 3);
+                    this.leaderboardEntry == null ? null : Strings.groupDigits(this.leaderboardEntry.score(), 3);
                 default ->
                     null;
             };
         }
     }
 
-    private String b(String text) {
+    private String formatPlayerName(String text) {
         DefaultEngine defaultEngine = this.leaderboardGroup.getEngine();
         if (defaultEngine.getSettings().isLeaderboardWithPapiSupport() && defaultEngine.hasPlaceholderResolver()) {
             OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(text);
             String text2 = defaultEngine.getMessages().getLeaderboardNamePapiFormat();
-            return Strings.d(defaultEngine.getPlaceholderResolver().a(offlinePlayer, text2.replace("%name%", text)));
+            return Strings.translateHexColors(defaultEngine.getPlaceholderResolver().resolve(offlinePlayer, text2.replace("%name%", text)));
         } else {
             return text;
         }
     }
 
-    public void e() {
-        this.c = 0;
+    public void refreshViewerPosition() {
+        this.viewerRank = 0;
         this.leaderboardEntry = null;
         if (this.leaderboardSource != null && this.getLeaderboardGroup().getEngine().getSettings().isLeaderboardViewerPosition()) {
-            this.leaderboardSource.a(this.player, this.leaderboardPeriod, (leaderboardEntry2, integer) -> {
+            this.leaderboardSource.fetchPlayerRank(this.player, this.leaderboardPeriod, (leaderboardEntry2, integer) -> {
                 if (integer > 10) {
-                    this.c = integer;
+                    this.viewerRank = integer;
                     this.leaderboardEntry = leaderboardEntry2;
                 }
             });
         }
     }
 
-    public void a(ServerPlatform serverPlatform, List<Text> list) {
+    public void render(ServerPlatform serverPlatform, List<Text> list) {
         if (this.leaderboardSource == null) {
-            this.hologram.a(serverPlatform, new String[] { ChatColor.RED + "No modes found!" });
+            this.hologram.setLines(serverPlatform, new String[] { ChatColor.RED + "No modes found!" });
         } else {
-            this.hologram.a(serverPlatform, TextRenderer.a(list, this));
+            this.hologram.setLines(serverPlatform, TextRenderer.render(list, this));
         }
     }
 }

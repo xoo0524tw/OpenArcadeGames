@@ -10,123 +10,123 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class BlockPartyMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String displayName = Strings.a("Block Party");
+   private String displayName = Strings.colorize("Block Party");
    @Setting("waiting-music-on")
-   private String waitingMusicOn = Strings.a("&a&lMusic On");
+   private String waitingMusicOn = Strings.colorize("&a&lMusic On");
    @Setting("waiting-music-off")
-   private String waitingMusicOff = Strings.a("&c&lMusic Off");
+   private String waitingMusicOff = Strings.colorize("&c&lMusic Off");
    @Setting("points-received")
-   private Text pointsReceived = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &a✚ &b&l1 point");
+   private Text pointsReceived = TextParser.parse("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &a✚ &b&l1 point");
    @Setting("player-eliminated")
-   private Text playerEliminated = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &e%player% &8➲ &c&lELIMINATED!");
+   private Text playerEliminated = TextParser.parse("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &e%player% &8➲ &c&lELIMINATED!");
    @Setting("floor-waiting")
-   private String floorWaiting = Strings.a("&b&lWaiting...");
+   private String floorWaiting = Strings.colorize("&b&lWaiting...");
    @Setting("floor-stop")
-   private String floorStop = Strings.a("&c&l✖ &r&lSTOP &c&l✖");
+   private String floorStop = Strings.colorize("&c&l✖ &r&lSTOP &c&l✖");
    @Setting("boss_bar-title")
-   private String bossBarTitle = Strings.a("&aPrepare &eto &c&lDANCE!");
+   private String bossBarTitle = Strings.colorize("&aPrepare &eto &c&lDANCE!");
    @Setting("start-title")
-   private String startTitle = Strings.a("&e&lBlockParty");
+   private String startTitle = Strings.colorize("&e&lBlockParty");
    @Setting("start-subtitle")
-   private String startSubtitle = Strings.a("Time to &lDANCE!");
+   private String startSubtitle = Strings.colorize("Time to &lDANCE!");
    @Setting("ending-title")
-   private String endingTitle = Strings.a("&cGame. &lOVER");
+   private String endingTitle = Strings.colorize("&cGame. &lOVER");
    @Setting("ending-subtitle")
-   private Text endingSubtitle = TextParser.a("%players% &7won the game!");
+   private Text endingSubtitle = TextParser.parse("%players% &7won the game!");
    @Setting("ending-subtitle-tie")
-   private Text endingSubtitleTie = TextParser.a("&bTIE!&7 %winners% players won the game");
+   private Text endingSubtitleTie = TextParser.parse("&bTIE!&7 %winners% players won the game");
    @Setting("statistic-wins")
-   private String statisticWins = Strings.a("Wins");
+   private String statisticWins = Strings.colorize("Wins");
    @Setting("statistic-win-streak")
-   private String statisticWinStreak = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.colorize("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.colorize("Current Win Streak");
    @Setting("statistic-loses")
-   private String statisticLoses = Strings.a("Loses");
+   private String statisticLoses = Strings.colorize("Loses");
    @Setting("statistic-points")
-   private String statisticPoints = Strings.a("Points");
+   private String statisticPoints = Strings.colorize("Points");
    @Setting("color-black")
-   private String colorBlack = Strings.a("Black");
+   private String colorBlack = Strings.colorize("Black");
    @Setting("color-blue")
-   private String colorBlue = Strings.a("Blue");
+   private String colorBlue = Strings.colorize("Blue");
    @Setting("color-brown")
-   private String colorBrown = Strings.a("Brown");
+   private String colorBrown = Strings.colorize("Brown");
    @Setting("color-cyan")
-   private String colorCyan = Strings.a("Cyan");
+   private String colorCyan = Strings.colorize("Cyan");
    @Setting("color-gray")
-   private String colorGray = Strings.a("Gray");
+   private String colorGray = Strings.colorize("Gray");
    @Setting("color-green")
-   private String colorGreen = Strings.a("Green");
+   private String colorGreen = Strings.colorize("Green");
    @Setting("color-light-blue")
-   private String colorLightBlue = Strings.a("Light Blue");
+   private String colorLightBlue = Strings.colorize("Light Blue");
    @Setting("color-light-gray")
-   private String colorLightGray = Strings.a("Light Gray");
+   private String colorLightGray = Strings.colorize("Light Gray");
    @Setting("color-lime")
-   private String colorLime = Strings.a("Lime");
+   private String colorLime = Strings.colorize("Lime");
    @Setting("color-magenta")
-   private String colorMagenta = Strings.a("Magenta");
+   private String colorMagenta = Strings.colorize("Magenta");
    @Setting("color-orange")
-   private String colorOrange = Strings.a("Orange");
+   private String colorOrange = Strings.colorize("Orange");
    @Setting("color-pink")
-   private String colorPink = Strings.a("Pink");
+   private String colorPink = Strings.colorize("Pink");
    @Setting("color-purple")
-   private String colorPurple = Strings.a("Purple");
+   private String colorPurple = Strings.colorize("Purple");
    @Setting("color-red")
-   private String colorRed = Strings.a("Red");
+   private String colorRed = Strings.colorize("Red");
    @Setting("color-white")
-   private String colorWhite = Strings.a("White");
+   private String colorWhite = Strings.colorize("White");
    @Setting("color-yellow")
-   private String colorYellow = Strings.a("Yellow");
+   private String colorYellow = Strings.colorize("Yellow");
    @Setting("color-black-format")
-   private String colorBlackFormat = Strings.a("&0");
+   private String colorBlackFormat = Strings.colorize("&0");
    @Setting("color-blue-format")
-   private String colorBlueFormat = Strings.a("&9");
+   private String colorBlueFormat = Strings.colorize("&9");
    @Setting("color-brown-format")
-   private String colorBrownFormat = Strings.a("&7");
+   private String colorBrownFormat = Strings.colorize("&7");
    @Setting("color-cyan-format")
-   private String colorCyanFormat = Strings.a("&3");
+   private String colorCyanFormat = Strings.colorize("&3");
    @Setting("color-gray-format")
-   private String colorGrayFormat = Strings.a("&8");
+   private String colorGrayFormat = Strings.colorize("&8");
    @Setting("color-green-format")
-   private String colorGreenFormat = Strings.a("&2");
+   private String colorGreenFormat = Strings.colorize("&2");
    @Setting("color-light-blue-format")
-   private String colorLightBlueFormat = Strings.a("&9");
+   private String colorLightBlueFormat = Strings.colorize("&9");
    @Setting("color-light-gray-format")
-   private String colorLightGrayFormat = Strings.a("&7");
+   private String colorLightGrayFormat = Strings.colorize("&7");
    @Setting("color-lime-format")
-   private String colorLimeFormat = Strings.a("&a");
+   private String colorLimeFormat = Strings.colorize("&a");
    @Setting("color-magenta-format")
-   private String colorMagentaFormat = Strings.a("&5");
+   private String colorMagentaFormat = Strings.colorize("&5");
    @Setting("color-orange-format")
-   private String colorOrangeFormat = Strings.a("&6");
+   private String colorOrangeFormat = Strings.colorize("&6");
    @Setting("color-pink-format")
-   private String colorPinkFormat = Strings.a("&d");
+   private String colorPinkFormat = Strings.colorize("&d");
    @Setting("color-purple-format")
-   private String colorPurpleFormat = Strings.a("&5");
+   private String colorPurpleFormat = Strings.colorize("&5");
    @Setting("color-red-format")
-   private String colorRedFormat = Strings.a("&c");
+   private String colorRedFormat = Strings.colorize("&c");
    @Setting("color-white-format")
-   private String colorWhiteFormat = Strings.a("&f");
+   private String colorWhiteFormat = Strings.colorize("&f");
    @Setting("color-yellow-format")
-   private String colorYellowFormat = Strings.a("&e");
+   private String colorYellowFormat = Strings.colorize("&e");
    @Setting("power_up-teleport")
-   private String powerUpTeleport = Strings.a("&aTeleport");
+   private String powerUpTeleport = Strings.colorize("&aTeleport");
    @Setting("power_up-jump-boost")
-   private String powerUpJumpBoost = Strings.a("&aJump Boost");
+   private String powerUpJumpBoost = Strings.colorize("&aJump Boost");
    @Setting("power_up-accepted")
-   private Text powerUpAccepted = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &a✷ &9%player% &7collected a &b&lPOWERUP!");
+   private Text powerUpAccepted = TextParser.parse("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &a✷ &9%player% &7collected a &b&lPOWERUP!");
    @Setting("power_up-bomb")
-   private Text powerUpBomb = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8%▏ &9%player% &7exploded a Color Bomb! Woooo!");
+   private Text powerUpBomb = TextParser.parse("&8▎ &bB&al&eo&6c&ck&3&lParty &8%▏ &9%player% &7exploded a Color Bomb! Woooo!");
    @Setting("power_up-night-vision")
-   private Text powerUpNightVision = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &aPowerup gave you an &lINSTAWIN: &7Night Vision [10s]");
+   private Text powerUpNightVision = TextParser.parse("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &aPowerup gave you an &lINSTAWIN: &7Night Vision [10s]");
    @Setting("power_up-blindness")
-   private Text powerUpBlindness = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Blindness [10s]");
+   private Text powerUpBlindness = TextParser.parse("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Blindness [10s]");
    @Setting("power_up-jump-curse")
-   private Text powerUpJumpCurse = TextParser.a("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Jump Disabled [10s]");
+   private Text powerUpJumpCurse = TextParser.parse("&8▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Jump Disabled [10s]");
    @Setting("power_up-teleport-curse")
-   private Text powerUpTeleportCurse = TextParser.a("&▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Random Teleport");
+   private Text powerUpTeleportCurse = TextParser.parse("&▎ &bB&al&eo&6c&ck&3&lParty &8▏ &9&6☣ &cPowerup gave you a &lCURSE: &7Random Teleport");
    @Setting("start")
-   private List<Text> start = TextParser.a(
+   private List<Text> start = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "     &lBlockParty",
@@ -138,9 +138,9 @@ public class BlockPartyMessages extends BaseGameMessages {
       }
    );
    @Setting("power-up-block")
-   private List<Text> powerUpBlock = TextParser.a(new String[]{"%power_up_color%&l> Power Up <", "&aPunch Me!"});
+   private List<Text> powerUpBlock = TextParser.parseAll(new String[]{"%power_up_color%&l> Power Up <", "&aPunch Me!"});
    @Setting("ending-top")
-   private List<Text> endingTop = TextParser.a(
+   private List<Text> endingTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "    &lBlock Party",
@@ -153,7 +153,7 @@ public class BlockPartyMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> sidebarPlaying = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -173,7 +173,7 @@ public class BlockPartyMessages extends BaseGameMessages {
    );
 
    public BlockPartyMessages() {
-      this.statisticsView = TextParser.a(
+      this.statisticsView = TextParser.parseAll(
          new String[]{"  ", "   &l%display_name% Statistics", "  ", " Wins&a: %wins%", " Loses&a: %loses%", " Played&a: %played%", " Points&a: %points%", " "}
       );
    }

@@ -4,27 +4,27 @@ import com.xxmicloxx.NoteBlockAPI.songplayer.RadioSongPlayer;
 import org.bukkit.entity.Player;
 
 public class BlockPartyMusic {
-   private final RadioSongPlayer a;
+   private final RadioSongPlayer songPlayer;
 
    public BlockPartyMusic(BlockPartySong blockPartySong) {
-      this.a = new RadioSongPlayer(blockPartySong.a());
-      this.a.setRandom(true);
-      this.a.setPlaying(true);
+      this.songPlayer = new RadioSongPlayer(blockPartySong.createShuffledPlaylist());
+      this.songPlayer.setRandom(true);
+      this.songPlayer.setPlaying(true);
    }
 
-   public void a(Player player) {
-      this.a.addPlayer(player);
+   public void addPlayer(Player player) {
+      this.songPlayer.addPlayer(player);
    }
 
-   public void b(Player player) {
-      this.a.removePlayer(player);
+   public void removePlayer(Player player) {
+      this.songPlayer.removePlayer(player);
    }
 
-   public void a(boolean flag) {
-      this.a.setPlaying(flag);
+   public void setPlaying(boolean flag) {
+      this.songPlayer.setPlaying(flag);
    }
 
-   public void a() {
-      this.a.destroy();
+   public void destroy() {
+      this.songPlayer.destroy();
    }
 }

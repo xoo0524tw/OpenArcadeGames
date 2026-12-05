@@ -8,20 +8,20 @@ import java.util.UUID;
 import ro.fr33styler.arcade.api.engine.party.Party;
 
 public class PafSpigotParty implements Party {
-   private final PlayerParty a;
+   private final PlayerParty handle;
 
    public PafSpigotParty(PlayerParty playerParty) {
-      this.a = playerParty;
+      this.handle = playerParty;
    }
 
    public UUID getLeader() {
-      return this.a.getLeader().getUniqueId();
+      return this.handle.getLeader().getUniqueId();
    }
 
    public Collection<UUID> getMembers() {
       HashSet set = new HashSet();
 
-      for (PAFPlayer pAFPlayer : this.a.getPlayers()) {
+      for (PAFPlayer pAFPlayer : this.handle.getPlayers()) {
          set.add(pAFPlayer.getUniqueId());
       }
 

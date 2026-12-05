@@ -3,27 +3,27 @@ package ro.fr33styler.arcade.game.templerun.powerup;
 import ro.fr33styler.arcade.game.templerun.config.message.TempleRunMessages;
 
 public class TempleRunCoinBooster implements TempleRunPowerup {
-   private int a;
-   private final double b;
+   private int remainingTicks;
+   private final double maxTicks;
 
    public TempleRunCoinBooster(int index) {
-      this.a = index;
-      this.b = index;
+      this.remainingTicks = index;
+      this.maxTicks = index;
    }
 
-   public String a(TempleRunMessages templeRunMessages) {
+   public String getDisplayName(TempleRunMessages templeRunMessages) {
       return templeRunMessages.getPowerUpCoinBooster();
    }
 
-   public double a() {
-      return this.a / this.b;
+   public double getProgressRatio() {
+      return this.remainingTicks / this.maxTicks;
    }
 
-   public int b() {
-      return this.a;
+   public int getRemainingTicks() {
+      return this.remainingTicks;
    }
 
-   public void a(int index) {
-      this.a = index;
+   public void setRemainingTicks(int index) {
+      this.remainingTicks = index;
    }
 }

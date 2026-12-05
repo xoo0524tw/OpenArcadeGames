@@ -22,54 +22,54 @@ public class GameServerEndpoint implements NetworkEndpoint {
       this.listener = new GameServerListener(remoteJoinController2);
    }
 
-   public void a() {
-      this.remoteJoinController.getManager25().f();
-      this.remoteJoinController.d().getAddonManager().registerListener(this.listener);
-      JavaPlugin javaPlugin = this.remoteJoinController.d().getPlugin();
-      this.task = javaPlugin.getServer().getScheduler().runTaskTimer(javaPlugin, this::c, 0L, 20L);
-      this.remoteJoinController.getSettings7().getServer().getHubServers().forEach((text, remoteAddress) -> {
+   public void start() {
+      this.remoteJoinController.getManager().kickOnlinePlayers();
+      this.remoteJoinController.getEngine().getAddonManager().registerListener(this.listener);
+      JavaPlugin javaPlugin = this.remoteJoinController.getEngine().getPlugin();
+      this.task = javaPlugin.getServer().getScheduler().runTaskTimer(javaPlugin, this::sendKeepAliveAndSnapshots, 0L, 20L);
+      this.remoteJoinController.getSettings().getServer().getHubServers().forEach((text, remoteAddress) -> {
          HubConnection hubConnection = new HubConnection(this.remoteJoinController, remoteAddress);
          this.map.put(text, hubConnection);
-         hubConnection.b();
+         hubConnection.connect();
       });
    }
 
-   public void b() {
+   public void stop() {
       this.task.cancel();
-      this.map.values().forEach(HubConnection::c);
+      this.map.values().forEach(HubConnection::disconnect);
       this.map.clear();
-      this.remoteJoinController.d().getAddonManager().unregisterListener(this.listener);
+      this.remoteJoinController.getEngine().getAddonManager().unregisterListener(this.listener);
    }
 
-   public boolean a(String text) {
+   public boolean hasHubServer(String text) {
       return this.map.containsKey(text);
    }
 
-   public void a(String text, RemoteAddress remoteAddress) {
+   public void addHubServer(String text, RemoteAddress remoteAddress) {
       HubConnection hubConnection = new HubConnection(this.remoteJoinController, remoteAddress);
       this.map.put(text, hubConnection);
-      hubConnection.b();
+      hubConnection.connect();
    }
 
-   public void b(String text) {
+   public void removeHubServer(String text) {
       HubConnection hubConnection = this.map.remove(text);
       if (hubConnection != null) {
-         hubConnection.c();
+         hubConnection.disconnect();
       }
    }
 
-   private void c() {
+   private void sendKeepAliveAndSnapshots() {
       NetworkSnapshot networkSnapshot = null;
 
       for (HubConnection hubConnection : this.map.values()) {
-         if (hubConnection.a()) {
-            hubConnection.d();
+         if (hubConnection.isConnected()) {
+            hubConnection.tickKeepAlive();
             if (networkSnapshot == null) {
                networkSnapshot = new NetworkSnapshot();
-               networkSnapshot.a(this.remoteJoinController.d().getGameManagerRegistry());
+               networkSnapshot.captureFrom(this.remoteJoinController.getEngine().getGameManagerRegistry());
             }
 
-            hubConnection.a(networkSnapshot);
+            hubConnection.sendSnapshot(networkSnapshot);
          }
       }
    }

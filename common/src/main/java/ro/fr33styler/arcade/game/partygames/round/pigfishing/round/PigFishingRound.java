@@ -30,59 +30,59 @@ import ro.fr33styler.arcade.platform.compat.ColoredBlockType;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class PigFishingRound extends PartyRound {
-   private int d;
-   private int e;
+   private int remainingSeconds;
+   private int openHolesTimer;
    private final Set<Entity> set = new HashSet<>();
 
    public PigFishingRound(PartyGamesGame partyGamesGame) {
       super(partyGamesGame);
    }
 
-   public Set<Entity> getSet10() {
+   public Set<Entity> getPigs() {
       return this.set;
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getPigFishingName();
    }
 
-   public PigFishingMap b() {
+   public PigFishingMap getRoundMap() {
       return this.game.getMap().getPartyGamesPigFishing();
    }
 
    @Override
-   public PartyRoundGamer c() {
+   public PartyRoundGamer createRoundGamer() {
       return new PigFishingGamer(null);
    }
 
    @Override
-   public void f() {
-      this.d = this.game.getSettings().getPigFishingPlayTime();
+   public void prepareRound() {
+      this.remainingSeconds = this.game.getSettings().getPigFishingPlayTime();
       this.game.setGameEnding(true);
       int index = 0;
-      PigFishingLane[] pigFishingLanes = this.b().getColorsData().values().toArray(new PigFishingLane[0]);
+      PigFishingLane[] pigFishingLanes = this.getRoundMap().getColorsData().values().toArray(new PigFishingLane[0]);
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
-            partyGamesGamer.setGamer(this.c());
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
+            partyGamesGamer.setGamer(this.createRoundGamer());
          } else {
             PigFishingLane pigFishingLane = pigFishingLanes[index++];
             partyGamesGamer.toPlayer().setWalkSpeed(0.0F);
-            partyGamesGamer.a(pigFishingLane.getSpawn());
+            partyGamesGamer.teleport(pigFishingLane.getSpawn());
             partyGamesGamer.setGamer(new PigFishingGamer(pigFishingLane));
          }
 
-         partyGamesGamer.a(this.game.getMessages().getPigFishingStart());
+         partyGamesGamer.sendMessages(this.game.getMessages().getPigFishingStart());
       }
 
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
+   public void startRound() {
+      super.startRound();
       this.game.setGameEnding(false);
       this.game.getBlockedActions().remove(GameAction.INTERACT);
       if (VersionAdapters.get().isLegacyPigFishingGuard()) {
@@ -98,21 +98,21 @@ public class PigFishingRound extends PartyRound {
    }
 
    @Override
-   public void h() {
-      super.h();
+   public void finishRound() {
+      super.finishRound();
       this.game.getBlockedActions().add(GameAction.INTERACT);
       if (VersionAdapters.get().isLegacyPigFishingGuard()) {
          this.game.getBlockedActions().add(GameAction.DAMAGE);
       }
       this.game.getBossBar().setVisible(false);
-      this.m();
+      this.closeHoles();
       this.set.forEach(Entity::remove);
       this.set.clear();
    }
 
-   private void m() {
-      for (PigFishingLane pigFishingLane : this.b().getColorsData().values()) {
-         pigFishingLane.getHoleZone().a(block -> {
+   private void closeHoles() {
+      for (PigFishingLane pigFishingLane : this.getRoundMap().getColorsData().values()) {
+         pigFishingLane.getHoleZone().forEachBlock(block -> {
             if (block.getType() == VersionAdapters.get().resolveMaterial(ArcadeMaterial.STICKY_PISTON)) {
                Block block2 = block.getRelative(BlockFace.DOWN);
                this.game.getRollbackQueue().add(block2.getState());
@@ -123,24 +123,24 @@ public class PigFishingRound extends PartyRound {
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.d <= 0) {
-            this.h();
+         if (this.remainingSeconds <= 0) {
+            this.finishRound();
             return;
          }
 
-         this.d--;
-         if (this.e > 0) {
-            this.e--;
-            if (this.e == 0) {
-               this.m();
+         this.remainingSeconds--;
+         if (this.openHolesTimer > 0) {
+            this.openHolesTimer--;
+            if (this.openHolesTimer == 0) {
+               this.closeHoles();
             }
          }
 
-         if (Randoms.a().nextBoolean() && this.set.size() < 15) {
-            Pig pig = (Pig)this.b().getPigSpawn().getWorld().spawn(this.b().getPigSpawn(), Pig.class);
-            if (Randoms.a().nextFloat() <= 0.05) {
+         if (Randoms.current().nextBoolean() && this.set.size() < 15) {
+            Pig pig = (Pig)this.getRoundMap().getPigSpawn().getWorld().spawn(this.getRoundMap().getPigSpawn(), Pig.class);
+            if (Randoms.current().nextFloat() <= 0.05) {
                pig.setBaby();
                pig.setCustomName(this.game.getMessages().getPigFishingSuperBacon());
                pig.setCustomNameVisible(true);
@@ -161,16 +161,16 @@ public class PigFishingRound extends PartyRound {
             }
 
             for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-               if (!partyGamesGamer.f()) {
+               if (!partyGamesGamer.isSpectator()) {
                   PigFishingGamer pigFishingGamer = (PigFishingGamer)partyGamesGamer.getGamer();
-                  if (pigFishingGamer.getPigFishingLane().getHoleZone().a(location)) {
-                     pigFishingGamer.a(pigFishingGamer.a() + 1);
+                  if (pigFishingGamer.getPigFishingLane().getHoleZone().contains(location)) {
+                     pigFishingGamer.setScore(pigFishingGamer.getScore() + 1);
                      partyGamesGamer.playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
                      VersionAdapters.get().spawnParticle(location.getWorld(), ArcadeParticle.LAVA, location, 50, 2.0, 5.0, 2.0, 0.0);
                      if (this.game.getMessages().getPigFishingSuperBacon().equals(entity.getCustomName())) {
-                        for (PigFishingLane pigFishingLane : this.b().getColorsData().values()) {
+                        for (PigFishingLane pigFishingLane : this.getRoundMap().getColorsData().values()) {
                            if (pigFishingLane != pigFishingGamer.getPigFishingLane()) {
-                              pigFishingLane.getHoleZone().a(block -> {
+                              pigFishingLane.getHoleZone().forEachBlock(block -> {
                                  if (block.getType() == VersionAdapters.get().resolveMaterial(ArcadeMaterial.STICKY_PISTON)) {
                                     Block block2 = block.getRelative(BlockFace.DOWN);
                                     this.game.getRollbackQueue().add(block2.getState());
@@ -180,7 +180,7 @@ public class PigFishingRound extends PartyRound {
                            }
                         }
 
-                        this.e = 11;
+                        this.openHolesTimer = 11;
                      }
 
                      entity.remove();
@@ -191,17 +191,17 @@ public class PigFishingRound extends PartyRound {
             }
          }
 
-         this.j();
-         this.game.getBossBar().setTitle(this.game.getMessages().getBossBarTimeLeft().a(this));
+         this.sortStandings();
+         this.game.getBossBar().setTitle(this.game.getMessages().getBossBarTimeLeft().render(this));
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 
    @Override
    public String getVariable(String text) {
       if (text.equals("countdown")) {
-         return this.game.isRoundEnding() ? String.valueOf(this.d) : null;
+         return this.game.isRoundEnding() ? String.valueOf(this.remainingSeconds) : null;
       } else {
          return super.getVariable(text);
       }

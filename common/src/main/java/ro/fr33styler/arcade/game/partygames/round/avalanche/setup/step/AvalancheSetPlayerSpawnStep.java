@@ -16,19 +16,19 @@ public class AvalancheSetPlayerSpawnStep implements ClickSetupStep {
         this.avalancheSetup = avalancheSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.avalancheSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  are teleported to on game start.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.avalancheSetup.getUser().toPlayer();
-        this.avalancheSetup.getHotbar().a(0, () -> {
+        this.avalancheSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.avalancheSetup.i().getPlayZone().a(location)) {
-                this.avalancheSetup.i().setSpawn(location);
-                this.avalancheSetup.a(new AvalancheSetFloorZoneStep(this.avalancheSetup));
+            if (this.avalancheSetup.getRoundMap().getPlayZone().contains(location)) {
+                this.avalancheSetup.getRoundMap().setSpawn(location);
+                this.avalancheSetup.advanceStep(new AvalancheSetFloorZoneStep(this.avalancheSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

@@ -11,15 +11,15 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 
 public class SpleggLifecycle implements Lifecycle {
    private final Phase phase;
-   private final Phase phase2;
-   private final Phase phase3;
-   private final Phase phase4;
+   private final Phase playingPhase;
+   private final Phase endingPhase;
+   private final Phase resettingPhase;
 
    public SpleggLifecycle(SpleggGame spleggGame) {
       this.phase = new WaitingPhase(spleggGame);
-      this.phase2 = new SpleggPlayingPhase(spleggGame);
-      this.phase3 = new EndingPhase(spleggGame);
-      this.phase4 = new ResettingPhase(spleggGame);
+      this.playingPhase = new SpleggPlayingPhase(spleggGame);
+      this.endingPhase = new EndingPhase(spleggGame);
+      this.resettingPhase = new ResettingPhase(spleggGame);
    }
 
    public Phase getWaiting() {
@@ -27,14 +27,14 @@ public class SpleggLifecycle implements Lifecycle {
    }
 
    public Phase getPlaying() {
-      return this.phase2;
+      return this.playingPhase;
    }
 
    public Phase getEnding() {
-      return this.phase3;
+      return this.endingPhase;
    }
 
    public Phase getResetting() {
-      return this.phase4;
+      return this.resettingPhase;
    }
 }

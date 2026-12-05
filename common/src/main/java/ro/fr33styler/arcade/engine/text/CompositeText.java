@@ -20,11 +20,11 @@ public class CompositeText implements Text {
       return stringBuilder.toString();
    }
 
-   public String a(Context context) {
+   public String render(Context context) {
       StringBuilder stringBuilder = new StringBuilder();
 
       for (Text text : this.texts) {
-         stringBuilder.append(text.a(context));
+         stringBuilder.append(text.render(context));
       }
 
       return stringBuilder.toString();

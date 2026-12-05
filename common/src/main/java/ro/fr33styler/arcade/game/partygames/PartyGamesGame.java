@@ -179,16 +179,16 @@ public class PartyGamesGame extends AbstractGame implements GameEventHandler {
       if (this.roundStarting) {
          this.roundStarting = false;
          this.roundEnding = true;
-         this.getCurrentRound().g();
+         this.getCurrentRound().startRound();
       }
 
       if (this.roundEnding) {
-         this.getCurrentRound().h();
+         this.getCurrentRound().finishRound();
       }
 
       if (this.roundRunning) {
          this.roundRunning = false;
-         this.getCurrentRound().i();
+         this.getCurrentRound().cleanupRound();
       }
    }
 
@@ -201,7 +201,7 @@ public class PartyGamesGame extends AbstractGame implements GameEventHandler {
          }
       }
 
-      return this.currentRound != null && text.equals("party_game") ? this.currentRound.a() : super.getVariable(text);
+      return this.currentRound != null && text.equals("party_game") ? this.currentRound.getRoundName() : super.getVariable(text);
    }
 
    @Override
@@ -222,39 +222,39 @@ public class PartyGamesGame extends AbstractGame implements GameEventHandler {
 
    public void celebrateAt(Location location) {
       VersionAdapters.get().playSound(location.getWorld(), location, ArcadeSound.OCELOT_HURT, 1.0F, 1.0F);
-      Fireworks.a(this.getEngine().getPlatform(), location);
+      Fireworks.detonateRandom(this.getEngine().getPlatform(), location);
    }
 
    public void finishGame() {
-      this.standings.sort(Comparator.comparingInt(PartyGamesGamer::m).reversed());
+      this.standings.sort(Comparator.comparingInt(PartyGamesGamer::getStars).reversed());
       this.currentRound = null;
 
       for (PartyGamesTeam partyGamesTeam : this.playerTeams.values()) {
-         if (partyGamesTeam.a().equals(this.standings.get(0).getUUID())) {
-            partyGamesTeam.a(1);
+         if (partyGamesTeam.getUUID().equals(this.standings.get(0).getUUID())) {
+            partyGamesTeam.setWins(1);
          } else {
-            partyGamesTeam.b(1);
+            partyGamesTeam.setLoses(1);
          }
       }
 
       for (PartyGamesGamer partyGamesGamer : this.gamers) {
          partyGamesGamer.sendMessages(this.getMessages().getEndingTop(), this);
-         partyGamesGamer.a(this.getMessages().getSidebarPlaying(), partyGamesGamer);
-         if (!partyGamesGamer.getSpectatorOptions().g()) {
+         partyGamesGamer.updateSidebar(this.getMessages().getSidebarPlaying(), partyGamesGamer);
+         if (!partyGamesGamer.getSpectatorOptions().isExternal()) {
             if (this.getRewards().isEnabled()) {
                if (!this.standings.isEmpty() && partyGamesGamer == this.standings.get(0)) {
-                  partyGamesGamer.b(this.getRewards().getFirst());
+                  partyGamesGamer.setRewardCommands(this.getRewards().getFirst());
                } else if (this.standings.size() > 1 && partyGamesGamer == this.standings.get(1)) {
-                  partyGamesGamer.b(this.getRewards().getSecond());
+                  partyGamesGamer.setRewardCommands(this.getRewards().getSecond());
                } else if (this.standings.size() > 2 && partyGamesGamer == this.standings.get(2)) {
-                  partyGamesGamer.b(this.getRewards().getThird());
+                  partyGamesGamer.setRewardCommands(this.getRewards().getThird());
                }
             }
 
             if (!this.standings.isEmpty() && partyGamesGamer == this.standings.get(0)) {
-               partyGamesGamer.a(1);
+               partyGamesGamer.setWins(1);
             } else {
-               partyGamesGamer.b(1);
+               partyGamesGamer.setLoses(1);
             }
          }
       }

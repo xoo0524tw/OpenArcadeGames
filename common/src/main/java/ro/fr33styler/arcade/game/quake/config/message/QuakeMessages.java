@@ -11,39 +11,39 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class QuakeMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String displayName = Strings.a("Quake");
+   private String displayName = Strings.colorize("Quake");
    @Setting("rail-gun")
-   private String railGun = Strings.a("&eRailgun");
+   private String railGun = Strings.colorize("&eRailgun");
    @Setting("rail-gun-lore")
    private List<String> railGunLore = new ArrayList<>(List.of("&eRight-click to shoot!", "&eLeft-click to dash forward!"));
    @Setting("rail-gun-cooldown")
-   private Text railGunCooldown = TextParser.a("&8[&a%shot_cooldown_bar%&8] &6%shot_remaining% seconds");
+   private Text railGunCooldown = TextParser.parse("&8[&a%shot_cooldown_bar%&8] &6%shot_remaining% seconds");
    @Setting("tracking-device")
-   private String trackingDevice = Strings.a("&aTracking Device");
+   private String trackingDevice = Strings.colorize("&aTracking Device");
    @Setting("title-won")
-   private String titleWon = Strings.a("&aYOU WON!");
+   private String titleWon = Strings.colorize("&aYOU WON!");
    @Setting("title-lost")
-   private String titleLost = Strings.a("&cYOU LOST!");
+   private String titleLost = Strings.colorize("&cYOU LOST!");
    @Setting("player-gibbed")
-   private Text playerGibbed = TextParser.a("&7%killer% &7gibbed&7 %player%");
+   private Text playerGibbed = TextParser.parse("&7%killer% &7gibbed&7 %player%");
    @Setting("sneaking-disabled")
-   private String sneakingDisabled = Strings.a("&cSneaking is disabled, your name is still visible!");
+   private String sneakingDisabled = Strings.colorize("&cSneaking is disabled, your name is still visible!");
    @Setting("dash-cooldown")
-   private Text dashCooldown = TextParser.a("&cYour Dash will be available in &e%dash_remaining%s&c!");
+   private Text dashCooldown = TextParser.parse("&cYour Dash will be available in &e%dash_remaining%s&c!");
    @Setting("statistic-wins")
-   private String statisticWins = Strings.a("Wins");
+   private String statisticWins = Strings.colorize("Wins");
    @Setting("statistic-win-streak")
-   private String statisticWinStreak = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.colorize("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.colorize("Current Win Streak");
    @Setting("statistic-loses")
-   private String statisticLoses = Strings.a("Loses");
+   private String statisticLoses = Strings.colorize("Loses");
    @Setting("statistic-kills")
-   private String statisticKills = Strings.a("Kills");
+   private String statisticKills = Strings.colorize("Kills");
    @Setting("statistic-deaths")
-   private String statisticDeaths = Strings.a("Deaths");
+   private String statisticDeaths = Strings.colorize("Deaths");
    @Setting("start")
-   private List<Text> start = TextParser.a(
+   private List<Text> start = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "     &lQuake",
@@ -55,7 +55,7 @@ public class QuakeMessages extends BaseGameMessages {
       }
    );
    @Setting("ending-top")
-   private List<Text> endingTop = TextParser.a(
+   private List<Text> endingTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "    &lQuake",
@@ -68,7 +68,7 @@ public class QuakeMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> sidebarPlaying = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -85,7 +85,7 @@ public class QuakeMessages extends BaseGameMessages {
    );
 
    public QuakeMessages() {
-      this.statisticsView = TextParser.a(
+      this.statisticsView = TextParser.parseAll(
          new String[]{
             "  ",
             "   &l%display_name% Statistics",

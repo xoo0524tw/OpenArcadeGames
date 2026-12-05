@@ -11,10 +11,10 @@ public class MiniWallsWaitingPhase extends WaitingPhase {
    }
 
    @Override
-   public void a(BaseGamer baseGamer) {
-      super.a(baseGamer);
+   public void onJoin(BaseGamer baseGamer) {
+      super.onJoin(baseGamer);
       if (baseGamer instanceof MiniWallsGamer var2) {
-         var2.B();
+         var2.updateTeamHotbar();
       }
    }
 }

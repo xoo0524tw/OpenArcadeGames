@@ -3,22 +3,22 @@ package ro.fr33styler.arcade.engine.party.invitation;
 import java.util.UUID;
 
 public class PartyInvitation {
-   private final UUID a;
-   private int b = 60;
+   private final UUID target;
+   private int remainingSeconds = 60;
 
    public PartyInvitation(UUID uuid) {
-      this.a = uuid;
+      this.target = uuid;
    }
 
-   public UUID a() {
-      return this.a;
+   public UUID getTarget() {
+      return this.target;
    }
 
-   public int b() {
-      return this.b;
+   public int getRemainingSeconds() {
+      return this.remainingSeconds;
    }
 
-   public void a(int index) {
-      this.b = index;
+   public void setRemainingSeconds(int index) {
+      this.remainingSeconds = index;
    }
 }

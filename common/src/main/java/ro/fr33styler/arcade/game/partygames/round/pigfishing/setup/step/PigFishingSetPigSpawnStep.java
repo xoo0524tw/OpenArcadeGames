@@ -16,19 +16,19 @@ public class PigFishingSetPigSpawnStep implements ClickSetupStep {
         this.pigFishingSetup = pigFishingSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.pigFishingSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the pig");
         defaultUser.sendMessage("§e  spawns during the game!");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.pigFishingSetup.getUser().toPlayer();
-        this.pigFishingSetup.getHotbar().a(0, () -> {
+        this.pigFishingSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.pigFishingSetup.i().getPlayZone().a(location)) {
-                this.pigFishingSetup.i().setPigSpawn(location);
-                this.pigFishingSetup.a(new PigFishingAddLaneStep(this.pigFishingSetup));
+            if (this.pigFishingSetup.getRoundMap().getPlayZone().contains(location)) {
+                this.pigFishingSetup.getRoundMap().setPigSpawn(location);
+                this.pigFishingSetup.advanceStep(new PigFishingAddLaneStep(this.pigFishingSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

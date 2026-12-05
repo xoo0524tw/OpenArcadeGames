@@ -5,43 +5,43 @@ import ro.fr33styler.arcade.game.partygames.player.PartyGamesGamer;
 import java.util.UUID;
 
 public class PartyGamesTeam implements PartyGamesTeamMember {
-   private final String a;
-   private final UUID b;
-   private int c;
-   private int d;
-   private final int e;
+   private final String playerName;
+   private final UUID uuid;
+   private int wins;
+   private int loses;
+   private final int stars;
 
    public PartyGamesTeam(PartyGamesGamer partyGamesGamer) {
-      this.a = partyGamesGamer.getName();
-      this.b = partyGamesGamer.getUUID();
-      this.c = partyGamesGamer.getWins();
-      this.d = partyGamesGamer.getLoses();
-      this.e = partyGamesGamer.m();
+      this.playerName = partyGamesGamer.getName();
+      this.uuid = partyGamesGamer.getUUID();
+      this.wins = partyGamesGamer.getWins();
+      this.loses = partyGamesGamer.getLoses();
+      this.stars = partyGamesGamer.getStars();
    }
 
-   public UUID a() {
-      return this.b;
+   public UUID getUUID() {
+      return this.uuid;
    }
 
    public int getWins() {
-      return this.c;
+      return this.wins;
    }
 
-   public void a(int index) {
-      this.c = index;
+   public void setWins(int index) {
+      this.wins = index;
    }
 
    public int getLoses() {
-      return this.d;
+      return this.loses;
    }
 
-   public void b(int index) {
-      this.d = index;
+   public void setLoses(int index) {
+      this.loses = index;
    }
 
-   public void a(PartyGamesGamer partyGamesGamer) {
-      partyGamesGamer.a(this.c);
-      partyGamesGamer.b(this.d);
-      partyGamesGamer.c(this.e);
+   public void restoreTo(PartyGamesGamer partyGamesGamer) {
+      partyGamesGamer.setWins(this.wins);
+      partyGamesGamer.setLoses(this.loses);
+      partyGamesGamer.setStars(this.stars);
    }
 }

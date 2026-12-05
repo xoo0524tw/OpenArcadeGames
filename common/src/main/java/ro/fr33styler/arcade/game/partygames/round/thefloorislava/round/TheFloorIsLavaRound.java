@@ -13,17 +13,17 @@ public class TheFloorIsLavaRound extends ParkourRound {
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getTheFloorIsLavaName();
    }
 
    @Override
-   public ParkourMap b() {
+   public ParkourMap getRoundMap() {
       return this.game.getMap().getPartyGamesTheFloorIsLava();
    }
 
    @Override
-   public List<Text> l() {
+   public List<Text> getStartMessages() {
       return this.game.getMessages().getTheFloorIsLavaStart();
    }
 }

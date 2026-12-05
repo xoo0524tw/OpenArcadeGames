@@ -11,15 +11,15 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 
 public class BombLobbersLifecycle implements Lifecycle {
    private final Phase phase;
-   private final Phase phase2;
-   private final Phase phase3;
-   private final Phase phase4;
+   private final Phase playingPhase;
+   private final Phase endingPhase;
+   private final Phase resettingPhase;
 
    public BombLobbersLifecycle(BombLobbersGame bombLobbersGame) {
       this.phase = new WaitingPhase(bombLobbersGame);
-      this.phase2 = new BombLobbersPlayingPhase(bombLobbersGame);
-      this.phase3 = new EndingPhase(bombLobbersGame);
-      this.phase4 = new ResettingPhase(bombLobbersGame);
+      this.playingPhase = new BombLobbersPlayingPhase(bombLobbersGame);
+      this.endingPhase = new EndingPhase(bombLobbersGame);
+      this.resettingPhase = new ResettingPhase(bombLobbersGame);
    }
 
    public Phase getWaiting() {
@@ -27,14 +27,14 @@ public class BombLobbersLifecycle implements Lifecycle {
    }
 
    public Phase getPlaying() {
-      return this.phase2;
+      return this.playingPhase;
    }
 
    public Phase getEnding() {
-      return this.phase3;
+      return this.endingPhase;
    }
 
    public Phase getResetting() {
-      return this.phase4;
+      return this.resettingPhase;
    }
 }

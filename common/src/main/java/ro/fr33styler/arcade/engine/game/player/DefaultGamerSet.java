@@ -11,19 +11,19 @@ import ro.fr33styler.arcade.api.engine.game.gamer.GamerSet;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class DefaultGamerSet<G extends BaseGamer> extends PlayerRegistry<G> implements GamerSet<G> {
-   public void a(String text) {
+   public void broadcast(String text) {
       for (BaseGamer baseGamer : this.map.values()) {
          baseGamer.sendMessage(text);
       }
    }
 
-   public void a(Text text, Context context) {
-      this.a(text.a(context));
+   public void broadcast(Text text, Context context) {
+      this.broadcast(text.render(context));
    }
 
-   public void a(List<Text> list) {
+   public void updateSidebars(List<Text> list) {
       for (BaseGamer baseGamer : this.map.values()) {
-         baseGamer.a(list, baseGamer);
+         baseGamer.updateSidebar(list, baseGamer);
       }
    }
 
@@ -37,11 +37,11 @@ public class DefaultGamerSet<G extends BaseGamer> extends PlayerRegistry<G> impl
       }
    }
 
-   public int a() {
+   public int getAliveCount() {
       int index = 0;
 
       for (BaseGamer baseGamer : this.map.values()) {
-         if (!baseGamer.f()) {
+         if (!baseGamer.isSpectator()) {
             index++;
          }
       }
@@ -49,7 +49,7 @@ public class DefaultGamerSet<G extends BaseGamer> extends PlayerRegistry<G> impl
       return index;
    }
 
-   public G a(Location location, Predicate<G> predicate) {
+   public G getNearest(Location location, Predicate<G> predicate) {
       BaseGamer baseGamer = null;
       double doubleVal = Double.MAX_VALUE;
       Location location2 = new Location(null, 0.0, 0.0, 0.0);

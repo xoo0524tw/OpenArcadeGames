@@ -16,33 +16,33 @@ public class TNTTagMessages extends BaseGameMessages {
    @Setting("delimiter-final")
    private String delimiterFinal = " &eand ";
    @Setting("it-name-tag")
-   private String itNameTag = Strings.a("&c[It] ");
+   private String itNameTag = Strings.colorize("&c[It] ");
    @Setting("player-is-it")
-   private Text playerIsIt = TextParser.a("%player% &7is IT!");
+   private Text playerIsIt = TextParser.parse("%player% &7is IT!");
    @Setting("player-blew-up")
-   private Text playerBlewUp = TextParser.a("%player% &eblew up!");
+   private Text playerBlewUp = TextParser.parse("%player% &eblew up!");
    @Setting("player-tagged")
-   private Text playerTagged = TextParser.a("&7%player% &ctagged you!");
+   private Text playerTagged = TextParser.parse("&7%player% &ctagged you!");
    @Setting("player-you-tagged")
-   private Text playerYouTagged = TextParser.a("&aYou tagged &7%player%&a!");
+   private Text playerYouTagged = TextParser.parse("&aYou tagged &7%player%&a!");
    @Setting("nearest-player")
-   private String nearestPlayer = Strings.a("&aNearest Player");
+   private String nearestPlayer = Strings.colorize("&aNearest Player");
    @Setting("action-bar")
-   private Text actionBar = TextParser.a("<IT=<TICKING=&c#>You're IT, tag someone!#&aRun away!>");
+   private Text actionBar = TextParser.parse("<IT=<TICKING=&c#>You're IT, tag someone!#&aRun away!>");
    @Setting("statistic-wins")
-   private String statisticWins = Strings.a("Wins");
+   private String statisticWins = Strings.colorize("Wins");
    @Setting("statistic-win-streak")
-   private String statisticWinStreak = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.colorize("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.colorize("Current Win Streak");
    @Setting("statistic-loses")
-   private String statisticLoses = Strings.a("Loses");
+   private String statisticLoses = Strings.colorize("Loses");
    @Setting("statistic-kills")
-   private String statisticKills = Strings.a("Kills");
+   private String statisticKills = Strings.colorize("Kills");
    @Setting("statistic-deaths")
-   private String statisticDeaths = Strings.a("Deaths");
+   private String statisticDeaths = Strings.colorize("Deaths");
    @Setting("start")
-   private List<Text> start = TextParser.a(
+   private List<Text> start = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "     &lTNT Tag",
@@ -54,7 +54,7 @@ public class TNTTagMessages extends BaseGameMessages {
       }
    );
    @Setting("round-start")
-   private List<Text> roundStart = TextParser.a(
+   private List<Text> roundStart = TextParser.parseAll(
       new String[]{
          "&a%line%",
          " ",
@@ -66,7 +66,7 @@ public class TNTTagMessages extends BaseGameMessages {
       }
    );
    @Setting("round-deathmatch")
-   private List<Text> roundDeathmatch = TextParser.a(
+   private List<Text> roundDeathmatch = TextParser.parseAll(
       new String[]{
          "&a%line%",
          " ",
@@ -79,9 +79,9 @@ public class TNTTagMessages extends BaseGameMessages {
       }
    );
    @Setting("ending-draw")
-   private List<Text> endingDraw = TextParser.a(new String[]{"&a%line%", "    &lTNT Tag", " ", "&e   Winner &7- &cDRAW!", " ", "&a%line%"});
+   private List<Text> endingDraw = TextParser.parseAll(new String[]{"&a%line%", "    &lTNT Tag", " ", "&e   Winner &7- &cDRAW!", " ", "&a%line%"});
    @Setting("ending-top")
-   private List<Text> endingTop = TextParser.a(
+   private List<Text> endingTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "    &lTNT Tag",
@@ -94,7 +94,7 @@ public class TNTTagMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> sidebarPlaying = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.parseAll(
       new String[]{
          "&7Round #%round%",
          " ",
@@ -110,7 +110,7 @@ public class TNTTagMessages extends BaseGameMessages {
    );
 
    public TNTTagMessages() {
-      this.statisticsView = TextParser.a(
+      this.statisticsView = TextParser.parseAll(
          new String[]{"  ", "   &l%display_name% Statistics", "  ", " Wins&a: %wins%", " Loses&a: %loses%", " Played&a: %played%", " Kills&a: %kills%", " "}
       );
    }

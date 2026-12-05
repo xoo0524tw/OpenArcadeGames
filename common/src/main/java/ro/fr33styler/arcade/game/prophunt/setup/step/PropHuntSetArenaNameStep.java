@@ -10,12 +10,12 @@ public class PropHuntSetArenaNameStep implements ChatSetupStep {
       this.propHuntSetup = propHuntSetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.propHuntSetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
-      this.propHuntSetup.getMap35().setName(text);
-      this.propHuntSetup.a(new PropHuntSetLobbySpawnStep(this.propHuntSetup));
+   public void onChatInput(String text) {
+      this.propHuntSetup.getMap().setName(text);
+      this.propHuntSetup.advanceStep(new PropHuntSetLobbySpawnStep(this.propHuntSetup));
    }
 }

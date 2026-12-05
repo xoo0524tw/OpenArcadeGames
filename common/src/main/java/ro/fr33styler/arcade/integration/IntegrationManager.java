@@ -4,21 +4,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class IntegrationManager {
-   private final List<PluginIntegration> list = new ArrayList<>();
+   private final List<PluginIntegration> integrations = new ArrayList<>();
 
-   public void a(PluginIntegration pluginIntegration) {
-      this.list.add(pluginIntegration);
-      if (pluginIntegration.a()) {
-         pluginIntegration.b();
-         pluginIntegration.a(true);
+   public void register(PluginIntegration pluginIntegration) {
+      this.integrations.add(pluginIntegration);
+      if (pluginIntegration.canEnable()) {
+         pluginIntegration.onEnable();
+         pluginIntegration.setEnabled(true);
       }
    }
 
-   public void a() {
-      for (PluginIntegration pluginIntegration : this.list) {
-         if (pluginIntegration.d()) {
-            pluginIntegration.c();
-            pluginIntegration.a(false);
+   public void disableAll() {
+      for (PluginIntegration pluginIntegration : this.integrations) {
+         if (pluginIntegration.isEnabled()) {
+            pluginIntegration.onDisable();
+            pluginIntegration.setEnabled(false);
          }
       }
    }

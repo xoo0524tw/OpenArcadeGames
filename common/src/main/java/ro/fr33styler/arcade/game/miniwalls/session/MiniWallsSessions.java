@@ -12,52 +12,52 @@ import ro.fr33styler.arcade.game.miniwalls.team.MiniWallsTeamColor;
 import org.bukkit.World;
 
 public class MiniWallsSessions extends BaseSessions<MiniWallsGame, MiniWallsMap> {
-   private final MiniWallsManager a;
+   private final MiniWallsManager manager;
 
    public MiniWallsSessions(MiniWallsManager miniWallsManager) {
       super(miniWallsManager);
-      this.a = miniWallsManager;
+      this.manager = miniWallsManager;
    }
 
    public MiniWallsManager getManager() {
-      return this.a;
+      return this.manager;
    }
 
    @Override
-   public void a() {
-      this.a.getStorage().getStorage().a(miniWallsMap -> this.registerGame(new MiniWallsGame(this.a, miniWallsMap)));
-      this.a.getStorage().getStorage5().a(this::b);
+   public void load() {
+      this.manager.getStorage().getStorage().loadAll(miniWallsMap -> this.registerGame(new MiniWallsGame(this.manager, miniWallsMap)));
+      this.manager.getStorage().getTemplateStorage().loadAll(this::registerTemplate);
    }
 
-   protected MiniWallsMap h(String text) {
+   protected MiniWallsMap createMap(String text) {
       MiniWallsMap miniWallsMap = new MiniWallsMap();
       miniWallsMap.setId(text);
       return miniWallsMap;
    }
 
-   protected MiniWallsGame a(MiniWallsMap miniWallsMap) {
-      return new MiniWallsGame(this.a, miniWallsMap);
+   protected MiniWallsGame createGame(MiniWallsMap miniWallsMap) {
+      return new MiniWallsGame(this.manager, miniWallsMap);
    }
 
    public MiniWallsSession createSession(MiniWallsGame miniWallsGame) {
       return miniWallsGame == null ? null : new MiniWallsSession(miniWallsGame);
    }
 
-   protected void a(MiniWallsMap miniWallsMap, World world, MiniWallsMap miniWallsMap2) {
-      super.a(miniWallsMap, world, miniWallsMap2);
-      miniWallsMap2.setPlayZone(miniWallsMap.getPlayZone().a(world));
-      miniWallsMap2.setSpectator(Locations.a(world, miniWallsMap.getSpectator()));
+   protected void copyMap(MiniWallsMap miniWallsMap, World world, MiniWallsMap miniWallsMap2) {
+      super.copyMap(miniWallsMap, world, miniWallsMap2);
+      miniWallsMap2.setPlayZone(miniWallsMap.getPlayZone().withWorld(world));
+      miniWallsMap2.setSpectator(Locations.withWorld(world, miniWallsMap.getSpectator()));
       miniWallsMap2.getWalls().clear();
 
       for (Cuboid cuboid : miniWallsMap.getWalls()) {
-         miniWallsMap2.getWalls().add(cuboid.a(world));
+         miniWallsMap2.getWalls().add(cuboid.withWorld(world));
       }
 
       for (MiniWallsTeamColor miniWallsTeamColor : MiniWallsTeamColor.values()) {
-         MiniWallsTeamSettings miniWallsTeamSettings = miniWallsMap2.a(miniWallsTeamColor);
-         MiniWallsTeamSettings miniWallsTeamSettings2 = miniWallsMap.a(miniWallsTeamColor);
-         miniWallsTeamSettings.setSpawn(Locations.a(world, miniWallsTeamSettings2.getSpawn()));
-         miniWallsTeamSettings.setWitherSpawn(Locations.a(world, miniWallsTeamSettings2.getWitherSpawn()));
+         MiniWallsTeamSettings miniWallsTeamSettings = miniWallsMap2.getTeamSettings(miniWallsTeamColor);
+         MiniWallsTeamSettings miniWallsTeamSettings2 = miniWallsMap.getTeamSettings(miniWallsTeamColor);
+         miniWallsTeamSettings.setSpawn(Locations.withWorld(world, miniWallsTeamSettings2.getSpawn()));
+         miniWallsTeamSettings.setWitherSpawn(Locations.withWorld(world, miniWallsTeamSettings2.getWitherSpawn()));
       }
    }
 }

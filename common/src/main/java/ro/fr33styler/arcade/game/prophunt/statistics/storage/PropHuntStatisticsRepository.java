@@ -14,122 +14,122 @@ public class PropHuntStatisticsRepository extends GameStatisticsRepository {
    }
 
    @Override
-   public void b() {
-      this.g();
-      this.a()
-         .a(
+   public void createTables() {
+      this.migrateLegacyTables();
+      this.getDatabase()
+         .executeAsync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + " (id INT UNIQUE, options TEXT, wins INT, win_streak INT, current_win_streak INT, loses INT, hider_wins INT, seeker_wins INT);"
          );
-      this.a()
-         .a(
+      this.getDatabase()
+         .executeAsync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_weekly (id INT UNIQUE, wins INT, win_streak INT, current_win_streak INT, loses INT, hider_wins INT, seeker_wins INT);"
          );
-      this.a()
-         .a(
+      this.getDatabase()
+         .executeAsync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_monthly (id INT UNIQUE, wins INT, win_streak INT, current_win_streak INT, loses INT, hider_wins INT, seeker_wins INT);"
          );
    }
 
-   public void a(PropHuntStatistics propHuntStatistics) {
-      this.a().a("SELECT * FROM " + this.b + " WHERE id IN (SELECT id FROM " + this.a().b() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
+   public void loadStatistics(PropHuntStatistics propHuntStatistics) {
+      this.getDatabase().executeAsync("SELECT * FROM " + this.tableName + " WHERE id IN (SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
          preparedStatement.setString(1, propHuntStatistics.getUUID().toString());
 
          try (ResultSet var3 = preparedStatement.executeQuery()) {
             if (var3.next()) {
-               this.a(propHuntStatistics, var3);
+               this.readStatistics(propHuntStatistics, var3);
             }
 
-            propHuntStatistics.a(true);
+            propHuntStatistics.setLoaded(true);
          }
       });
    }
 
-   private void a(PropHuntStatistics propHuntStatistics, ResultSet resultSet) throws java.sql.SQLException {
-      propHuntStatistics.b(resultSet.getString("options"));
-      propHuntStatistics.a(resultSet.getInt("wins"));
-      propHuntStatistics.c(resultSet.getInt("win_streak"));
-      propHuntStatistics.d(resultSet.getInt("current_win_streak"));
-      propHuntStatistics.b(resultSet.getInt("loses"));
-      propHuntStatistics.e(resultSet.getInt("hider_wins"));
-      propHuntStatistics.f(resultSet.getInt("seeker_wins"));
+   private void readStatistics(PropHuntStatistics propHuntStatistics, ResultSet resultSet) throws java.sql.SQLException {
+      propHuntStatistics.deserializeProperties(resultSet.getString("options"));
+      propHuntStatistics.setWins(resultSet.getInt("wins"));
+      propHuntStatistics.setWinStreak(resultSet.getInt("win_streak"));
+      propHuntStatistics.setCurrentWinStreak(resultSet.getInt("current_win_streak"));
+      propHuntStatistics.setLoses(resultSet.getInt("loses"));
+      propHuntStatistics.setHiderWins(resultSet.getInt("hider_wins"));
+      propHuntStatistics.setSeekerWins(resultSet.getInt("seeker_wins"));
    }
 
-   public void b(PropHuntStatistics propHuntStatistics) {
-      this.a().a("SELECT id FROM " + this.b + " WHERE id IN (SELECT id FROM " + this.a().b() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
+   public void saveStatistics(PropHuntStatistics propHuntStatistics) {
+      this.getDatabase().executeAsync("SELECT id FROM " + this.tableName + " WHERE id IN (SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
          preparedStatement.setString(1, propHuntStatistics.getUUID().toString());
 
          try (ResultSet var3 = preparedStatement.executeQuery()) {
             if (var3.next()) {
-               this.d(propHuntStatistics);
+               this.updateStatistics(propHuntStatistics);
             } else {
-               this.c(propHuntStatistics);
+               this.insertStatistics(propHuntStatistics);
             }
          }
       });
    }
 
-   private void c(PropHuntStatistics propHuntStatistics) {
-      this.a().a("INSERT INTO " + this.b + " VALUES ((SELECT id FROM " + this.a().b() + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?, ?);", preparedStatement -> {
+   private void insertStatistics(PropHuntStatistics propHuntStatistics) {
+      this.getDatabase().executeAsync("INSERT INTO " + this.tableName + " VALUES ((SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?, ?);", preparedStatement -> {
          preparedStatement.setString(1, propHuntStatistics.getUUID().toString());
-         preparedStatement.setString(2, propHuntStatistics.c());
+         preparedStatement.setString(2, propHuntStatistics.serializeProperties());
          preparedStatement.setInt(3, propHuntStatistics.getWins());
          preparedStatement.setInt(4, propHuntStatistics.getWinStreak());
          preparedStatement.setInt(5, propHuntStatistics.getCurrentWinStreak());
          preparedStatement.setInt(6, propHuntStatistics.getLoses());
-         preparedStatement.setInt(7, propHuntStatistics.d());
-         preparedStatement.setInt(8, propHuntStatistics.e());
+         preparedStatement.setInt(7, propHuntStatistics.getHiderWins());
+         preparedStatement.setInt(8, propHuntStatistics.getSeekerWins());
          preparedStatement.executeUpdate();
       });
    }
 
-   private void d(PropHuntStatistics propHuntStatistics) {
-      this.a()
-         .a(
+   private void updateStatistics(PropHuntStatistics propHuntStatistics) {
+      this.getDatabase()
+         .executeAsync(
             "UPDATE "
-               + this.b
+               + this.tableName
                + " SET options = ?, wins = ?, win_streak = ?, current_win_streak = ?, loses = ?, hider_wins = ?, seeker_wins = ? WHERE id IN (SELECT id FROM "
-               + this.a().b()
+               + this.getDatabase().getTablePrefix()
                + "_id WHERE uuid = ?);",
             preparedStatement -> {
-               preparedStatement.setString(1, propHuntStatistics.c());
+               preparedStatement.setString(1, propHuntStatistics.serializeProperties());
                preparedStatement.setInt(2, propHuntStatistics.getWins());
                preparedStatement.setInt(3, propHuntStatistics.getWinStreak());
                preparedStatement.setInt(4, propHuntStatistics.getCurrentWinStreak());
                preparedStatement.setInt(5, propHuntStatistics.getLoses());
-               preparedStatement.setInt(6, propHuntStatistics.d());
-               preparedStatement.setInt(7, propHuntStatistics.e());
+               preparedStatement.setInt(6, propHuntStatistics.getHiderWins());
+               preparedStatement.setInt(7, propHuntStatistics.getSeekerWins());
                preparedStatement.setString(8, propHuntStatistics.getUUID().toString());
                preparedStatement.executeUpdate();
             }
          );
    }
 
-   public void a(PropHuntGamer propHuntGamer) {
-      this.a(this.b + "_weekly", propHuntGamer);
-      this.a(this.b + "_monthly", propHuntGamer);
+   public void savePeriodicStatistics(PropHuntGamer propHuntGamer) {
+      this.upsertPeriodicStatistics(this.tableName + "_weekly", propHuntGamer);
+      this.upsertPeriodicStatistics(this.tableName + "_monthly", propHuntGamer);
    }
 
-   private void a(String text, PropHuntGamer propHuntGamer) {
-      this.a().a("SELECT id FROM " + text + " WHERE id IN (SELECT id FROM " + this.a().b() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
+   private void upsertPeriodicStatistics(String text, PropHuntGamer propHuntGamer) {
+      this.getDatabase().executeAsync("SELECT id FROM " + text + " WHERE id IN (SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
          preparedStatement.setString(1, propHuntGamer.getUUID().toString());
 
          try (ResultSet var4 = preparedStatement.executeQuery()) {
             if (var4.next()) {
-               this.b(text, propHuntGamer);
+               this.updatePeriodicStatistics(text, propHuntGamer);
             } else {
-               this.c(text, propHuntGamer);
+               this.insertPeriodicStatistics(text, propHuntGamer);
             }
          }
       });
    }
 
-   private void b(String text, PropHuntGamer propHuntGamer) {
+   private void updatePeriodicStatistics(String text, PropHuntGamer propHuntGamer) {
       String text2 = "current_win_streak";
       if (propHuntGamer.getWins() > 0) {
          text2 = "current_win_streak + 1";
@@ -137,9 +137,9 @@ public class PropHuntStatisticsRepository extends GameStatisticsRepository {
          text2 = "0";
       }
 
-      String text3 = this.a() instanceof MysqlDatabase ? "GREATEST" : "MAX";
-      this.a()
-         .a(
+      String text3 = this.getDatabase() instanceof MysqlDatabase ? "GREATEST" : "MAX";
+      this.getDatabase()
+         .executeAsync(
             "UPDATE "
                + text
                + " SET wins = wins + ?, win_streak = "
@@ -149,86 +149,86 @@ public class PropHuntStatisticsRepository extends GameStatisticsRepository {
                + "), current_win_streak = "
                + text2
                + ", loses = loses + ?, hider_wins = hider_wins + ?, seeker_wins = seeker_wins + ? WHERE id IN (SELECT id FROM "
-               + this.a().b()
+               + this.getDatabase().getTablePrefix()
                + "_id WHERE uuid = ?);",
             preparedStatement -> {
                preparedStatement.setInt(1, propHuntGamer.getWins());
                preparedStatement.setInt(2, propHuntGamer.getLoses());
-               preparedStatement.setInt(3, propHuntGamer.o());
-               preparedStatement.setInt(4, propHuntGamer.q());
+               preparedStatement.setInt(3, propHuntGamer.getHiderWins());
+               preparedStatement.setInt(4, propHuntGamer.getSeekerWins());
                preparedStatement.setString(5, propHuntGamer.getUUID().toString());
                preparedStatement.executeUpdate();
             }
          );
    }
 
-   private void c(String text, PropHuntGamer propHuntGamer) {
-      this.a().a("INSERT INTO " + text + " VALUES ((SELECT id FROM " + this.a().b() + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?);", preparedStatement -> {
+   private void insertPeriodicStatistics(String text, PropHuntGamer propHuntGamer) {
+      this.getDatabase().executeAsync("INSERT INTO " + text + " VALUES ((SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?);", preparedStatement -> {
          preparedStatement.setString(1, propHuntGamer.getUUID().toString());
          preparedStatement.setInt(2, propHuntGamer.getWins());
          preparedStatement.setInt(3, propHuntGamer.getWins());
          preparedStatement.setInt(4, propHuntGamer.getWins());
          preparedStatement.setInt(5, propHuntGamer.getLoses());
-         preparedStatement.setInt(6, propHuntGamer.o());
-         preparedStatement.setInt(7, propHuntGamer.q());
+         preparedStatement.setInt(6, propHuntGamer.getHiderWins());
+         preparedStatement.setInt(7, propHuntGamer.getSeekerWins());
          preparedStatement.executeUpdate();
       });
    }
 
-   private void e() {
-      this.a()
-         .b(
+   private void createMigrationTables() {
+      this.getDatabase()
+         .executeSync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_new (id INT UNIQUE, options TEXT, wins INT, win_streak INT, current_win_streak INT, loses INT, hider_wins INT, seeker_wins INT);"
          );
-      this.a()
-         .b(
+      this.getDatabase()
+         .executeSync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_weekly_new (id INT UNIQUE, wins INT, win_streak INT, current_win_streak INT, loses INT, hider_wins INT, seeker_wins INT);"
          );
-      this.a()
-         .b(
+      this.getDatabase()
+         .executeSync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_monthly_new (id INT UNIQUE, wins INT, win_streak INT, current_win_streak INT, loses INT, hider_wins INT, seeker_wins INT);"
          );
    }
 
-   private void f() {
-      this.a().b("DROP TABLE IF EXISTS " + this.b + ";");
-      this.a().b("DROP TABLE IF EXISTS " + this.b + "_weekly;");
-      this.a().b("DROP TABLE IF EXISTS " + this.b + "_monthly;");
-      if (this.a() instanceof MysqlDatabase) {
-         this.a().b("RENAME TABLE " + this.b + "_new TO " + this.b + ";");
-         this.a().b("RENAME TABLE " + this.b + "_weekly_new TO " + this.b + "_weekly;");
-         this.a().b("RENAME TABLE " + this.b + "_monthly_new TO " + this.b + "_monthly;");
+   private void swapMigrationTables() {
+      this.getDatabase().executeSync("DROP TABLE IF EXISTS " + this.tableName + ";");
+      this.getDatabase().executeSync("DROP TABLE IF EXISTS " + this.tableName + "_weekly;");
+      this.getDatabase().executeSync("DROP TABLE IF EXISTS " + this.tableName + "_monthly;");
+      if (this.getDatabase() instanceof MysqlDatabase) {
+         this.getDatabase().executeSync("RENAME TABLE " + this.tableName + "_new TO " + this.tableName + ";");
+         this.getDatabase().executeSync("RENAME TABLE " + this.tableName + "_weekly_new TO " + this.tableName + "_weekly;");
+         this.getDatabase().executeSync("RENAME TABLE " + this.tableName + "_monthly_new TO " + this.tableName + "_monthly;");
       } else {
-         this.a().b("ALTER TABLE " + this.b + "_new RENAME TO " + this.b + ";");
-         this.a().b("ALTER TABLE " + this.b + "_weekly_new RENAME TO " + this.b + "_weekly;");
-         this.a().b("ALTER TABLE " + this.b + "_monthly_new RENAME TO " + this.b + "_monthly;");
+         this.getDatabase().executeSync("ALTER TABLE " + this.tableName + "_new RENAME TO " + this.tableName + ";");
+         this.getDatabase().executeSync("ALTER TABLE " + this.tableName + "_weekly_new RENAME TO " + this.tableName + "_weekly;");
+         this.getDatabase().executeSync("ALTER TABLE " + this.tableName + "_monthly_new RENAME TO " + this.tableName + "_monthly;");
       }
    }
 
-   private void g() {
-      if (this.a().a(this.b, "wins") && !this.a().a(this.b, "current_win_streak")) {
-         this.engine.getLogger().sendWarn("Upgrading " + this.b + " to the newer format. Please don't stop the server!");
-         this.e();
-         this.a(this.b, true);
-         this.a(this.b + "_weekly", false);
-         this.a(this.b + "_monthly", false);
-         if (!this.b.equals(this.a().b())) {
-            this.a().b("DROP TABLE IF EXISTS " + this.b + "_time;");
+   private void migrateLegacyTables() {
+      if (this.getDatabase().hasColumn(this.tableName, "wins") && !this.getDatabase().hasColumn(this.tableName, "current_win_streak")) {
+         this.engine.getLogger().sendWarn("Upgrading " + this.tableName + " to the newer format. Please don't stop the server!");
+         this.createMigrationTables();
+         this.migrateTableData(this.tableName, true);
+         this.migrateTableData(this.tableName + "_weekly", false);
+         this.migrateTableData(this.tableName + "_monthly", false);
+         if (!this.tableName.equals(this.getDatabase().getTablePrefix())) {
+            this.getDatabase().executeSync("DROP TABLE IF EXISTS " + this.tableName + "_time;");
          }
 
-         this.f();
+         this.swapMigrationTables();
       }
    }
 
-   private void a(String text, boolean flag) {
-      this.a()
-         .b(
+   private void migrateTableData(String text, boolean flag) {
+      this.getDatabase()
+         .executeSync(
             "SELECT * from " + text + ";",
             preparedStatement -> {
                try (ResultSet var4 = preparedStatement.executeQuery()) {
@@ -239,22 +239,22 @@ public class PropHuntStatisticsRepository extends GameStatisticsRepository {
                      int index2 = var4.getInt("loses");
                      int index3 = var4.getInt("hider_wins");
                      int index4 = var4.getInt("seeker_wins");
-                     String text4 = this.a() instanceof MysqlDatabase ? "IGNORE" : "OR IGNORE";
-                     this.a().b("INSERT " + text4 + " INTO " + this.a().b() + "_id(uuid, name) VALUES (?, ?);", var2xx -> {
+                     String text4 = this.getDatabase() instanceof MysqlDatabase ? "IGNORE" : "OR IGNORE";
+                     this.getDatabase().executeSync("INSERT " + text4 + " INTO " + this.getDatabase().getTablePrefix() + "_id(uuid, name) VALUES (?, ?);", var2xx -> {
                         var2xx.setString(1, text2);
                         var2xx.setString(2, text3);
                         var2xx.executeUpdate();
                      });
                      if (flag) {
                         String text5 = var4.getString("options");
-                        this.a()
-                           .b(
+                        this.getDatabase()
+                           .executeSync(
                               "INSERT "
                                  + text4
                                  + " INTO "
                                  + text
                                  + "_new VALUES ((SELECT id FROM "
-                                 + this.a().b()
+                                 + this.getDatabase().getTablePrefix()
                                  + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?, ?);",
                               preparedStatement2 -> {
                                  preparedStatement2.setString(1, text2);
@@ -269,14 +269,14 @@ public class PropHuntStatisticsRepository extends GameStatisticsRepository {
                               }
                            );
                      } else {
-                        this.a()
-                           .b(
+                        this.getDatabase()
+                           .executeSync(
                               "INSERT "
                                  + text4
                                  + " INTO "
                                  + text
                                  + "_new VALUES ((SELECT id FROM "
-                                 + this.a().b()
+                                 + this.getDatabase().getTablePrefix()
                                  + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?);",
                               preparedStatement3 -> {
                                  preparedStatement3.setString(1, text2);

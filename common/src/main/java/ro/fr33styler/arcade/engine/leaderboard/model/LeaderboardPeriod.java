@@ -7,18 +7,18 @@ public enum LeaderboardPeriod {
    MONTHLY("_monthly"),
    WEEKLY("_weekly");
 
-   private final String d;
-   private static final LeaderboardPeriod[] e = {LIFETIME, MONTHLY, WEEKLY};
+   private final String tableSuffix;
+   private static final LeaderboardPeriod[] VALUES = {LIFETIME, MONTHLY, WEEKLY};
 
    LeaderboardPeriod(String text) {
-      this.d = text;
+      this.tableSuffix = text;
    }
 
-   public String a() {
-      return this.d;
+   public String getTableSuffix() {
+      return this.tableSuffix;
    }
 
-   public LeaderboardPeriod b() {
+   public LeaderboardPeriod next() {
       return switch (this) {
          case LIFETIME -> MONTHLY;
          case MONTHLY -> WEEKLY;
@@ -26,7 +26,7 @@ public enum LeaderboardPeriod {
       };
    }
 
-   public String a(EngineMessages engineMessages) {
+   public String getDisplayName(EngineMessages engineMessages) {
       return switch (this) {
          case LIFETIME -> engineMessages.getLeaderboardTimeLifetime();
          case MONTHLY -> engineMessages.getLeaderboardTimeMonthly();

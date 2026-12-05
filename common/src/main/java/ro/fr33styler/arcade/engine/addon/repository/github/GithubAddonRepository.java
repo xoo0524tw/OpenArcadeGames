@@ -36,7 +36,7 @@ public class GithubAddonRepository implements AddonRepository, Configuration {
    public void refresh(CommandSender sender) {
       DefaultEngine defaultEngine = this.manager.getEngine();
       String text = "/Fr33styler/AddonsRepository/main/" + defaultEngine.getPlugin().getName() + "/addons.yml";
-      InputStream inputStream = EngineUtils.a("https", "raw.githubusercontent.com", text, 5000);
+      InputStream inputStream = EngineUtils.openStream("https", "raw.githubusercontent.com", text, 5000);
       if (inputStream != null) {
          InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
 
@@ -62,23 +62,23 @@ public class GithubAddonRepository implements AddonRepository, Configuration {
       if (addonRepositoryEntry == null) {
          sender.sendMessage("§cThere is no addon with such name!");
       } else {
-         this.a(sender, defaultEngine.getPlugin().getName(), addonRepositoryEntry.getName());
+         this.downloadAddon(sender, defaultEngine.getPlugin().getName(), addonRepositoryEntry.getName());
       }
    }
 
-   private void a(CommandSender sender, String text, String text2) {
+   private void downloadAddon(CommandSender sender, String text, String text2) {
       String text3 = "/Fr33styler/AddonsRepository/main/" + text + "/" + text2 + ".jar";
-      InputStream inputStream = EngineUtils.a("https", "raw.githubusercontent.com", text3, 60000);
+      InputStream inputStream = EngineUtils.openStream("https", "raw.githubusercontent.com", text3, 60000);
       if (inputStream == null) {
          sender.sendMessage("§cThe addon failed to download.");
       } else {
-         this.a(sender, inputStream, text2);
+         this.installAddon(sender, inputStream, text2);
       }
    }
 
-   private void a(CommandSender sender, InputStream inputStream, String text) {
+   private void installAddon(CommandSender sender, InputStream inputStream, String text) {
       try {
-         this.manager.a(text);
+         this.manager.unloadAddon(text);
          File file = new File(this.manager.getEngine().getAddonManager().getAddonsDirectory(), text + ".jar");
          Files.copy(inputStream, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
          this.manager.loadAddon(file);

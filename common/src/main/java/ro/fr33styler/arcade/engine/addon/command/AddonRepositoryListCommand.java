@@ -18,7 +18,7 @@ public abstract class AddonRepositoryListCommand implements CommandExecutor {
       return sender.hasPermission(this.manager.getEngine().getPlugin().getName() + ".admin");
    }
 
-   protected void a(CommandSender sender, Collection<AddonRepositoryEntry> collection, int index) {
+   protected void sendPage(CommandSender sender, Collection<AddonRepositoryEntry> collection, int index) {
       int index2 = (index - 1) * 7;
       if (index >= 1 && index2 <= collection.size()) {
          sender.sendMessage("§8[§cAddon Repository§8] §7- §dList.");

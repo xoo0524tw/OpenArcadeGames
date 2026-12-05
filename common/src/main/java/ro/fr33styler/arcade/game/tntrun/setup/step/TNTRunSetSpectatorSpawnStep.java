@@ -16,19 +16,19 @@ public class TNTRunSetSpectatorSpawnStep implements ClickSetupStep {
         this.tNTRunSetup = tNTRunSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.tNTRunSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the spectators");
         defaultUser.sendMessage("§e  are teleported to.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.tNTRunSetup.getUser().toPlayer();
-        this.tNTRunSetup.getHotbar().a(0, () -> {
+        this.tNTRunSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.tNTRunSetup.getMap40().getPlayZone().a(location)) {
-                this.tNTRunSetup.getMap40().setSpectator(location);
-                this.tNTRunSetup.a(new TNTRunSetPlayerSpawnStep(this.tNTRunSetup));
+            if (this.tNTRunSetup.getMap().getPlayZone().contains(location)) {
+                this.tNTRunSetup.getMap().setSpectator(location);
+                this.tNTRunSetup.advanceStep(new TNTRunSetPlayerSpawnStep(this.tNTRunSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

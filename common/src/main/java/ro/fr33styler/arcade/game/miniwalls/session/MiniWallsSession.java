@@ -23,11 +23,11 @@ public class MiniWallsSession extends BaseSession {
 
    @Override
    public void addPlayer(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          MiniWallsGamer miniWallsGamer = new MiniWallsGamer(this.game, defaultUser);
-         this.game.getGamers().a(miniWallsGamer);
-         miniWallsGamer.a(this.game.getMessages().getStart());
-         miniWallsGamer.a(this.game.getMap().getLobby());
+         this.game.getGamers().add(miniWallsGamer);
+         miniWallsGamer.sendMessages(this.game.getMessages().getStart());
+         miniWallsGamer.teleport(this.game.getMap().getLobby());
          return miniWallsGamer;
       });
    }
@@ -41,7 +41,7 @@ public class MiniWallsSession extends BaseSession {
    public Result canSpectate(User user) {
       if (user.getGamer() instanceof MiniWallsGamer var2) {
          MiniWallsGame miniWallsGame = var2.getGame();
-         if (miniWallsGame.getPhase() != miniWallsGame.getPhaseLifecycle().getEnding() || !var2.g()) {
+         if (miniWallsGame.getPhase() != miniWallsGame.getPhaseLifecycle().getEnding() || !var2.isActiveSpectator()) {
             return new Result(false, miniWallsGame.getMessages().getJoinAlreadyInGame());
          }
       }
@@ -51,12 +51,12 @@ public class MiniWallsSession extends BaseSession {
 
    @Override
    public void addSpectator(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          MiniWallsGamer miniWallsGamer = new MiniWallsGamer(this.game, defaultUser);
-         this.game.getGamers().a(miniWallsGamer);
-         miniWallsGamer.a(this.game.getMap().getSpectator());
-         miniWallsGamer.b(true);
-         miniWallsGamer.getSpectatorOptions().e(true);
+         this.game.getGamers().add(miniWallsGamer);
+         miniWallsGamer.teleport(this.game.getMap().getSpectator());
+         miniWallsGamer.setSpectator(true);
+         miniWallsGamer.getSpectatorOptions().setExternal(true);
          this.game.getSpectatorTeam().addEntry(miniWallsGamer.getName());
          return miniWallsGamer;
       });
@@ -74,23 +74,23 @@ public class MiniWallsSession extends BaseSession {
 
    @Override
    public void addRejoin(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          MiniWallsGamer miniWallsGamer = new MiniWallsGamer(this.game, defaultUser);
-         this.game.getGamers().a(miniWallsGamer);
-         miniWallsGamer.a(this.game.getMap().getSpectator());
-         miniWallsGamer.a(true);
+         this.game.getGamers().add(miniWallsGamer);
+         miniWallsGamer.teleport(this.game.getMap().getSpectator());
+         miniWallsGamer.setTemporarySpectator(true);
 
-         for (int index = 0; index < this.game.getGamers4().length; index++) {
-            if (this.game.getGamers4()[index].getUUID().equals(user.getUUID())) {
-               this.game.getGamers4()[index] = miniWallsGamer;
+         for (int index = 0; index < this.game.getStandings().length; index++) {
+            if (this.game.getStandings()[index].getUUID().equals(user.getUUID())) {
+               this.game.getStandings()[index] = miniWallsGamer;
                break;
             }
          }
 
-         this.game.getManager().getSessions().e().remove(defaultUser.getUUID());
-         ((MiniWallsTeam)this.game.A().remove(defaultUser.getUUID())).a(miniWallsGamer);
-         miniWallsGamer.k(3);
-         miniWallsGamer.c(12);
+         this.game.getManager().getSessions().getRejoinGames().remove(defaultUser.getUUID());
+         ((MiniWallsTeam)this.game.getDisconnectedPlayers().remove(defaultUser.getUUID())).restoreTo(miniWallsGamer);
+         miniWallsGamer.populateKitHotbar(3);
+         miniWallsGamer.setRespawnTimer(12);
          return miniWallsGamer;
       });
    }

@@ -8,19 +8,19 @@ import java.util.Map;
 import org.bukkit.Location;
 
 public class LeaderboardGroup {
-   private final String a;
+   private final String id;
    private final Location location;
    private final DefaultEngine engine;
    private final Map<String, LeaderboardSource> map = new LinkedHashMap<>();
 
    public LeaderboardGroup(DefaultEngine engine2, String text, Location location2) {
-      this.a = text;
+      this.id = text;
       this.location = location2;
       this.engine = engine2;
    }
 
-   public String a() {
-      return this.a;
+   public String getId() {
+      return this.id;
    }
 
    public Location getLocation() {
@@ -35,7 +35,7 @@ public class LeaderboardGroup {
       return this.map;
    }
 
-   public void e() {
-      this.map.values().forEach(LeaderboardSource::d);
+   public void refresh() {
+      this.map.values().forEach(LeaderboardSource::refreshCache);
    }
 }

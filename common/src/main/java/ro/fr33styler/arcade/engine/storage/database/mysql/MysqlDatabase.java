@@ -14,28 +14,28 @@ import org.bukkit.Bukkit;
 public class MysqlDatabase extends SqlDatabase {
    public MysqlDatabase(DefaultEngine defaultEngine, MysqlSettings mysqlSettings, Properties properties) throws java.sql.SQLException {
       super(defaultEngine, DriverManager.getConnection("jdbc:mysql://" + mysqlSettings.getHost() + ":" + mysqlSettings.getPort() + "/" + mysqlSettings.getDatabase(), properties));
-      this.a("CREATE TABLE IF NOT EXISTS " + this.b() + "_id (id INT AUTO_INCREMENT PRIMARY KEY, uuid CHAR(36) UNIQUE, name VARCHAR(16));");
+      this.executeAsync("CREATE TABLE IF NOT EXISTS " + this.getTablePrefix() + "_id (id INT AUTO_INCREMENT PRIMARY KEY, uuid CHAR(36) UNIQUE, name VARCHAR(16));");
    }
 
    @Override
-   public void a() {
-      this.a("SELECT monthly, weekly FROM " + this.b() + "_time WHERE id = 1 LIMIT 1;", preparedStatement -> {
+   public void checkResetTimers() {
+      this.executeAsync("SELECT monthly, weekly FROM " + this.getTablePrefix() + "_time WHERE id = 1 LIMIT 1;", preparedStatement -> {
          try (ResultSet var2 = preparedStatement.executeQuery()) {
             if (var2.next()) {
-               this.e();
+               this.processExpiredTimers();
             } else {
-               this.d();
+               this.initializeTimers();
             }
          }
       });
    }
 
-   private void d() {
-      this.a("INSERT INTO " + this.b() + "_time VALUES (1, DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(NOW(), INTERVAL 1 MONTH));");
+   private void initializeTimers() {
+      this.executeAsync("INSERT INTO " + this.getTablePrefix() + "_time VALUES (1, DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(NOW(), INTERVAL 1 MONTH));");
    }
 
-   private void e() {
-      this.a("SELECT monthly FROM " + this.b() + "_time where monthly < (SELECT NOW()) LIMIT 1;", preparedStatement -> {
+   private void processExpiredTimers() {
+      this.executeAsync("SELECT monthly FROM " + this.getTablePrefix() + "_time where monthly < (SELECT NOW()) LIMIT 1;", preparedStatement -> {
          try (ResultSet var2 = preparedStatement.executeQuery()) {
             if (!var2.next()) {
                return;
@@ -43,13 +43,13 @@ public class MysqlDatabase extends SqlDatabase {
 
             Bukkit.getScheduler().runTask(this.engine.getPlugin(), () -> {
                for (AbstractGameManager abstractGameManager : this.engine.getGameManagerRegistry()) {
-                  abstractGameManager.getStorage().e().c();
+                  abstractGameManager.getStorage().getStatisticsRepository().clearMonthly();
                }
             });
-            this.a("UPDATE " + this.b() + "_time SET monthly = DATE_ADD(NOW(), INTERVAL 1 MONTH) WHERE id = 1;");
+            this.executeAsync("UPDATE " + this.getTablePrefix() + "_time SET monthly = DATE_ADD(NOW(), INTERVAL 1 MONTH) WHERE id = 1;");
          }
       });
-      this.a("SELECT weekly FROM " + this.b() + "_time where weekly < (SELECT NOW()) LIMIT 1;", preparedStatement2 -> {
+      this.executeAsync("SELECT weekly FROM " + this.getTablePrefix() + "_time where weekly < (SELECT NOW()) LIMIT 1;", preparedStatement2 -> {
          try (ResultSet var2 = preparedStatement2.executeQuery()) {
             if (!var2.next()) {
                return;
@@ -57,17 +57,17 @@ public class MysqlDatabase extends SqlDatabase {
 
             Bukkit.getScheduler().runTask(this.engine.getPlugin(), () -> {
                for (AbstractGameManager abstractGameManager2 : this.engine.getGameManagerRegistry()) {
-                  abstractGameManager2.getStorage().e().d();
+                  abstractGameManager2.getStorage().getStatisticsRepository().clearWeekly();
                }
             });
-            this.a("UPDATE " + this.b() + "_time SET weekly = DATE_ADD(NOW(), INTERVAL 7 DAY) WHERE id = 1;");
+            this.executeAsync("UPDATE " + this.getTablePrefix() + "_time SET weekly = DATE_ADD(NOW(), INTERVAL 7 DAY) WHERE id = 1;");
          }
       });
    }
 
-   private boolean c(String text) {
+   private boolean hasTable(String text) {
       MutableBoolean mutableBoolean = new MutableBoolean(false);
-      this.b("SHOW TABLES LIKE " + text + ";", preparedStatement -> {
+      this.executeSync("SHOW TABLES LIKE " + text + ";", preparedStatement -> {
          try (ResultSet var2x = preparedStatement.executeQuery()) {
             mutableBoolean.setValue(var2x.next());
          }
@@ -76,13 +76,13 @@ public class MysqlDatabase extends SqlDatabase {
    }
 
    @Override
-   public boolean a(String text, String text2) {
-      if (!this.c(text)) {
+   public boolean hasColumn(String text, String text2) {
+      if (!this.hasTable(text)) {
          return false;
       }
 
       MutableBoolean mutableBoolean = new MutableBoolean(false);
-      this.b("SHOW COLUMNS FROM " + text + " LIKE '" + text2 + "';", preparedStatement -> {
+      this.executeSync("SHOW COLUMNS FROM " + text + " LIKE '" + text2 + "';", preparedStatement -> {
          try (ResultSet var2x = preparedStatement.executeQuery()) {
             mutableBoolean.setValue(var2x.next());
          }

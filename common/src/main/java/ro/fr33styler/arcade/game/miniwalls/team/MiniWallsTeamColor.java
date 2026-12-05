@@ -20,14 +20,14 @@ public enum MiniWallsTeamColor {
    private final ArcadeColor arcadeColor;
    private final ChatColor chatColor;
    private final Color color;
-   private final Function<MiniWallsMessages, String> h;
-   private static final MiniWallsTeamColor[] i = values();
+   private final Function<MiniWallsMessages, String> displayNameResolver;
+   private static final MiniWallsTeamColor[] VALUES = values();
 
    MiniWallsTeamColor(ArcadeColor arcadeColor2, ChatColor chatColor2, Color color2, Function<MiniWallsMessages, String> function) {
       this.arcadeColor = arcadeColor2;
       this.chatColor = chatColor2;
       this.color = color2;
-      this.h = function;
+      this.displayNameResolver = function;
    }
 
    public ArcadeColor toArcadeColor() {
@@ -50,7 +50,7 @@ public enum MiniWallsTeamColor {
       return this.chatColor;
    }
 
-   public String a(MiniWallsMessages miniWallsMessages) {
-      return this.h.apply(miniWallsMessages);
+   public String getDisplayName(MiniWallsMessages miniWallsMessages) {
+      return this.displayNameResolver.apply(miniWallsMessages);
    }
 }

@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
 
 public class StoredLeaderboard extends LeaderboardSource {
    private final AbstractGameManager manager;
-   private final Function<GameLeaderboardSettings, String> b;
+   private final Function<GameLeaderboardSettings, String> tableNameResolver;
    private final Map<LeaderboardPeriod, LeaderboardEntry[]> map = new EnumMap<>(LeaderboardPeriod.class);
 
    public StoredLeaderboard(AbstractGameManager abstractGameManager, GameLeaderboardSettings gameLeaderboardSettings, String text) {
@@ -23,11 +23,11 @@ public class StoredLeaderboard extends LeaderboardSource {
    public StoredLeaderboard(AbstractGameManager manager2, GameLeaderboardSettings gameLeaderboardSettings, Function<GameLeaderboardSettings, String> function) {
       super(gameLeaderboardSettings);
       this.manager = manager2;
-      this.b = function;
-      this.e();
+      this.tableNameResolver = function;
+      this.initializePlaceholders();
    }
 
-   private void e() {
+   private void initializePlaceholders() {
       for (LeaderboardPeriod leaderboardPeriod : LeaderboardPeriod.values()) {
          LeaderboardEntry[] leaderboardEntrys = new LeaderboardEntry[10];
 
@@ -40,31 +40,31 @@ public class StoredLeaderboard extends LeaderboardSource {
    }
 
    @Override
-   public String c() {
+   public String getModeTitle() {
       return this.manager.getLeaderboardTitles().isEmpty() ? this.manager.getMessages().getDisplayName() : (String)((Supplier)this.manager.getLeaderboardTitles().get(this.getSettings().getMode())).get();
    }
 
    @Override
-   public String b() {
+   public String getSourceTitle() {
       return (String)((Supplier)this.manager.getLeaderboardSources().get(this.getSettings().getColumn())).get();
    }
 
    @Override
-   public LeaderboardEntry[] a(LeaderboardPeriod leaderboardPeriod) {
+   public LeaderboardEntry[] getTopEntries(LeaderboardPeriod leaderboardPeriod) {
       return this.map.get(leaderboardPeriod);
    }
 
    @Override
-   public void a(Player player, LeaderboardPeriod leaderboardPeriod, BiConsumer<LeaderboardEntry, Integer> biConsumer) {
-      String text = this.b.apply(this.getSettings()) + leaderboardPeriod.a();
-      this.manager.getStorage().e().a(player, text, this.getSettings().getColumn(), biConsumer);
+   public void fetchPlayerRank(Player player, LeaderboardPeriod leaderboardPeriod, BiConsumer<LeaderboardEntry, Integer> biConsumer) {
+      String text = this.tableNameResolver.apply(this.getSettings()) + leaderboardPeriod.getTableSuffix();
+      this.manager.getStorage().getStatisticsRepository().fetchPlayerRank(player, text, this.getSettings().getColumn(), biConsumer);
    }
 
    @Override
-   public void d() {
+   public void refreshCache() {
       for (LeaderboardPeriod leaderboardPeriod : LeaderboardPeriod.values()) {
-         String text = this.b.apply(this.getSettings()) + leaderboardPeriod.a();
-         this.manager.getStorage().e().a(text, this.getSettings().getColumn(), leaderboardEntrys -> this.map.put(leaderboardPeriod, leaderboardEntrys));
+         String text = this.tableNameResolver.apply(this.getSettings()) + leaderboardPeriod.getTableSuffix();
+         this.manager.getStorage().getStatisticsRepository().fetchTopEntries(text, this.getSettings().getColumn(), leaderboardEntrys -> this.map.put(leaderboardPeriod, leaderboardEntrys));
       }
    }
 }

@@ -9,7 +9,7 @@ public class TempleRunConfiguration {
    private final TempleRunRewards rewards = new TempleRunRewards();
    private final TempleRunSettings settings = new TempleRunSettings();
 
-   public void a(ConfigManager configManager, File file) {
+   public void load(ConfigManager configManager, File file) {
       configManager.tryLoad(this.rewards, new File(file, "reward.yml"));
       configManager.tryLoad(this.settings, new File(file, "settings.yml"));
    }

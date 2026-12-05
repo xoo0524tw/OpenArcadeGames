@@ -25,7 +25,7 @@ public class GameStatisticsCommand extends BaseCommandExecutor {
          sender.sendMessage(this.manager.getMessages().getStatisticsNotFound());
       } else {
          for (Text text2 : this.manager.getMessages().getStatisticsView()) {
-            sender.sendMessage(text2.a(baseGameStatistics));
+            sender.sendMessage(text2.render(baseGameStatistics));
          }
       }
    }

@@ -12,20 +12,20 @@ import ro.fr33styler.arcade.game.templerun.statistics.storage.TempleRunStatistic
 
 public class TempleRunStorage extends GameStorage {
    private final GameMapStorage<TempleRunMap> storage;
-   private final NpcStorage storage2;
-   private final SignStorage storage3;
+   private final NpcStorage npcStorage;
+   private final SignStorage signStorage;
    private final TempleRunStatisticsRepository templeRunStatisticsRepository;
-   private final LeaderboardStorage storage4;
-   private final GameTemplateStorage<TempleRunMap> storage5;
+   private final LeaderboardStorage leaderboardStorage;
+   private final GameTemplateStorage<TempleRunMap> templateStorage;
 
    public TempleRunStorage(TempleRunManager templeRunManager) {
       super(templeRunManager);
       this.storage = new GameMapStorage(templeRunManager.getConfigManager(), this.file, TempleRunMap::new);
-      this.storage2 = new NpcStorage(templeRunManager.getConfigManager(), this.file);
-      this.storage3 = new SignStorage(templeRunManager.getConfigManager(), this.file);
+      this.npcStorage = new NpcStorage(templeRunManager.getConfigManager(), this.file);
+      this.signStorage = new SignStorage(templeRunManager.getConfigManager(), this.file);
       this.templeRunStatisticsRepository = new TempleRunStatisticsRepository(templeRunManager.getEngine());
-      this.storage4 = new LeaderboardStorage(templeRunManager.getConfigManager(), this.file);
-      this.storage5 = new GameTemplateStorage(templeRunManager.getConfigManager(), this.file, TempleRunMap::new);
+      this.leaderboardStorage = new LeaderboardStorage(templeRunManager.getConfigManager(), this.file);
+      this.templateStorage = new GameTemplateStorage(templeRunManager.getConfigManager(), this.file, TempleRunMap::new);
    }
 
    @Override
@@ -34,26 +34,26 @@ public class TempleRunStorage extends GameStorage {
    }
 
    @Override
-   public NpcStorage getStorage2() {
-      return this.storage2;
+   public NpcStorage getNpcStorage() {
+      return this.npcStorage;
    }
 
    @Override
-   public SignStorage getStorage3() {
-      return this.storage3;
+   public SignStorage getSignStorage() {
+      return this.signStorage;
    }
 
-   public TempleRunStatisticsRepository e() {
+   public TempleRunStatisticsRepository getStatisticsRepository() {
       return this.templeRunStatisticsRepository;
    }
 
    @Override
-   public LeaderboardStorage getStorage4() {
-      return this.storage4;
+   public LeaderboardStorage getLeaderboardStorage() {
+      return this.leaderboardStorage;
    }
 
    @Override
-   public GameTemplateStorage<TempleRunMap> getStorage5() {
-      return this.storage5;
+   public GameTemplateStorage<TempleRunMap> getTemplateStorage() {
+      return this.templateStorage;
    }
 }

@@ -16,7 +16,7 @@ public class TempleRunAddCoinSpawnStep implements ClickSetupStep {
         this.templeRunSetup = templeRunSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.templeRunSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the coins");
         defaultUser.sendMessage("§e  spawn at. If you made a mistake click the");
@@ -24,21 +24,21 @@ public class TempleRunAddCoinSpawnStep implements ClickSetupStep {
         defaultUser.sendMessage("§e  yellow dye to continue.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.templeRunSetup.getUser().toPlayer();
-        this.templeRunSetup.getHotbar().a(0, () -> {
+        this.templeRunSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.templeRunSetup.getMap39().getPlayZone().a(location)) {
-                this.templeRunSetup.getMap39().getCoinLocations().add(location);
-                player.sendMessage("§eDrop location added. §8(§b" + this.templeRunSetup.getMap39().getCoinLocations().size() + "§8)");
+            if (this.templeRunSetup.getMap().getPlayZone().contains(location)) {
+                this.templeRunSetup.getMap().getCoinLocations().add(location);
+                player.sendMessage("§eDrop location added. §8(§b" + this.templeRunSetup.getMap().getCoinLocations().size() + "§8)");
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lAdd coin").build());
-        this.templeRunSetup.getHotbar().a(1, () -> {
-            this.templeRunSetup.getMap39().getCoinLocations().clear();
+        this.templeRunSetup.getHotbar().setSlot(1, () -> {
+            this.templeRunSetup.getMap().getCoinLocations().clear();
             player.sendMessage("§eCoin spawns have been reset!");
         }, new ItemBuilder(ArcadeMaterial.RED_DYE).setDisplayName("§c§lReset coin spawns").build());
-        this.templeRunSetup.getHotbar().a(2, () -> this.templeRunSetup.a(new TempleRunSetFinishZoneStep(this.templeRunSetup)), new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§e§lGo to the next step").build());
+        this.templeRunSetup.getHotbar().setSlot(2, () -> this.templeRunSetup.advanceStep(new TempleRunSetFinishZoneStep(this.templeRunSetup)), new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§e§lGo to the next step").build());
     }
 }

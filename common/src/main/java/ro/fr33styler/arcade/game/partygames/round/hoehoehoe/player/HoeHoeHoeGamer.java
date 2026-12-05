@@ -25,13 +25,13 @@ public class HoeHoeHoeGamer extends PartyRoundGamer implements Context {
       if (text.equals("color")) {
          return (this.teamColor == null ? ChatColor.GOLD : this.teamColor.getChatColor()).toString();
       } else if (text.equals("color_name")) {
-         return this.teamColor == null ? this.messages.getColorSpectator() : this.teamColor.a(this.messages);
+         return this.teamColor == null ? this.messages.getColorSpectator() : this.teamColor.getDisplayName(this.messages);
       } else {
          return null;
       }
    }
 
    @Override
-   public void a(PartyGamesGamer partyGamesGamer) {
+   public void awardSurvivalPoints(PartyGamesGamer partyGamesGamer) {
    }
 }

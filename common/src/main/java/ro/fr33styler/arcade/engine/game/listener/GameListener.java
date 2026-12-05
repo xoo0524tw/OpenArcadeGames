@@ -39,7 +39,7 @@ public class GameListener implements Listener {
       this.manager = manager2;
    }
 
-   protected <T extends BaseGamer> T a(Entity entity, Class<T> clazz) {
+   protected <T extends BaseGamer> T getActiveGamer(Entity entity, Class<T> clazz) {
       DefaultUser defaultUser = (DefaultUser)this.manager.getEngine().getUsers().a(entity);
       if (defaultUser != null && defaultUser.isInGame()) {
          Game game = defaultUser.getGame();
@@ -55,46 +55,46 @@ public class GameListener implements Listener {
    }
 
    @EventHandler
-   public void a(PlayerJoinEvent event) {
+   public void onPlayerJoin(PlayerJoinEvent event) {
       this.manager.loadPlayerData(event.getPlayer());
    }
 
    @EventHandler(priority = EventPriority.HIGHEST)
-   public void a(PlayerQuitEvent event) {
+   public void onPlayerQuit(PlayerQuitEvent event) {
       this.manager.unloadPlayerData(event.getPlayer().getUniqueId());
    }
 
    @EventHandler
-   public void a(GameJoinEvent event) {
+   public void onGameJoin(GameJoinEvent event) {
       Game game = event.getGame();
       if (game.getManager() == this.manager && event.getGamer() instanceof BaseGamer var3) {
          if (game.getPhase() instanceof CountdownPhase var6) {
-            var6.a(var3);
+            var6.onJoin(var3);
          }
 
          BaseGameStatistics baseGameStatistics = this.manager.getData(var3.getUUID());
-         if (baseGameStatistics != null && baseGameStatistics.a()) {
-            var3.a(baseGameStatistics.getMap());
+         if (baseGameStatistics != null && baseGameStatistics.isLoaded()) {
+            var3.loadProperties(baseGameStatistics.getMap());
          }
       }
    }
 
    @EventHandler
-   public void a(GameLeaveEvent event) {
+   public void onGameLeave(GameLeaveEvent event) {
       Game game = event.getGame();
       if (game.getManager() == this.manager && event.getGamer() instanceof BaseGamer var3 && game.getPhase() instanceof CountdownPhase var4) {
-         var4.b(var3);
+         var4.onLeave(var3);
       }
    }
 
    @EventHandler
-   public void a(PlayerInteractAtEntityEvent event) {
+   public void onPlayerInteractAtEntity(PlayerInteractAtEntityEvent event) {
       Player player = event.getPlayer();
-      BaseGamer baseGamer = this.a(player, BaseGamer.class);
-      if (baseGamer != null && baseGamer.g()) {
+      BaseGamer baseGamer = this.getActiveGamer(player, BaseGamer.class);
+      if (baseGamer != null && baseGamer.isActiveSpectator()) {
          AbstractGame abstractGame = baseGamer.getGame();
          BaseGamer baseGamer2 = (BaseGamer)abstractGame.getGamers().a(event.getRightClicked());
-         if (baseGamer2 != null && !baseGamer2.f()) {
+         if (baseGamer2 != null && !baseGamer2.isSpectator()) {
             baseGamer.getSpectatorOptions().setPlayer(baseGamer2.toPlayer());
             player.setGameMode(GameMode.SPECTATOR);
             player.setSpectatorTarget(baseGamer2.toPlayer());
@@ -103,10 +103,10 @@ public class GameListener implements Listener {
    }
 
    @EventHandler
-   public void a(PlayerToggleSneakEvent event) {
+   public void onPlayerToggleSneak(PlayerToggleSneakEvent event) {
       Player player = event.getPlayer();
-      BaseGamer baseGamer = this.a(player, BaseGamer.class);
-      if (baseGamer != null && event.isSneaking() && player.getSpectatorTarget() != null && baseGamer.f()) {
+      BaseGamer baseGamer = this.getActiveGamer(player, BaseGamer.class);
+      if (baseGamer != null && event.isSneaking() && player.getSpectatorTarget() != null && baseGamer.isSpectator()) {
          player.setGameMode(GameMode.SURVIVAL);
          player.setAllowFlight(true);
          player.setFlying(true);
@@ -115,9 +115,9 @@ public class GameListener implements Listener {
    }
 
    @EventHandler(priority = EventPriority.HIGH)
-   public void a(AsyncPlayerChatEvent event) {
+   public void onAsyncPlayerChat(AsyncPlayerChatEvent event) {
       Player player = event.getPlayer();
-      BaseGamer baseGamer = this.a(player, BaseGamer.class);
+      BaseGamer baseGamer = this.getActiveGamer(player, BaseGamer.class);
       if (baseGamer != null && baseGamer.getGame().getSettings().isChatPrivate() && !event.isCancelled()) {
          if (baseGamer.getGame().getPhase() != baseGamer.getGame().getPhaseLifecycle().getPlaying()) {
             return;
@@ -126,27 +126,27 @@ public class GameListener implements Listener {
          event.setCancelled(true);
          Bukkit.getScheduler().runTask(this.manager.getEngine().getPlugin(), () -> {
             AbstractGame abstractGame = baseGamer.getGame();
-            Context context = Contexts.a(baseGamer, var1xx -> var1xx.equals("message") ? event.getMessage() : null);
-            if (baseGamer.g()) {
-               String text = abstractGame.getMessages().getChatInGameSpectator().a(context);
+            Context context = Contexts.withVariables(baseGamer, var1xx -> var1xx.equals("message") ? event.getMessage() : null);
+            if (baseGamer.isActiveSpectator()) {
+               String text = abstractGame.getMessages().getChatInGameSpectator().render(context);
                if (abstractGame.getEngine().hasPlaceholderResolver()) {
-                  text = abstractGame.getEngine().getPlaceholderResolver().a(player, text);
+                  text = abstractGame.getEngine().getPlaceholderResolver().resolve(player, text);
                }
 
                for (BaseGamer baseGamer2 : abstractGame.getGamers()) {
-                  if (baseGamer2.g()) {
+                  if (baseGamer2.isActiveSpectator()) {
                      baseGamer2.sendMessage(text);
                   }
                }
 
                Bukkit.getConsoleSender().sendMessage(text);
             } else {
-               String text2 = abstractGame.getMessages().getChatInGame().a(context);
+               String text2 = abstractGame.getMessages().getChatInGame().render(context);
                if (abstractGame.getEngine().hasPlaceholderResolver()) {
-                  text2 = abstractGame.getEngine().getPlaceholderResolver().a(player, text2);
+                  text2 = abstractGame.getEngine().getPlaceholderResolver().resolve(player, text2);
                }
 
-               abstractGame.getGamers().a(text2);
+               abstractGame.getGamers().broadcast(text2);
                Bukkit.getConsoleSender().sendMessage(text2);
             }
          });
@@ -154,7 +154,7 @@ public class GameListener implements Listener {
    }
 
    @EventHandler
-   public void a(SignChangeEvent event) {
+   public void onSignChange(SignChangeEvent event) {
       Player player = event.getPlayer();
       String text = event.getLine(0);
       if (text != null && text.length() > 2) {
@@ -165,16 +165,16 @@ public class GameListener implements Listener {
             event.setCancelled(true);
             if ("QuickJoin".equals(text2)) {
                this.manager.createQuickJoinSign(block);
-               this.manager.getStorage().getStorage3().getQuickJoinSigns().add(event.getBlock());
-               this.manager.getStorage().getStorage3().d();
+               this.manager.getStorage().getSignStorage().getQuickJoinSigns().add(event.getBlock());
+               this.manager.getStorage().getSignStorage().save();
                player.sendMessage("§aThe sign has been added!");
             } else {
                Session session = this.manager.getSessions().getSession(text2);
                if (session == null) {
                   player.sendMessage("§cThe game doesn't exists.");
                } else if (VersionAdapters.get().isWallSign(block)) {
-                  this.manager.getStorage().getStorage3().a(block, text2);
-                  this.manager.getStorage().getStorage3().d();
+                  this.manager.getStorage().getSignStorage().addSign(block, text2);
+                  this.manager.getStorage().getSignStorage().save();
                   this.manager.createJoinSign(block, text2);
                   player.sendMessage("§aThe sign has been added!");
                } else {
@@ -186,14 +186,14 @@ public class GameListener implements Listener {
    }
 
    @EventHandler
-   public void a(BlockBreakEvent event) {
+   public void onBlockBreak(BlockBreakEvent event) {
       Player player = event.getPlayer();
       if (player.hasPermission(this.manager.getId() + ".admin")) {
          Block block = event.getBlock();
-         SignStorage signStorage = this.manager.getStorage().getStorage3();
-         if (signStorage.a(block) || signStorage.getQuickJoinSigns().remove(block)) {
-            this.manager.getEngine().getDisplayManager().b(block);
-            signStorage.d();
+         SignStorage signStorage = this.manager.getStorage().getSignStorage();
+         if (signStorage.removeSign(block) || signStorage.getQuickJoinSigns().remove(block)) {
+            this.manager.getEngine().getDisplayManager().removeCommandSign(block);
+            signStorage.save();
             player.sendMessage("§aThe sign has been removed!");
          }
       }

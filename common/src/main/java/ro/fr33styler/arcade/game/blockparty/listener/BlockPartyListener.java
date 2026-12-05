@@ -30,20 +30,20 @@ public class BlockPartyListener extends GameListener {
    }
 
    @EventHandler
-   public void a(PlayerMoveEvent event) {
+   public void onPlayerMove(PlayerMoveEvent event) {
       Location location = event.getTo();
       Player player = event.getPlayer();
-      BlockPartyGamer blockPartyGamer = this.a(player, BlockPartyGamer.class);
-      if (blockPartyGamer != null && location != null && !Locations.a(event.getFrom(), location)) {
+      BlockPartyGamer blockPartyGamer = this.getActiveGamer(player, BlockPartyGamer.class);
+      if (blockPartyGamer != null && location != null && !Locations.isSameBlock(event.getFrom(), location)) {
          BlockPartyGame blockPartyGame = blockPartyGamer.getGame();
-         if (blockPartyGamer.f()) {
-            if (!blockPartyGame.getMap().getPlayZone().a(location)) {
+         if (blockPartyGamer.isSpectator()) {
+            if (!blockPartyGame.getMap().getPlayZone().contains(location)) {
                player.setFlying(true);
-               blockPartyGamer.a(blockPartyGame.getMap().getSpectator());
+               blockPartyGamer.teleport(blockPartyGame.getMap().getSpectator());
             }
          } else if (!blockPartyGame.isFloorCleared() && !blockPartyGame.isDancingActive()) {
-            if (blockPartyGame.getMap().getFloorZone().b().getY() > player.getLocation().getY() + 10.0) {
-               blockPartyGamer.r();
+            if (blockPartyGame.getMap().getFloorZone().getMin().getY() > player.getLocation().getY() + 10.0) {
+               blockPartyGamer.eliminate();
                blockPartyGame.checkEndCondition();
             }
          } else if (player.hasPotionEffect(PotionEffectType.JUMP) && location.getY() > event.getFrom().getY()) {
@@ -53,27 +53,27 @@ public class BlockPartyListener extends GameListener {
    }
 
    @EventHandler
-   public void a(PlayerTeleportEvent event) {
+   public void onPlayerTeleport(PlayerTeleportEvent event) {
       if (event.getCause() == TeleportCause.ENDER_PEARL) {
-         BlockPartyGamer blockPartyGamer = this.a(event.getPlayer(), BlockPartyGamer.class);
-         if (blockPartyGamer == null || blockPartyGamer.f()) {
+         BlockPartyGamer blockPartyGamer = this.getActiveGamer(event.getPlayer(), BlockPartyGamer.class);
+         if (blockPartyGamer == null || blockPartyGamer.isSpectator()) {
             return;
          }
 
          Location location = event.getTo();
-         if (location != null && !blockPartyGamer.getGame().getMap().getFloorZone().a(location, 3)) {
+         if (location != null && !blockPartyGamer.getGame().getMap().getFloorZone().contains(location, 3)) {
             event.setCancelled(true);
          }
       }
    }
 
    @EventHandler
-   public void a(PlayerInteractEvent event) {
+   public void onPlayerInteract(PlayerInteractEvent event) {
       Player player = event.getPlayer();
-      BlockPartyGamer blockPartyGamer = this.a(player, BlockPartyGamer.class);
-      if (blockPartyGamer != null && !blockPartyGamer.f()) {
+      BlockPartyGamer blockPartyGamer = this.getActiveGamer(player, BlockPartyGamer.class);
+      if (blockPartyGamer != null && !blockPartyGamer.isSpectator()) {
          BlockPartyGame blockPartyGame = blockPartyGamer.getGame();
-         if (EngineUtils.b(event.getAction())) {
+         if (EngineUtils.isRightClick(event.getAction())) {
             ItemStack item = event.getItem();
             if (item == null) {
                return;
@@ -81,18 +81,18 @@ public class BlockPartyListener extends GameListener {
 
             if (item.getType() == Material.ENDER_PEARL) {
                player.launchProjectile(EnderPearl.class);
-               Players.a(blockPartyGame.getEngine().getPlatform(), player, event);
+               Players.consumeHeldItem(blockPartyGame.getEngine().getPlatform(), player, event);
             } else if (item.getType() == Material.FEATHER) {
                player.setVelocity(player.getEyeLocation().getDirection().multiply(2));
-               Players.a(blockPartyGame.getEngine().getPlatform(), player, event);
+               Players.consumeHeldItem(blockPartyGame.getEngine().getPlatform(), player, event);
             }
          }
 
          if (VersionAdapters.get().isMainHandInteract(blockPartyGame.getEngine().getPlatform(), event) && event.getAction() == Action.LEFT_CLICK_BLOCK) {
             Block block = event.getClickedBlock();
             if (blockPartyGame.getBlockHologram() != null && blockPartyGame.getBlockHologram().block().equals(block)) {
-               blockPartyGamer.s();
-               blockPartyGamer.d(blockPartyGamer.n() + 1);
+               blockPartyGamer.activatePowerUpBlock();
+               blockPartyGamer.setPowerUpsUsed(blockPartyGamer.getPowerUpsUsed() + 1);
                VersionAdapters.get().spawnParticle(block.getWorld(), ArcadeParticle.LAVA, block.getLocation(), 50, 2.0, 5.0, 2.0, 0.0);
             }
          }

@@ -5,37 +5,37 @@ import ro.fr33styler.arcade.api.engine.game.phase.PhaseType;
 import ro.fr33styler.arcade.api.engine.game.session.Status;
 
 public class RemoteSessionStatus implements Status {
-   private int a;
-   private int b;
-   private String c;
+   private int players;
+   private int maximumPlayers;
+   private String name;
    private List<String> list;
-   private String e;
+   private String phaseName;
    private PhaseType phaseType;
-   private String g;
-   private boolean h;
+   private String mode;
+   private boolean unlisted;
 
    public int players() {
-      return this.a;
+      return this.players;
    }
 
-   public void a(int index) {
-      this.a = index;
+   public void setPlayers(int index) {
+      this.players = index;
    }
 
    public int maximumPlayers() {
-      return this.b;
+      return this.maximumPlayers;
    }
 
-   public void b(int index) {
-      this.b = index;
+   public void setMaximumPlayers(int index) {
+      this.maximumPlayers = index;
    }
 
    public String name() {
-      return this.c;
+      return this.name;
    }
 
-   public void a(String text) {
-      this.c = text;
+   public void setName(String text) {
+      this.name = text;
    }
 
    public List<String> playersNames() {
@@ -47,11 +47,11 @@ public class RemoteSessionStatus implements Status {
    }
 
    public String phaseName() {
-      return this.e;
+      return this.phaseName;
    }
 
-   public void b(String text) {
-      this.e = text;
+   public void setPhaseName(String text) {
+      this.phaseName = text;
    }
 
    public PhaseType phaseType() {
@@ -63,18 +63,18 @@ public class RemoteSessionStatus implements Status {
    }
 
    public String mode() {
-      return this.g;
+      return this.mode;
    }
 
    public boolean isUnlisted() {
-      return this.h;
+      return this.unlisted;
    }
 
-   public void a(boolean flag) {
-      this.h = flag;
+   public void setUnlisted(boolean flag) {
+      this.unlisted = flag;
    }
 
-   public void c(String text) {
-      this.g = text;
+   public void setMode(String text) {
+      this.mode = text;
    }
 }

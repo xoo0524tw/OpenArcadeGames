@@ -22,11 +22,11 @@ public class TNTTagSession extends BaseSession {
 
    @Override
    public void addPlayer(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          TNTTagGamer tNTTagGamer = new TNTTagGamer(this.game, defaultUser);
-         this.game.getGamers().a(tNTTagGamer);
-         tNTTagGamer.a(this.game.getMessages().getStart());
-         tNTTagGamer.a(this.game.getMap().getLobby());
+         this.game.getGamers().add(tNTTagGamer);
+         tNTTagGamer.sendMessages(this.game.getMessages().getStart());
+         tNTTagGamer.teleport(this.game.getMap().getLobby());
          return tNTTagGamer;
       });
    }
@@ -40,7 +40,7 @@ public class TNTTagSession extends BaseSession {
    public Result canSpectate(User user) {
       if (user.getGamer() instanceof TNTTagGamer var2) {
          TNTTagGame tNTTagGame = var2.getGame();
-         if (tNTTagGame.getPhase() != tNTTagGame.getPhaseLifecycle().getEnding() || !var2.g()) {
+         if (tNTTagGame.getPhase() != tNTTagGame.getPhaseLifecycle().getEnding() || !var2.isActiveSpectator()) {
             return new Result(false, tNTTagGame.getMessages().getJoinAlreadyInGame());
          }
       }
@@ -50,12 +50,12 @@ public class TNTTagSession extends BaseSession {
 
    @Override
    public void addSpectator(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          TNTTagGamer tNTTagGamer = new TNTTagGamer(this.game, defaultUser);
-         this.game.getGamers().a(tNTTagGamer);
-         tNTTagGamer.a(this.game.getMap().getSpectator());
-         tNTTagGamer.b(true);
-         tNTTagGamer.getSpectatorOptions().e(true);
+         this.game.getGamers().add(tNTTagGamer);
+         tNTTagGamer.teleport(this.game.getMap().getSpectator());
+         tNTTagGamer.setSpectator(true);
+         tNTTagGamer.getSpectatorOptions().setExternal(true);
          this.game.getSpectatorTeam().addEntry(tNTTagGamer.getName());
          return tNTTagGamer;
       });

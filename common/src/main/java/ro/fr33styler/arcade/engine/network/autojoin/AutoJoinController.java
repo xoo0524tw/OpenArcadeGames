@@ -18,11 +18,11 @@ public class AutoJoinController implements NetworkFeature {
       this.settings = settings2;
    }
 
-   Session c() {
-      return this.manager.getEngine().getGameManagerRegistry().newGameSearcher().get(EngineUtils.b, List.of());
+   Session findAvailableSession() {
+      return this.manager.getEngine().getGameManagerRegistry().newGameSearcher().get(EngineUtils.ZERO_UUID, List.of());
    }
 
-   public DefaultEngine d() {
+   public DefaultEngine getEngine() {
       return this.manager.getEngine();
    }
 
@@ -34,12 +34,12 @@ public class AutoJoinController implements NetworkFeature {
       return this.manager;
    }
 
-   public void a() {
-      this.manager.f();
+   public void enable() {
+      this.manager.kickOnlinePlayers();
       this.manager.getEngine().getAddonManager().registerListener(this.listener);
    }
 
-   public void b() {
+   public void disable() {
       this.manager.getEngine().getAddonManager().unregisterListener(this.listener);
    }
 }

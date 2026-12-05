@@ -30,92 +30,92 @@ public class PropHuntPlayingPhase implements Phase {
    }
 
    public void start() {
-      this.game.a(this.game.getSettings().getTimeDuration());
-      this.game.setGamers((PropHuntGamer[])this.game.getGamers().a(new PropHuntGamer[this.game.getGamers().size()]));
-      this.game.getMap().getPlayZone().b(chunk -> VersionAdapters.get().loadArenaChunk(this.game.getEngine().getPlugin(), chunk));
+      this.game.setTimeLeft(this.game.getSettings().getTimeDuration());
+      this.game.setGamers((PropHuntGamer[])this.game.getGamers().toArray(new PropHuntGamer[this.game.getGamers().size()]));
+      this.game.getMap().getPlayZone().forEachChunk(chunk -> VersionAdapters.get().loadArenaChunk(this.game.getEngine().getPlugin(), chunk));
 
       for (Location location : this.game.getMap().getToolSpawns()) {
-         ItemBuilder itemBuilder = new ItemBuilder((Material)Randoms.a(this.game.getSettings().getToolsMaterial()));
+         ItemBuilder itemBuilder = new ItemBuilder((Material)Randoms.pickRandom(this.game.getSettings().getToolsMaterial()));
          if (this.game.getSettings().getPropToolCustomModelData() > 0) {
             itemBuilder.setCustomModelData(this.game.getSettings().getPropToolCustomModelData());
          }
 
          PropHuntProp propHuntProp = this.game.getManager().getPropHuntPropFactory().createProp(PropHuntPropType.TOOL, itemBuilder.build(), location);
-         this.game.s().put(propHuntProp.getUniqueId(), propHuntProp);
+         this.game.getProps().put(propHuntProp.getUniqueId(), propHuntProp);
       }
 
       for (Location location2 : this.game.getMap().getBlockSpawns()) {
-         Material material = (Material)Randoms.a(this.game.getSettings().getBlocksMaterial());
+         Material material = (Material)Randoms.pickRandom(this.game.getSettings().getBlocksMaterial());
          ItemBuilder itemBuilder2 = new ItemBuilder(material);
          if (this.game.getSettings().getPropBlockCustomModelData() > 0) {
             itemBuilder2.setCustomModelData(this.game.getSettings().getPropBlockCustomModelData());
          }
 
          PropHuntProp propHuntProp2 = this.game.getManager().getPropHuntPropFactory().createProp(material == Material.TNT ? PropHuntPropType.TNT : PropHuntPropType.BLOCK, itemBuilder2.build(), location2);
-         this.game.s().put(propHuntProp2.getUniqueId(), propHuntProp2);
+         this.game.getProps().put(propHuntProp2.getUniqueId(), propHuntProp2);
       }
 
-      List<PropHuntGamer> list = this.game.getGamers().d();
-      PropHuntGamer propHuntGamer = (PropHuntGamer)Randoms.a(list);
-      this.a(propHuntGamer);
-      ArrayDeque arrayDeque = new ArrayDeque(this.game.s().values());
+      List<PropHuntGamer> list = this.game.getGamers().toList();
+      PropHuntGamer propHuntGamer = (PropHuntGamer)Randoms.pickRandom(list);
+      this.assignSeeker(propHuntGamer);
+      ArrayDeque arrayDeque = new ArrayDeque(this.game.getProps().values());
 
       for (PropHuntGamer propHuntGamer2 : list) {
          if (propHuntGamer != propHuntGamer2 && !arrayDeque.isEmpty()) {
-            this.a(propHuntGamer2, (PropHuntProp)arrayDeque.poll());
+            this.assignHider(propHuntGamer2, (PropHuntProp)arrayDeque.poll());
          }
       }
 
-      for (PropHuntGamer propHuntGamer3 : this.game.getTeam4().getList()) {
+      for (PropHuntGamer propHuntGamer3 : this.game.getHiderTeam().getList()) {
          DefaultEngine defaultEngine = this.game.getManager().getEngine();
-         PlayerVisibility.b(this.game.getEngine().getPlugin(), propHuntGamer3.toPlayer(), this.game.getGamers());
-         this.game.getTeam4().getScoreboardTeam().sendPacket(defaultEngine.getPlatform(), propHuntGamer3.toPlayer(), "§a", "", TeamVisibility.ALWAYS);
+         PlayerVisibility.hideFromRegistry(this.game.getEngine().getPlugin(), propHuntGamer3.toPlayer(), this.game.getGamers());
+         this.game.getHiderTeam().getScoreboardTeam().sendPacket(defaultEngine.getPlatform(), propHuntGamer3.toPlayer(), "§a", "", TeamVisibility.ALWAYS);
       }
    }
 
-   private void a(PropHuntGamer propHuntGamer) {
+   private void assignSeeker(PropHuntGamer propHuntGamer) {
       Player player = propHuntGamer.toPlayer();
-      propHuntGamer.setTeam(this.game.getTeam2());
-      this.game.getTeam2().getList().add(propHuntGamer);
-      this.game.getTeam2().getScoreboardTeam().addEntry(player.getName());
-      propHuntGamer.e(this.game.getSettings().getGracePeriod());
-      propHuntGamer.a(this.game.getMap().getSeekerGraceSpawn());
+      propHuntGamer.setTeam(this.game.getSeekerTeam());
+      this.game.getSeekerTeam().getList().add(propHuntGamer);
+      this.game.getSeekerTeam().getScoreboardTeam().addEntry(player.getName());
+      propHuntGamer.setGracePeriod(this.game.getSettings().getGracePeriod());
+      propHuntGamer.teleport(this.game.getMap().getSeekerGraceSpawn());
       VersionAdapters.get().setMaxHealth(player, 20.0);
       player.setHealth(20.0);
       player.setGameMode(GameMode.SURVIVAL);
       this.game.getManager().getEngine().getPlatform().sendHealthUpdate(player);
-      propHuntGamer.z();
-      propHuntGamer.a(this.game.getMessages().getSeekerStart());
-      propHuntGamer.sendTitle(this.game.getMessages().getTitleSeekerStart(), this.game.getMessages().getSubtitleSeekerStart().a(propHuntGamer), 0, 40, 0);
+      propHuntGamer.giveSeekerKit();
+      propHuntGamer.sendMessages(this.game.getMessages().getSeekerStart());
+      propHuntGamer.sendTitle(this.game.getMessages().getTitleSeekerStart(), this.game.getMessages().getSubtitleSeekerStart().render(propHuntGamer), 0, 40, 0);
       propHuntGamer.playSound(ArcadeSound.NOTE_PLING, 1.0F, 2.0F);
    }
 
-   private void a(PropHuntGamer propHuntGamer, PropHuntProp propHuntProp) {
+   private void assignHider(PropHuntGamer propHuntGamer, PropHuntProp propHuntProp) {
       Player player = propHuntGamer.toPlayer();
-      propHuntGamer.setTeam(this.game.getTeam4());
-      this.game.getTeam4().getList().add(propHuntGamer);
-      this.game.getTeam4().getScoreboardTeam().addEntry(player.getName());
-      propHuntGamer.a(propHuntProp.getLocation());
+      propHuntGamer.setTeam(this.game.getHiderTeam());
+      this.game.getHiderTeam().getList().add(propHuntGamer);
+      this.game.getHiderTeam().getScoreboardTeam().addEntry(player.getName());
+      propHuntGamer.teleport(propHuntProp.getLocation());
       propHuntGamer.setProp(propHuntProp);
       propHuntProp.setOwner(player);
       VersionAdapters.get().setMaxHealth(player, 6.0);
       player.setHealth(6.0);
-      propHuntGamer.A();
+      propHuntGamer.givePropStick();
       player.addPotionEffect(VersionAdapters.get().createPotionEffect(PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 0, false, true, true));
-      propHuntGamer.a(this.game.getMessages().getHiderStart());
+      propHuntGamer.sendMessages(this.game.getMessages().getHiderStart());
       propHuntGamer.sendTitle(this.game.getMessages().getTitleHiderStart(), this.game.getMessages().getSubtitleHiderStart(), 0, 40, 0);
       propHuntGamer.playSound(ArcadeSound.NOTE_PLING, 1.0F, 2.0F);
    }
 
    public void stop() {
-      this.game.getTeam4().getList().forEach(propHuntGamer -> PlayerVisibility.a(this.game.getEngine().getPlugin(), propHuntGamer.toPlayer(), this.game.getGamers()));
-      this.game.getTeam4().d();
-      this.game.getTeam2().getList().forEach(PropHuntGamer::w);
-      this.game.getTeam2().d();
-      this.game.s().values().forEach(PropHuntProp::destroy);
-      this.game.s().clear();
+      this.game.getHiderTeam().getList().forEach(propHuntGamer -> PlayerVisibility.showToRegistry(this.game.getEngine().getPlugin(), propHuntGamer.toPlayer(), this.game.getGamers()));
+      this.game.getHiderTeam().clear();
+      this.game.getSeekerTeam().getList().forEach(PropHuntGamer::clearInspectionMarkers);
+      this.game.getSeekerTeam().clear();
+      this.game.getProps().values().forEach(PropHuntProp::destroy);
+      this.game.getProps().clear();
       this.game.setGamers((ro.fr33styler.arcade.game.prophunt.player.PropHuntGamer[])null);
-      this.game.getMap().getPlayZone().b(chunk -> VersionAdapters.get().unloadArenaChunk(this.game.getEngine().getPlugin(), chunk));
+      this.game.getMap().getPlayZone().forEachChunk(chunk -> VersionAdapters.get().unloadArenaChunk(this.game.getEngine().getPlugin(), chunk));
       this.game.setPhase(this.game.getPhaseLifecycle().getEnding());
    }
 
@@ -129,8 +129,8 @@ public class PropHuntPlayingPhase implements Phase {
 
    public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.game.o() <= 0) {
-            this.game.a(this.game.getTeam4());
+         if (this.game.getTimeLeft() <= 0) {
+            this.game.finishGame(this.game.getHiderTeam());
 
             for (PropHuntGamer propHuntGamer : this.game.getGamers()) {
                propHuntGamer.sendTitle(this.game.getMessages().getTitleHidersWon(), this.game.getMessages().getTitleHidersWonOnTime(), 0, 80, 0);
@@ -140,16 +140,16 @@ public class PropHuntPlayingPhase implements Phase {
          }
 
          for (PropHuntGamer propHuntGamer2 : this.game.getGamers()) {
-            propHuntGamer2.B();
-            propHuntGamer2.a(this.game.getMessages().getSidebarPlaying(), propHuntGamer2);
+            propHuntGamer2.tickSecond();
+            propHuntGamer2.updateSidebar(this.game.getMessages().getSidebarPlaying(), propHuntGamer2);
          }
 
-         this.game.a(this.game.o() - 1);
+         this.game.setTimeLeft(this.game.getTimeLeft() - 1);
       }
 
       if (longVal % 5L == 0L) {
-         for (PropHuntGamer propHuntGamer3 : this.game.getTeam2().getList()) {
-            propHuntGamer3.C();
+         for (PropHuntGamer propHuntGamer3 : this.game.getSeekerTeam().getList()) {
+            propHuntGamer3.tickHeartbeat();
          }
       }
    }

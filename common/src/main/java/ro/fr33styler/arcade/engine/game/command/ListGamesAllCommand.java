@@ -20,6 +20,6 @@ public class ListGamesAllCommand extends ListGamesCommand {
    }
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
-      this.a(sender, text, 1);
+      this.sendList(sender, text, 1);
    }
 }

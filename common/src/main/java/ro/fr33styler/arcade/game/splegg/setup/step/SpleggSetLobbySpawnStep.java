@@ -15,17 +15,17 @@ public class SpleggSetLobbySpawnStep implements ClickSetupStep {
         this.spleggSetup = spleggSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.spleggSetup.getUser();
         defaultUser.sendMessage("§e  Please click the green dye to set where the");
         defaultUser.sendMessage("§e  players spawn in the lobby.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.spleggSetup.getUser().toPlayer();
-        this.spleggSetup.getHotbar().a(0, () -> {
-            this.spleggSetup.getMap38().setLobby(player.getLocation());
-            this.spleggSetup.a(new SpleggSetLobbyRemovalRegionStep(this.spleggSetup));
+        this.spleggSetup.getHotbar().setSlot(0, () -> {
+            this.spleggSetup.getMap().setLobby(player.getLocation());
+            this.spleggSetup.advanceStep(new SpleggSetLobbyRemovalRegionStep(this.spleggSetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby").build());
     }
 }

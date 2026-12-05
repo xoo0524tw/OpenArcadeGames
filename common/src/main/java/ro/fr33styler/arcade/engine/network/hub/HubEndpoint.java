@@ -22,9 +22,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 public class HubEndpoint implements NetworkEndpoint {
-   private Thread a;
+   private Thread acceptThread;
    private BukkitTask task;
-   private ServerSocket c;
+   private ServerSocket serverSocket;
    private final RemoteJoinController remoteJoinController;
    private final Set<ServerConnection> set = ConcurrentHashMap.newKeySet();
 
@@ -32,48 +32,48 @@ public class HubEndpoint implements NetworkEndpoint {
       this.remoteJoinController = remoteJoinController2;
    }
 
-   public void a() throws IOException {
-      RemoteAddress remoteAddress = this.remoteJoinController.getSettings7().getHub();
-      this.c = new ServerSocket(remoteAddress.getPort(), 0, InetAddress.getByName(remoteAddress.getHost()));
-      JavaPlugin javaPlugin = this.remoteJoinController.d().getPlugin();
-      this.task = javaPlugin.getServer().getScheduler().runTaskTimer(javaPlugin, this::e, 0L, 20L);
-      this.a = this.remoteJoinController.d().getJdkFeatures().newThread(this::c);
-      this.a.start();
+   public void start() throws IOException {
+      RemoteAddress remoteAddress = this.remoteJoinController.getSettings().getHub();
+      this.serverSocket = new ServerSocket(remoteAddress.getPort(), 0, InetAddress.getByName(remoteAddress.getHost()));
+      JavaPlugin javaPlugin = this.remoteJoinController.getEngine().getPlugin();
+      this.task = javaPlugin.getServer().getScheduler().runTaskTimer(javaPlugin, this::tickKeepAlives, 0L, 20L);
+      this.acceptThread = this.remoteJoinController.getEngine().getJdkFeatures().newThread(this::acceptConnections);
+      this.acceptThread.start();
    }
 
-   public void b() {
-      this.d();
+   public void stop() {
+      this.closeAllConnections();
       this.task.cancel();
-      this.a.interrupt();
-      EngineUtils.a(this.c);
+      this.acceptThread.interrupt();
+      EngineUtils.closeQuietly(this.serverSocket);
    }
 
-   private void c() {
-      while (!this.a.isInterrupted()) {
+   private void acceptConnections() {
+      while (!this.acceptThread.isInterrupted()) {
          try {
-            this.a(this.c.accept());
+            this.handleClientSocket(this.serverSocket.accept());
          } catch (IOException ex) {
             break;
          }
       }
    }
 
-   private void d() {
+   private void closeAllConnections() {
       this.set.forEach(serverConnection -> {
          serverConnection.close();
-         serverConnection.a(this.remoteJoinController.d().getGameManagerRegistry());
+         serverConnection.clearRemoteState(this.remoteJoinController.getEngine().getGameManagerRegistry());
       });
       this.set.clear();
    }
 
-   private void a(Socket socket) {
-      Thread thread = this.remoteJoinController.d().getJdkFeatures().newThread(() -> {
+   private void handleClientSocket(Socket socket) {
+      Thread thread = this.remoteJoinController.getEngine().getJdkFeatures().newThread(() -> {
          try {
             ServerConnection serverConnection = new ServerConnection(this.remoteJoinController, socket);
 
             try {
                this.set.add(serverConnection);
-               this.a(serverConnection);
+               this.listenConnection(serverConnection);
             } catch (Throwable ex) {
                try {
                   serverConnection.close();
@@ -91,38 +91,38 @@ public class HubEndpoint implements NetworkEndpoint {
       thread.start();
    }
 
-   private void a(ServerConnection serverConnection) {
-      while (!serverConnection.g()) {
+   private void listenConnection(ServerConnection serverConnection) {
+      while (!serverConnection.isClosed()) {
          try {
-            this.b(serverConnection);
+            this.readPacket(serverConnection);
          } catch (IOException ex) {
             serverConnection.close();
          }
       }
 
       this.set.remove(serverConnection);
-      this.remoteJoinController.a(() -> serverConnection.a(this.remoteJoinController.d().getGameManagerRegistry()));
+      this.remoteJoinController.runSync(() -> serverConnection.clearRemoteState(this.remoteJoinController.getEngine().getGameManagerRegistry()));
    }
 
-   private void b(ServerConnection serverConnection) throws IOException {
-      switch (serverConnection.c().readUTF()) {
+   private void readPacket(ServerConnection serverConnection) throws IOException {
+      switch (serverConnection.getInputStream().readUTF()) {
          case "keep-alive":
-            serverConnection.a(0);
+            serverConnection.setMissedKeepAlives(0);
             break;
          case "game-manager-data":
-            int index = serverConnection.c().readInt();
-            byte[] byteVals = serverConnection.c().readNBytes(index);
-            NetworkSnapshot networkSnapshot = (NetworkSnapshot)Compression.a(this.remoteJoinController.getGson(), byteVals, NetworkSnapshot.class);
+            int index = serverConnection.getInputStream().readInt();
+            byte[] byteVals = serverConnection.getInputStream().readNBytes(index);
+            NetworkSnapshot networkSnapshot = (NetworkSnapshot)Compression.decompressJson(this.remoteJoinController.getGson(), byteVals, NetworkSnapshot.class);
             if (networkSnapshot == null) {
                return;
             }
 
-            this.remoteJoinController.a(() -> serverConnection.a(networkSnapshot));
+            this.remoteJoinController.runSync(() -> serverConnection.applySnapshot(networkSnapshot));
             break;
          case "reservation-failed":
-            UUID uuid = new UUID(serverConnection.c().readLong(), serverConnection.c().readLong());
-            String text = serverConnection.c().readUTF();
-            this.remoteJoinController.a(() -> {
+            UUID uuid = new UUID(serverConnection.getInputStream().readLong(), serverConnection.getInputStream().readLong());
+            String text = serverConnection.getInputStream().readUTF();
+            this.remoteJoinController.runSync(() -> {
                Player player = Bukkit.getPlayer(uuid);
                if (player != null) {
                   player.sendMessage(text);
@@ -130,36 +130,36 @@ public class HubEndpoint implements NetworkEndpoint {
             });
             break;
          case "reservation-success":
-            int index2 = serverConnection.c().readInt();
+            int index2 = serverConnection.getInputStream().readInt();
             UUID[] uuids = new UUID[index2];
 
             for (int index3 = 0; index3 < index2; index3++) {
-               uuids[index3] = new UUID(serverConnection.c().readLong(), serverConnection.c().readLong());
+               uuids[index3] = new UUID(serverConnection.getInputStream().readLong(), serverConnection.getInputStream().readLong());
             }
 
-            this.remoteJoinController.a(() -> {
+            this.remoteJoinController.runSync(() -> {
                for (UUID uuid2 : uuids) {
                   Player player2 = Bukkit.getPlayer(uuid2);
                   if (player2 != null) {
-                     this.remoteJoinController.getManager25().a(player2, serverConnection.a());
+                     this.remoteJoinController.getManager().sendToServer(player2, serverConnection.getServerName());
                   }
                }
             });
       }
    }
 
-   private void e() {
+   private void tickKeepAlives() {
       Iterator iterator = this.set.iterator();
 
       while (iterator.hasNext()) {
          ServerConnection serverConnection = (ServerConnection)iterator.next();
-         if (serverConnection.b() > 5) {
+         if (serverConnection.getMissedKeepAlives() > 5) {
             serverConnection.close();
             iterator.remove();
-            serverConnection.a(this.remoteJoinController.d().getGameManagerRegistry());
+            serverConnection.clearRemoteState(this.remoteJoinController.getEngine().getGameManagerRegistry());
          } else {
-            serverConnection.f();
-            serverConnection.a(serverConnection.b() + 1);
+            serverConnection.sendKeepAlive();
+            serverConnection.setMissedKeepAlives(serverConnection.getMissedKeepAlives() + 1);
          }
       }
    }

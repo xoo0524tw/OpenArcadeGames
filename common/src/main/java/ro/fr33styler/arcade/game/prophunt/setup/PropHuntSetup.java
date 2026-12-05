@@ -13,24 +13,24 @@ import org.bukkit.World;
 
 public class PropHuntSetup extends ArenaSetup {
    private final PropHuntMap map;
-   private final PropHuntManager d;
+   private final PropHuntManager manager;
    private final SetupTarget setupTarget;
 
    public PropHuntSetup(DefaultUser defaultUser, PropHuntMap map2, PropHuntManager propHuntManager, SetupTarget setupTarget2) {
       super(defaultUser, propHuntManager.getName());
-      this.d = propHuntManager;
+      this.manager = propHuntManager;
       this.map = map2;
       this.setupTarget = setupTarget2;
       this.setupStep = new PropHuntSetArenaNameStep(this);
    }
 
-   public PropHuntMap getMap35() {
+   public PropHuntMap getMap() {
       return this.map;
    }
 
    @Override
-   public void f() {
-      super.f();
+   public void finish() {
+      super.finish();
       if (this.setupTarget == SetupTarget.TEMPLATE) {
          World world = this.map.getLobby().getWorld();
          if (world == null) {
@@ -38,11 +38,11 @@ public class PropHuntSetup extends ArenaSetup {
          }
 
          GameTemplate gameTemplate = new GameTemplate(this.map.getId(), this.map);
-         this.d.getSessions().b(gameTemplate);
-         this.d.getWorldProvider().a(gameTemplate);
+         this.manager.getSessions().registerTemplate(gameTemplate);
+         this.manager.getWorldProvider().saveTemplate(gameTemplate);
       } else if (this.setupTarget == SetupTarget.MAP) {
-         this.d.getSessions().registerGame(new PropHuntGame(this.d, this.map));
-         this.d.getStorage().getStorage().a(this.map);
+         this.manager.getSessions().registerGame(new PropHuntGame(this.manager, this.map));
+         this.manager.getStorage().getStorage().save(this.map);
       }
    }
 }

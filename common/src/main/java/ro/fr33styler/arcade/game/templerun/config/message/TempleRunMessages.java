@@ -12,37 +12,37 @@ public class TempleRunMessages extends BaseGameMessages {
    @Setting("display-name")
    private String displayName = "Temple Run";
    @Setting("title-won")
-   private String titleWon = Strings.a("&aYOU WON!");
+   private String titleWon = Strings.colorize("&aYOU WON!");
    @Setting("title-lost")
-   private String titleLost = Strings.a("&cYOU LOST!");
+   private String titleLost = Strings.colorize("&cYOU LOST!");
    @Setting("player-finished")
-   private Text playerFinished = TextParser.a("&7%player% &ehas finished! &a%time%");
+   private Text playerFinished = TextParser.parse("&7%player% &ehas finished! &a%time%");
    @Setting("ending-soon")
-   private String endingSoon = Strings.a("&eThe game has ended, You have 30 seconds to finish!");
+   private String endingSoon = Strings.colorize("&eThe game has ended, You have 30 seconds to finish!");
    @Setting("checkpointReached")
-   private String checkpointreached = Strings.a("&eThe &ccheckpoint&e has been reached!");
+   private String checkpointreached = Strings.colorize("&eThe &ccheckpoint&e has been reached!");
    @Setting("power-up-activated")
-   private Text powerUpActivated = TextParser.a("&eThe powerup &c%power_up% &ehas been activated.");
+   private Text powerUpActivated = TextParser.parse("&eThe powerup &c%power_up% &ehas been activated.");
    @Setting("power-up-coin-booster")
-   private String powerUpCoinBooster = Strings.a("Coin Booster");
+   private String powerUpCoinBooster = Strings.colorize("Coin Booster");
    @Setting("statistic-wins")
-   private String statisticWins = Strings.a("Wins");
+   private String statisticWins = Strings.colorize("Wins");
    @Setting("statistic-win-streak")
-   private String statisticWinStreak = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.colorize("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.colorize("Current Win Streak");
    @Setting("statistic-loses")
-   private String statisticLoses = Strings.a("Loses");
+   private String statisticLoses = Strings.colorize("Loses");
    @Setting("statistic-attempts")
-   private String statisticAttempts = Strings.a("Attempts");
+   private String statisticAttempts = Strings.colorize("Attempts");
    @Setting("statistic-coins-collecteed")
-   private String statisticCoinsCollecteed = Strings.a("Coins Collected");
+   private String statisticCoinsCollecteed = Strings.colorize("Coins Collected");
    @Setting("start")
-   private List<Text> start = TextParser.a(
+   private List<Text> start = TextParser.parseAll(
       new String[]{"&a%line%", "     &lTemple Run", " ", "  &eCollect coins while you run for your life.", "  &eFirst to reach the end wins!", "&a%line%"}
    );
    @Setting("ending-top")
-   private List<Text> endingTop = TextParser.a(
+   private List<Text> endingTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "    &lTemple Run",
@@ -55,7 +55,7 @@ public class TempleRunMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> sidebarPlaying = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -75,7 +75,7 @@ public class TempleRunMessages extends BaseGameMessages {
    );
 
    public TempleRunMessages() {
-      this.statisticsView = TextParser.a(
+      this.statisticsView = TextParser.parseAll(
          new String[]{
             "  ",
             "   &l%display_name% Statistics",

@@ -26,20 +26,20 @@ public class PartyLeaveCommand extends BaseCommandExecutor {
       Player player = (Player)sender;
       InternalParty internalParty = this.manager.getParty(player.getUniqueId());
       if (internalParty == null) {
-         sender.sendMessage(this.manager.a().getPartyNotInAParty());
+         sender.sendMessage(this.manager.getMessages().getPartyNotInAParty());
       } else {
-         this.manager.b(player.getUniqueId());
+         this.manager.removeMember(player.getUniqueId());
          if (internalParty.getLeader().equals(player.getUniqueId())) {
-            internalParty.forEachOnline(player2 -> player2.sendMessage(this.manager.a().getPartyDisbanded()));
+            internalParty.forEachOnline(player2 -> player2.sendMessage(this.manager.getMessages().getPartyDisbanded()));
 
             for (UUID uuid : internalParty.getMembers()) {
-               this.manager.b(uuid);
+               this.manager.removeMember(uuid);
             }
          } else {
             internalParty.getMembers().remove(player.getUniqueId());
-            Context context = Contexts.a((VariableProvider) text2 -> text2.equals("player") ? player.getName() : null);
-            internalParty.forEachOnline(player3 -> player3.sendMessage(this.manager.a().getPartyPlayerLeft().a(context)));
-            sender.sendMessage(this.manager.a().getPartyLeft());
+            Context context = Contexts.ofVariables((VariableProvider) text2 -> text2.equals("player") ? player.getName() : null);
+            internalParty.forEachOnline(player3 -> player3.sendMessage(this.manager.getMessages().getPartyPlayerLeft().render(context)));
+            sender.sendMessage(this.manager.getMessages().getPartyLeft());
          }
       }
    }

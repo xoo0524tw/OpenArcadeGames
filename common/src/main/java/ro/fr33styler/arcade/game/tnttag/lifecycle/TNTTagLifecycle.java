@@ -11,15 +11,15 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 
 public class TNTTagLifecycle implements Lifecycle {
    private final Phase phase;
-   private final Phase phase2;
-   private final Phase phase3;
-   private final Phase phase4;
+   private final Phase playingPhase;
+   private final Phase endingPhase;
+   private final Phase resettingPhase;
 
    public TNTTagLifecycle(TNTTagGame tNTTagGame) {
       this.phase = new WaitingPhase(tNTTagGame);
-      this.phase2 = new TNTTagPlayingPhase(tNTTagGame);
-      this.phase3 = new EndingPhase(tNTTagGame);
-      this.phase4 = new ResettingPhase(tNTTagGame);
+      this.playingPhase = new TNTTagPlayingPhase(tNTTagGame);
+      this.endingPhase = new EndingPhase(tNTTagGame);
+      this.resettingPhase = new ResettingPhase(tNTTagGame);
    }
 
    public Phase getWaiting() {
@@ -27,14 +27,14 @@ public class TNTTagLifecycle implements Lifecycle {
    }
 
    public Phase getPlaying() {
-      return this.phase2;
+      return this.playingPhase;
    }
 
    public Phase getEnding() {
-      return this.phase3;
+      return this.endingPhase;
    }
 
    public Phase getResetting() {
-      return this.phase4;
+      return this.resettingPhase;
    }
 }

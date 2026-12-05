@@ -15,17 +15,17 @@ public class BombLobbersSetLobbySpawnStep implements ClickSetupStep {
         this.bombLobbersSetup = bombLobbersSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.bombLobbersSetup.getUser();
         defaultUser.sendMessage("§e  Please click the green dye to set where the");
         defaultUser.sendMessage("§e  players spawn in the lobby.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.bombLobbersSetup.getUser().toPlayer();
-        this.bombLobbersSetup.getHotbar().a(0, () -> {
-            this.bombLobbersSetup.getMap16().setLobby(player.getLocation());
-            this.bombLobbersSetup.a(new BombLobbersSetLobbyRemovalRegionStep(this.bombLobbersSetup));
+        this.bombLobbersSetup.getHotbar().setSlot(0, () -> {
+            this.bombLobbersSetup.getMap().setLobby(player.getLocation());
+            this.bombLobbersSetup.advanceStep(new BombLobbersSetLobbyRemovalRegionStep(this.bombLobbersSetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby").build());
     }
 }

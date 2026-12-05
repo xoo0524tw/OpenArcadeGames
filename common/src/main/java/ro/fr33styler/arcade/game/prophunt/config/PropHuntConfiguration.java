@@ -9,7 +9,7 @@ public class PropHuntConfiguration {
    private final PropHuntRewards rewards = new PropHuntRewards();
    private final PropHuntSettings settings = new PropHuntSettings();
 
-   public void a(ConfigManager configManager, File file) {
+   public void load(ConfigManager configManager, File file) {
       configManager.tryLoad(this.rewards, new File(file, "reward.yml"));
       configManager.tryLoad(this.settings, new File(file, "settings.yml"));
    }

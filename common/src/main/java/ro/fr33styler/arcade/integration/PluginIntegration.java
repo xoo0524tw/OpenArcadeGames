@@ -1,19 +1,19 @@
 package ro.fr33styler.arcade.integration;
 
 public abstract class PluginIntegration {
-   private boolean a;
+   private boolean enabled;
 
-   public abstract boolean a();
+   public abstract boolean canEnable();
 
-   public boolean d() {
-      return this.a;
+   public boolean isEnabled() {
+      return this.enabled;
    }
 
-   void a(boolean flag) {
-      this.a = flag;
+   void setEnabled(boolean flag) {
+      this.enabled = flag;
    }
 
-   public abstract void b();
+   public abstract void onEnable();
 
-   public abstract void c();
+   public abstract void onDisable();
 }

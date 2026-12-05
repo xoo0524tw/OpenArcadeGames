@@ -11,41 +11,41 @@ import ro.fr33styler.arcade.game.partygames.map.PartyGamesMap;
 import ro.fr33styler.arcade.game.partygames.setup.step.PartyGamesSetPlayZoneStep;
 
 public abstract class PartyRoundSetup extends ArenaSetup {
-   protected final PartyGamesMap map2;
-   private final PartyGamesManager d;
+   protected final PartyGamesMap partyGamesMap;
+   private final PartyGamesManager manager;
    private final SetupTarget setupTarget;
 
    public PartyRoundSetup(DefaultUser defaultUser, PartyGamesManager partyGamesManager, PartyGamesMap map22, SetupTarget setupTarget2, String text) {
       super(defaultUser, text);
-      this.d = partyGamesManager;
-      this.map2 = map22;
+      this.manager = partyGamesManager;
+      this.partyGamesMap = map22;
       this.setupTarget = setupTarget2;
       this.setupStep = new PartyGamesSetPlayZoneStep(this);
    }
 
-   public PartyGamesMap getMap2() {
-      return this.map2;
+   public PartyGamesMap getPartyGamesMap() {
+      return this.partyGamesMap;
    }
 
-   public abstract PartyRoundMap i();
+   public abstract PartyRoundMap getRoundMap();
 
-   public abstract SetupStep j();
+   public abstract SetupStep createInitialStep();
 
    @Override
-   public void f() {
+   public void finish() {
       if (this.setupTarget == SetupTarget.TEMPLATE) {
-         GameTemplate gameTemplate = this.d.getSessions().e(this.map2.getId());
+         GameTemplate gameTemplate = this.manager.getSessions().getTemplate(this.partyGamesMap.getId());
          if (gameTemplate != null) {
-            this.d.getStorage().getStorage5().a(gameTemplate);
+            this.manager.getStorage().getTemplateStorage().save(gameTemplate);
          }
       } else {
-         this.d.getStorage().getStorage().a(this.map2);
-         PartyGamesGame partyGamesGame = (PartyGamesGame)this.d.getSessions().b(this.map2.getId());
+         this.manager.getStorage().getStorage().save(this.partyGamesMap);
+         PartyGamesGame partyGamesGame = (PartyGamesGame)this.manager.getSessions().getGame(this.partyGamesMap.getId());
          if (partyGamesGame != null) {
-            partyGamesGame.getRoundQueue().add(this.i().getPartyRoundType().a(partyGamesGame));
+            partyGamesGame.getRoundQueue().add(this.getRoundMap().getPartyRoundType().createRound(partyGamesGame));
          }
       }
 
-      super.f();
+      super.finish();
    }
 }

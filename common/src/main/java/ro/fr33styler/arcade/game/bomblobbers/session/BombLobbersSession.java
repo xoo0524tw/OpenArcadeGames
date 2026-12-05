@@ -22,11 +22,11 @@ public class BombLobbersSession extends BaseSession {
 
    @Override
    public void addPlayer(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          BombLobbersGamer bombLobbersGamer = new BombLobbersGamer(this.game, defaultUser);
-         this.game.getGamers().a(bombLobbersGamer);
-         bombLobbersGamer.a(this.game.getMessages().getStart());
-         bombLobbersGamer.a(this.game.getMap().getLobby());
+         this.game.getGamers().add(bombLobbersGamer);
+         bombLobbersGamer.sendMessages(this.game.getMessages().getStart());
+         bombLobbersGamer.teleport(this.game.getMap().getLobby());
          return bombLobbersGamer;
       });
    }
@@ -40,7 +40,7 @@ public class BombLobbersSession extends BaseSession {
    public Result canSpectate(User user) {
       if (user.getGamer() instanceof BombLobbersGamer var2) {
          BombLobbersGame bombLobbersGame = var2.getGame();
-         if (bombLobbersGame.getPhase() != bombLobbersGame.getPhaseLifecycle().getEnding() || !var2.g()) {
+         if (bombLobbersGame.getPhase() != bombLobbersGame.getPhaseLifecycle().getEnding() || !var2.isActiveSpectator()) {
             return new Result(false, bombLobbersGame.getMessages().getJoinAlreadyInGame());
          }
       }
@@ -50,12 +50,12 @@ public class BombLobbersSession extends BaseSession {
 
    @Override
    public void addSpectator(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          BombLobbersGamer bombLobbersGamer = new BombLobbersGamer(this.game, defaultUser);
-         this.game.getGamers().a(bombLobbersGamer);
-         bombLobbersGamer.a(this.game.getMap().getSpectator());
-         bombLobbersGamer.b(true);
-         bombLobbersGamer.getSpectatorOptions().e(true);
+         this.game.getGamers().add(bombLobbersGamer);
+         bombLobbersGamer.teleport(this.game.getMap().getSpectator());
+         bombLobbersGamer.setSpectator(true);
+         bombLobbersGamer.getSpectatorOptions().setExternal(true);
          this.game.getSpectatorTeam().addEntry(bombLobbersGamer.getName());
          return bombLobbersGamer;
       });

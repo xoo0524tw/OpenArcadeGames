@@ -11,111 +11,111 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class PartyGamesMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String displayName = Strings.a("Party Games");
+   private String displayName = Strings.colorize("Party Games");
    @Setting("color-black")
-   private String colorBlack = Strings.a("Black");
+   private String colorBlack = Strings.colorize("Black");
    @Setting("color-blue")
-   private String colorBlue = Strings.a("Blue");
+   private String colorBlue = Strings.colorize("Blue");
    @Setting("color-brown")
-   private String colorBrown = Strings.a("Brown");
+   private String colorBrown = Strings.colorize("Brown");
    @Setting("color-cyan")
-   private String colorCyan = Strings.a("Cyan");
+   private String colorCyan = Strings.colorize("Cyan");
    @Setting("color-gray")
-   private String colorGray = Strings.a("Gray");
+   private String colorGray = Strings.colorize("Gray");
    @Setting("color-green")
-   private String colorGreen = Strings.a("Green");
+   private String colorGreen = Strings.colorize("Green");
    @Setting("color-light-blue")
-   private String colorLightBlue = Strings.a("Light Blue");
+   private String colorLightBlue = Strings.colorize("Light Blue");
    @Setting("color-light-gray")
-   private String colorLightGray = Strings.a("Light Gray");
+   private String colorLightGray = Strings.colorize("Light Gray");
    @Setting("color-lime")
-   private String colorLime = Strings.a("Lime");
+   private String colorLime = Strings.colorize("Lime");
    @Setting("color-magenta")
-   private String colorMagenta = Strings.a("Magenta");
+   private String colorMagenta = Strings.colorize("Magenta");
    @Setting("color-orange")
-   private String colorOrange = Strings.a("Orange");
+   private String colorOrange = Strings.colorize("Orange");
    @Setting("color-pink")
-   private String colorPink = Strings.a("Pink");
+   private String colorPink = Strings.colorize("Pink");
    @Setting("color-purple")
-   private String colorPurple = Strings.a("Purple");
+   private String colorPurple = Strings.colorize("Purple");
    @Setting("color-red")
-   private String colorRed = Strings.a("Red");
+   private String colorRed = Strings.colorize("Red");
    @Setting("color-white")
-   private String colorWhite = Strings.a("White");
+   private String colorWhite = Strings.colorize("White");
    @Setting("color-yellow")
-   private String colorYellow = Strings.a("Yellow");
+   private String colorYellow = Strings.colorize("Yellow");
    @Setting("color-spectator")
-   private String colorSpectator = Strings.a("Spectator");
+   private String colorSpectator = Strings.colorize("Spectator");
    @Setting("animal-slaughter-name")
-   private String animalSlaughterName = Strings.a("Animal Slaughter");
+   private String animalSlaughterName = Strings.colorize("Animal Slaughter");
    @Setting("avalanche-name")
-   private String avalancheName = Strings.a("Avalanche");
+   private String avalancheName = Strings.colorize("Avalanche");
    @Setting("frozen-floor-name")
-   private String frozenFloorName = Strings.a("Frozen Floor");
+   private String frozenFloorName = Strings.colorize("Frozen Floor");
    @Setting("hoe-hoe-hoe-name")
-   private String hoeHoeHoeName = Strings.a("Hoe Hoe Hoe");
+   private String hoeHoeHoeName = Strings.colorize("Hoe Hoe Hoe");
    @Setting("minecart-racing-name")
-   private String minecartRacingName = Strings.a("Minecart Racing");
+   private String minecartRacingName = Strings.colorize("Minecart Racing");
    @Setting("jungle-jump-name")
-   private String jungleJumpName = Strings.a("Jungle Jump");
+   private String jungleJumpName = Strings.colorize("Jungle Jump");
    @Setting("the-floor-is-lava-name")
-   private String theFloorIsLavaName = Strings.a("The Floor Is Lava");
+   private String theFloorIsLavaName = Strings.colorize("The Floor Is Lava");
    @Setting("pig-fishing-name")
-   private String pigFishingName = Strings.a("Pig Fishing");
+   private String pigFishingName = Strings.colorize("Pig Fishing");
    @Setting("punch-the-bats-name")
-   private String punchTheBatsName = Strings.a("Punch The Bats");
+   private String punchTheBatsName = Strings.colorize("Punch The Bats");
    @Setting("trampolino-name")
-   private String trampolinoName = Strings.a("Trampolino");
+   private String trampolinoName = Strings.colorize("Trampolino");
    @Setting("volcano-name")
-   private String volcanoName = Strings.a("Volcano");
+   private String volcanoName = Strings.colorize("Volcano");
    @Setting("statistic-wins")
-   private String statisticWins = Strings.a("Wins");
+   private String statisticWins = Strings.colorize("Wins");
    @Setting("statistic-win-streak")
-   private String statisticWinStreak = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.colorize("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.colorize("Current Win Streak");
    @Setting("statistic-loses")
-   private String statisticLoses = Strings.a("Loses");
+   private String statisticLoses = Strings.colorize("Loses");
    @Setting("boss-bar-time-left")
-   private Text bossBarTimeLeft = TextParser.a("&6&lTime Left: &c&l%countdown%");
+   private Text bossBarTimeLeft = TextParser.parse("&6&lTime Left: &c&l%countdown%");
    @Setting("party-game-boss-bar-start")
-   private Text partyGameBossBarStart = TextParser.a("&e&l%party_game% starts in &c&l%countdown% &e&lseconds!");
+   private Text partyGameBossBarStart = TextParser.parse("&e&l%party_game% starts in &c&l%countdown% &e&lseconds!");
    @Setting("avalanche-boss-bar-cover")
-   private Text avalancheBossBarCover = TextParser.a("<COVER=&c#&b>&lTake Cover!!");
+   private Text avalancheBossBarCover = TextParser.parse("<COVER=&c#&b>&lTake Cover!!");
    @Setting("avalanche-boss-bar-next")
-   private Text avalancheBossBarNext = TextParser.a("&6&lNext Avalanche: &c&l%countdown%");
+   private Text avalancheBossBarNext = TextParser.parse("&6&lNext Avalanche: &c&l%countdown%");
    @Setting("avalanche-can-hit")
-   private String avalancheCanHit = Strings.a("&aYou can hit other players now!");
+   private String avalancheCanHit = Strings.colorize("&aYou can hit other players now!");
    @Setting("avalanche-starts-in")
-   private Text avalancheStartsIn = TextParser.a("&eWave &c%wave%&e will begin in &c%countdown%&e seconds with &c%safe_points%&e safe points! Find Cover!");
+   private Text avalancheStartsIn = TextParser.parse("&eWave &c%wave%&e will begin in &c%countdown%&e seconds with &c%safe_points%&e safe points! Find Cover!");
    @Setting("hoe-hoe-hoe-item")
-   private Text hoeHoeHoeItem = TextParser.a("%color% %color_name% Wool");
+   private Text hoeHoeHoeItem = TextParser.parse("%color% %color_name% Wool");
    @Setting("hoe-hoe-hoe-your-color")
-   private Text hoeHoeHoeYourColor = TextParser.a("%color%You are %color_name%");
+   private Text hoeHoeHoeYourColor = TextParser.parse("%color%You are %color_name%");
    @Setting("hoe-hoe-hoe-your-only")
-   private Text hoeHoeHoeYourOnly = TextParser.a("&cYou can only hoe next to %color%%color_name% &ccolor!");
+   private Text hoeHoeHoeYourOnly = TextParser.parse("&cYou can only hoe next to %color%%color_name% &ccolor!");
    @Setting("hoe-hoe-hoe-time-left")
-   private Text hoeHoeHoeTimeLeft = TextParser.a("&6&lHoe Time Left: &c&l%countdown%");
+   private Text hoeHoeHoeTimeLeft = TextParser.parse("&6&lHoe Time Left: &c&l%countdown%");
    @Setting("parkour-finished")
-   private Text parkourFinished = TextParser.a("&7%player% &ehas finished the parkour!");
+   private Text parkourFinished = TextParser.parse("&7%player% &ehas finished the parkour!");
    @Setting("parkour-checkpoint")
-   private String parkourCheckpoint = Strings.a("&a&lCheckpoint!");
+   private String parkourCheckpoint = Strings.colorize("&a&lCheckpoint!");
    @Setting("punch-the-bats-bat")
-   private String punchTheBatsBat = Strings.a("&aPunch Me!");
+   private String punchTheBatsBat = Strings.colorize("&aPunch Me!");
    @Setting("punch-the-bats-bonus-bat")
-   private String punchTheBatsBonusBat = Strings.a("&6Bonus!");
+   private String punchTheBatsBonusBat = Strings.colorize("&6Bonus!");
    @Setting("punch-the-bats-killed")
-   private String punchTheBatsKilled = Strings.a("&cOuch!");
+   private String punchTheBatsKilled = Strings.colorize("&cOuch!");
    @Setting("punch-the-bats-time-left")
-   private Text punchTheBatsTimeLeft = TextParser.a("&6&lPunch Time Left: &c&l%countdown%");
+   private Text punchTheBatsTimeLeft = TextParser.parse("&6&lPunch Time Left: &c&l%countdown%");
    @Setting("pig-fishing-super-bacon")
-   private String pigFishingSuperBacon = Strings.a("&cSuper Bacon");
+   private String pigFishingSuperBacon = Strings.colorize("&cSuper Bacon");
    @Setting("animal-slaughter-time-left")
-   private Text animalSlaughterTimeLeft = TextParser.a("&6&lSlay them all: &c&l%countdown%");
+   private Text animalSlaughterTimeLeft = TextParser.parse("&6&lSlay them all: &c&l%countdown%");
    @Setting("minecart-racing-speed")
-   private Text minecartRacingSpeed = TextParser.a("&b&lCurrent Speed: &6&l%speed% Blocks/s");
+   private Text minecartRacingSpeed = TextParser.parse("&b&lCurrent Speed: &6&l%speed% Blocks/s");
    @Setting("start")
-   private List<Text> start = TextParser.a(
+   private List<Text> start = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "     &lParty Games",
@@ -127,7 +127,7 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("avalanche-start")
-   private List<Text> avalancheStart = TextParser.a(
+   private List<Text> avalancheStart = TextParser.parseAll(
       new String[]{
          "&a%line%",
          " ",
@@ -141,19 +141,19 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("hoe-hoe-hoe-start")
-   private List<Text> hoeHoeHoeStart = TextParser.a(
+   private List<Text> hoeHoeHoeStart = TextParser.parseAll(
       new String[]{"&a%line%", " ", "    &f&lHoe Hoe Hoe", " ", "  &e&lGoal: Claim as much land as possible with your hoe!", " ", "&a%line%"}
    );
    @Setting("jungle-jump-start")
-   private List<Text> jungleJumpStart = TextParser.a(
+   private List<Text> jungleJumpStart = TextParser.parseAll(
       new String[]{"&a%line%", " ", "    &f&lJungle Jump", " ", "  &e&lBeat the parkour by keeping a good rhythm!", " ", "&a%line%"}
    );
    @Setting("the-floor-is-lava-start")
-   private List<Text> theFloorIsLavaStart = TextParser.a(
+   private List<Text> theFloorIsLavaStart = TextParser.parseAll(
       new String[]{"&a%line%", " ", "    &f&lThe Floor Is Lava", " ", "  &e&lBeat the parkour by keeping a good rhythm!", " ", "&a%line%"}
    );
    @Setting("punch-the-bats-start")
-   private List<Text> punchTheBatsStart = TextParser.a(
+   private List<Text> punchTheBatsStart = TextParser.parseAll(
       new String[]{
          "&a%line%",
          " ",
@@ -167,21 +167,21 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("pig-fishing-start")
-   private List<Text> pigFishingStart = TextParser.a(
+   private List<Text> pigFishingStart = TextParser.parseAll(
       new String[]{"&a%line%", " ", "    &f&lPig Fishing", " ", "  &e&lGoal: Use your fishing pole to get pigs in your", "  &e&ltrap!", " ", "&a%line%"}
    );
    @Setting("trampolino-start")
-   private List<Text> trampolinoStart = TextParser.a(
+   private List<Text> trampolinoStart = TextParser.parseAll(
       new String[]{
          "&a%line%", " ", "    &f&lTrampolino", " ", "  &e&lGoal: Catch as many coins as you can!", " ", "  &e&lFirst to 40 coins wins!", " ", "&a%line%"
       }
    );
    @Setting("animal-slaughter-start")
-   private List<Text> animalSlaughterStart = TextParser.a(new String[]{"&a%line%", " ", "    &f&lAnimal Slaughter", " ", "  &e&lGoal: Kill animals!", " ", "&a%line%"});
+   private List<Text> animalSlaughterStart = TextParser.parseAll(new String[]{"&a%line%", " ", "    &f&lAnimal Slaughter", " ", "  &e&lGoal: Kill animals!", " ", "&a%line%"});
    @Setting("volcano-start")
-   private List<Text> volcanoStart = TextParser.a(new String[]{"&a%line%", " ", "    &f&lVolcano", " ", "  &e&lGoal: Don't take a bath in lava!", " ", "&a%line%"});
+   private List<Text> volcanoStart = TextParser.parseAll(new String[]{"&a%line%", " ", "    &f&lVolcano", " ", "  &e&lGoal: Don't take a bath in lava!", " ", "&a%line%"});
    @Setting("frozen-floor-start")
-   private List<Text> frozenFloorStart = TextParser.a(
+   private List<Text> frozenFloorStart = TextParser.parseAll(
       new String[]{
          "&a%line%",
          " ",
@@ -194,7 +194,7 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("minecart-racing-start")
-   private List<Text> minecartRacingStart = TextParser.a(
+   private List<Text> minecartRacingStart = TextParser.parseAll(
       new String[]{
          "&a%line%",
          " ",
@@ -208,7 +208,7 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("avalanche-sidebar")
-   private List<Text> avalancheSidebar = TextParser.a(
+   private List<Text> avalancheSidebar = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -226,7 +226,7 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("volcano-sidebar")
-   private List<Text> volcanoSidebar = TextParser.a(
+   private List<Text> volcanoSidebar = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -244,7 +244,7 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("frozen-floor-sidebar")
-   private List<Text> frozenFloorSidebar = TextParser.a(
+   private List<Text> frozenFloorSidebar = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -262,7 +262,7 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("party-game-sidebar")
-   private List<Text> partyGameSidebar = TextParser.a(
+   private List<Text> partyGameSidebar = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -282,7 +282,7 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("round-top")
-   private List<Text> roundTop = TextParser.a(
+   private List<Text> roundTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          " ",
@@ -298,7 +298,7 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("ending-top")
-   private List<Text> endingTop = TextParser.a(
+   private List<Text> endingTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "      &f&lParty Games",
@@ -311,7 +311,7 @@ public class PartyGamesMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> sidebarPlaying = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -332,7 +332,7 @@ public class PartyGamesMessages extends BaseGameMessages {
    );
 
    public PartyGamesMessages() {
-      this.spectatorTargetLore = new ArrayList<>(TextParser.a(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
+      this.spectatorTargetLore = new ArrayList<>(TextParser.parseAll(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
    }
 
    @Override

@@ -16,7 +16,7 @@ import java.util.UUID;
 import ro.fr33styler.arcade.api.engine.game.GameManagerRegistry;
 
 public class DefaultGameManagerRegistry implements Iterable<AbstractGameManager>, GameManagerRegistry {
-   private boolean a;
+   private boolean started;
    private final File file;
    private final DefaultEngine engine;
    private final DefaultSessionSearcher defaultSessionSearcher = new DefaultSessionSearcher(this);
@@ -40,8 +40,8 @@ public class DefaultGameManagerRegistry implements Iterable<AbstractGameManager>
       return this.map;
    }
 
-   public void d() {
-      this.a = true;
+   public void start() {
+      this.started = true;
       Iterator iterator = this.list.iterator();
 
       while (iterator.hasNext()) {
@@ -54,22 +54,22 @@ public class DefaultGameManagerRegistry implements Iterable<AbstractGameManager>
       }
    }
 
-   public void e() {
+   public void stop() {
       for (AbstractGameManager abstractGameManager : this.list) {
          abstractGameManager.stop();
       }
 
-      this.a = false;
+      this.started = false;
    }
 
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       for (AbstractGameManager abstractGameManager : this.list) {
          abstractGameManager.onTick(longVal);
       }
 
       if (longVal % 20L == 0L) {
-         this.map.forEach((uuid, sessionRequest) -> sessionRequest.a(sessionRequest.d() + 1));
-         this.map.values().removeIf(sessionRequest2 -> sessionRequest2.d() >= this.engine.getSettings().getPurgeReservationsInSeconds());
+         this.map.forEach((uuid, sessionRequest) -> sessionRequest.setElapsedSeconds(sessionRequest.getElapsedSeconds() + 1));
+         this.map.values().removeIf(sessionRequest2 -> sessionRequest2.getElapsedSeconds() >= this.engine.getSettings().getPurgeReservationsInSeconds());
       }
    }
 
@@ -83,24 +83,24 @@ public class DefaultGameManagerRegistry implements Iterable<AbstractGameManager>
       return null;
    }
 
-   public void a(DefaultUser defaultUser) {
+   public void rejoin(DefaultUser defaultUser) {
       AbstractGameManager abstractGameManager = null;
 
       for (AbstractGameManager abstractGameManager2 : this) {
-         if (abstractGameManager == null || abstractGameManager2.getSessions().e().containsKey(defaultUser.getUUID())) {
+         if (abstractGameManager == null || abstractGameManager2.getSessions().getRejoinGames().containsKey(defaultUser.getUUID())) {
             abstractGameManager = abstractGameManager2;
          }
       }
 
       if (abstractGameManager != null) {
-         abstractGameManager.getSessions().a(defaultUser);
+         abstractGameManager.getSessions().rejoin(defaultUser);
       }
    }
 
-   public void a(AbstractGameManager abstractGameManager) {
+   public void register(AbstractGameManager abstractGameManager) {
       if (!this.engine.getSettings().getDisabled().contains(abstractGameManager.getId())) {
          this.list.add(abstractGameManager);
-         if (this.a) {
+         if (this.started) {
             abstractGameManager.start();
          }
       }

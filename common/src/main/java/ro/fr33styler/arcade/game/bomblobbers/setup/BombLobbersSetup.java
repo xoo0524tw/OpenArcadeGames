@@ -13,24 +13,24 @@ import org.bukkit.World;
 
 public class BombLobbersSetup extends ArenaSetup {
    private final BombLobbersMap map;
-   private final BombLobbersManager d;
+   private final BombLobbersManager manager;
    private final SetupTarget setupTarget;
 
    public BombLobbersSetup(DefaultUser defaultUser, BombLobbersMap map2, BombLobbersManager bombLobbersManager, SetupTarget setupTarget2) {
       super(defaultUser, bombLobbersManager.getName());
-      this.d = bombLobbersManager;
+      this.manager = bombLobbersManager;
       this.map = map2;
       this.setupTarget = setupTarget2;
       this.setupStep = new BombLobbersSetArenaNameStep(this);
    }
 
-   public BombLobbersMap getMap16() {
+   public BombLobbersMap getMap() {
       return this.map;
    }
 
    @Override
-   public void f() {
-      super.f();
+   public void finish() {
+      super.finish();
       if (this.setupTarget == SetupTarget.TEMPLATE) {
          World world = this.map.getLobby().getWorld();
          if (world == null) {
@@ -38,11 +38,11 @@ public class BombLobbersSetup extends ArenaSetup {
          }
 
          GameTemplate gameTemplate = new GameTemplate(this.map.getId(), this.map);
-         this.d.getSessions().b(gameTemplate);
-         this.d.getWorldProvider().a(gameTemplate);
+         this.manager.getSessions().registerTemplate(gameTemplate);
+         this.manager.getWorldProvider().saveTemplate(gameTemplate);
       } else if (this.setupTarget == SetupTarget.MAP) {
-         this.d.getSessions().registerGame(new BombLobbersGame(this.d, this.map));
-         this.d.getStorage().getStorage().a(this.map);
+         this.manager.getSessions().registerGame(new BombLobbersGame(this.manager, this.map));
+         this.manager.getStorage().getStorage().save(this.map);
       }
    }
 }

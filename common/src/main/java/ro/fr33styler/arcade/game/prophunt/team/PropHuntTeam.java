@@ -9,18 +9,18 @@ import java.util.List;
 import ro.fr33styler.arcade.platform.compat.TeamRule;
 
 public class PropHuntTeam {
-   private final String a;
+   private final String name;
    private final ScoreboardTeam scoreboardTeam;
    private final List<PropHuntGamer> list = new ArrayList<>();
 
    public PropHuntTeam(String text, GameScoreboard gameScoreboard) {
-      this.a = text;
+      this.name = text;
       this.scoreboardTeam = gameScoreboard.createTeam(text);
       this.scoreboardTeam.setCollisionRule(TeamRule.FOR_OTHER_TEAMS);
    }
 
-   public String a() {
-      return this.a;
+   public String getName() {
+      return this.name;
    }
 
    public ScoreboardTeam getScoreboardTeam() {
@@ -31,7 +31,7 @@ public class PropHuntTeam {
       return this.list;
    }
 
-   public void d() {
+   public void clear() {
       this.scoreboardTeam.clearEntries();
       this.list.clear();
    }

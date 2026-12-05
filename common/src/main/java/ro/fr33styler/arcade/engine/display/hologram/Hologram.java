@@ -17,7 +17,7 @@ import org.bukkit.entity.Player;
 public class Hologram implements Viewable {
    private final Location location;
    private HologramEntity[] hologramEntitys = new HologramEntity[0];
-   private String[] c = new String[0];
+   private String[] lines = new String[0];
    private final Set<UUID> set;
 
    public Hologram(Location location2) {
@@ -37,7 +37,7 @@ public class Hologram implements Viewable {
       return this.set;
    }
 
-   public boolean a(int index) {
+   public boolean hasEntityId(int index) {
       for (HologramEntity hologramEntity : this.hologramEntitys) {
          if (hologramEntity.getEntity().getEntityId() == index) {
             return true;
@@ -47,13 +47,13 @@ public class Hologram implements Viewable {
       return false;
    }
 
-   public void a(Player player, boolean flag) {
+   public void setVisible(Player player, boolean flag) {
       for (HologramEntity hologramEntity : this.hologramEntitys) {
          hologramEntity.setVisible(player, flag);
       }
    }
 
-   private void a(HologramEntity hologramEntity) {
+   private void updateMetadata(HologramEntity hologramEntity) {
       for (UUID uuid : this.set) {
          Player player = Bukkit.getPlayer(uuid);
          if (player != null) {
@@ -62,65 +62,65 @@ public class Hologram implements Viewable {
       }
    }
 
-   public void a(ServerPlatform serverPlatform, String... texts) {
-      this.a(serverPlatform, Arrays.asList(texts));
+   public void setLines(ServerPlatform serverPlatform, String... texts) {
+      this.setLines(serverPlatform, Arrays.asList(texts));
    }
 
-   public void a(ServerPlatform serverPlatform, List<String> list) {
+   public void setLines(ServerPlatform serverPlatform, List<String> list) {
       if (list.size() != this.hologramEntitys.length) {
-         this.a(serverPlatform, list.size());
+         this.resize(serverPlatform, list.size());
       }
 
       for (int index = list.size() - 1; index >= 0; index--) {
          int index2 = list.size() - index - 1;
          HologramEntity hologramEntity = this.hologramEntitys[index2];
          String text = (String)list.get(index);
-         String text2 = this.c[index2];
+         String text2 = this.lines[index2];
          if (text2 == null || !text2.equals(text)) {
             hologramEntity.setText(text);
-            this.c[index2] = text;
-            this.a(hologramEntity);
+            this.lines[index2] = text;
+            this.updateMetadata(hologramEntity);
          }
       }
    }
 
-   private void a(HologramEntity[] hologramEntitys2, String[] texts, int index) {
+   private void shrink(HologramEntity[] hologramEntitys2, String[] texts, int index) {
       for (int index2 = index; index2 < this.hologramEntitys.length; index2++) {
-         this.a(this.hologramEntitys[index2], false);
+         this.setEntityVisible(this.hologramEntitys[index2], false);
       }
 
       System.arraycopy(this.hologramEntitys, 0, hologramEntitys2, 0, index);
-      System.arraycopy(this.c, 0, texts, 0, index);
+      System.arraycopy(this.lines, 0, texts, 0, index);
    }
 
-   private void a(HologramEntity[] hologramEntitys2, String[] texts, ServerPlatform serverPlatform, int index) {
+   private void grow(HologramEntity[] hologramEntitys2, String[] texts, ServerPlatform serverPlatform, int index) {
       World world = this.location.getWorld();
       double doubleVal = this.location.getY() + this.hologramEntitys.length * 0.3;
 
       for (int index2 = this.hologramEntitys.length; index2 < index; index2++) {
          hologramEntitys2[index2] = serverPlatform.createHologram(world, this.location.getX(), doubleVal, this.location.getZ());
-         this.a(hologramEntitys2[index2], true);
+         this.setEntityVisible(hologramEntitys2[index2], true);
          doubleVal += 0.3;
       }
 
       System.arraycopy(this.hologramEntitys, 0, hologramEntitys2, 0, this.hologramEntitys.length);
-      System.arraycopy(this.c, 0, texts, 0, this.hologramEntitys.length);
+      System.arraycopy(this.lines, 0, texts, 0, this.hologramEntitys.length);
    }
 
-   private void a(ServerPlatform serverPlatform, int index) {
+   private void resize(ServerPlatform serverPlatform, int index) {
       HologramEntity[] hologramEntitys2 = new HologramEntity[index];
       String[] texts = new String[index];
       if (this.hologramEntitys.length < index) {
-         this.a(hologramEntitys2, texts, serverPlatform, index);
+         this.grow(hologramEntitys2, texts, serverPlatform, index);
       } else {
-         this.a(hologramEntitys2, texts, index);
+         this.shrink(hologramEntitys2, texts, index);
       }
 
       this.hologramEntitys = hologramEntitys2;
-      this.c = texts;
+      this.lines = texts;
    }
 
-   private void a(HologramEntity hologramEntity, boolean flag) {
+   private void setEntityVisible(HologramEntity hologramEntity, boolean flag) {
       for (UUID uuid : this.set) {
          Player player = Bukkit.getPlayer(uuid);
          if (player != null) {

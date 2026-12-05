@@ -30,12 +30,12 @@ public class SpleggManager extends AbstractGameManager {
    private final Command command;
    private final SpleggStorage storage;
    private final SpleggMessages messages = new SpleggMessages();
-   private final Map<UUID, SpleggStatistics> f = new HashMap<>();
+   private final Map<UUID, SpleggStatistics> playerStatistics = new HashMap<>();
    private final SpleggConfiguration configuration = new SpleggConfiguration();
    private final SpleggListener listener = new SpleggListener(this);
-   private final Map<String, SpleggConfiguration> i = new HashMap<>();
+   private final Map<String, SpleggConfiguration> perGameConfigurations = new HashMap<>();
    private final SpleggSessions sessions = new SpleggSessions(this);
-   private final Map<String, Supplier<String>> k = Map.of(
+   private final Map<String, Supplier<String>> leaderboardSources = Map.of(
       "wins", this.messages::getStatisticWins, "win_streak", this.messages::getStatisticWinStreak, "current_win_streak", this.messages::getStatisticCurrentWinStreak, "loses", this.messages::getStatisticLoses, "blocks_hit", this.messages::getStatisticBlocksHit, "eggs_fired", this.messages::getStatisticEggsFired
    );
 
@@ -64,7 +64,7 @@ public class SpleggManager extends AbstractGameManager {
       return this.sessions;
    }
 
-   public SpleggConfiguration getConfiguration6() {
+   public SpleggConfiguration getConfiguration() {
       return this.configuration;
    }
 
@@ -79,21 +79,21 @@ public class SpleggManager extends AbstractGameManager {
    @Override
    public void loadPlayerData(Player player) {
       SpleggStatistics spleggStatistics = new SpleggStatistics(this, player.getUniqueId(), player.getName());
-      this.storage.e().a(spleggStatistics);
-      this.f.put(player.getUniqueId(), spleggStatistics);
+      this.storage.getStatisticsRepository().loadStatistics(spleggStatistics);
+      this.playerStatistics.put(player.getUniqueId(), spleggStatistics);
    }
 
    public SpleggStatistics getData(UUID uuid) {
-      return this.f.get(uuid);
+      return this.playerStatistics.get(uuid);
    }
 
    @Override
    public void unloadPlayerData(UUID uuid) {
-      this.f.remove(uuid);
+      this.playerStatistics.remove(uuid);
    }
 
-   public Map<String, SpleggConfiguration> G() {
-      return this.i;
+   public Map<String, SpleggConfiguration> getPerGameConfigurations() {
+      return this.perGameConfigurations;
    }
 
    @Override
@@ -110,7 +110,7 @@ public class SpleggManager extends AbstractGameManager {
 
    @Override
    public Map<String, Supplier<String>> getLeaderboardSources() {
-      return this.k;
+      return this.leaderboardSources;
    }
 
    @Override
@@ -118,16 +118,16 @@ public class SpleggManager extends AbstractGameManager {
       return new StoredLeaderboard(this, gameLeaderboardSettings, "splegg");
    }
 
-   private void H() {
+   private void loadPerGameConfigurations() {
       File file = new File(this.getDataFolder(), "tweaks/per game/");
       SpleggConfiguration spleggConfiguration = new SpleggConfiguration();
-      spleggConfiguration.a(this.getConfigManager(), new File(file, "id_1"));
-      this.i.put("id_1", this.configuration);
-      Files.a(file, file2 -> {
+      spleggConfiguration.load(this.getConfigManager(), new File(file, "id_1"));
+      this.perGameConfigurations.put("id_1", this.configuration);
+      Files.forEachChild(file, file2 -> {
          if (file2.isDirectory()) {
             SpleggConfiguration spleggConfiguration2 = new SpleggConfiguration();
-            spleggConfiguration2.a(this.getConfigManager(), file2);
-            this.i.put(file2.getName(), spleggConfiguration2);
+            spleggConfiguration2.load(this.getConfigManager(), file2);
+            this.perGameConfigurations.put(file2.getName(), spleggConfiguration2);
          }
       });
    }
@@ -135,15 +135,15 @@ public class SpleggManager extends AbstractGameManager {
    @Override
    protected void reloadConfig() {
       super.reloadConfig();
-      this.configuration.a(this.getEngine().getConfigManager(), this.getDataFolder());
-      this.H();
+      this.configuration.load(this.getEngine().getConfigManager(), this.getDataFolder());
+      this.loadPerGameConfigurations();
    }
 
    @Override
    public void start() {
-      this.storage.e().b();
+      this.storage.getStatisticsRepository().createTables();
       super.start();
-      this.getMenuPage().page().a(35, null, null);
+      this.getMenuPage().page().setSlot(35, null, null);
       this.getEngine().getAddonManager().registerListener(this.listener);
    }
 

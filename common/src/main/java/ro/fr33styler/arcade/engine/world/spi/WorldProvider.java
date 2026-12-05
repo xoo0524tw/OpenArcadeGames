@@ -6,7 +6,7 @@ import ro.fr33styler.arcade.engine.world.template.GameTemplate;
 import org.bukkit.World;
 
 public interface WorldProvider {
-   <M extends BaseGameMap> World a(GameTemplate<M> var1, String var2);
+   <M extends BaseGameMap> World createWorld(GameTemplate<M> var1, String var2);
 
-   void a(GameTemplate<?> var1);
+   void saveTemplate(GameTemplate<?> var1);
 }

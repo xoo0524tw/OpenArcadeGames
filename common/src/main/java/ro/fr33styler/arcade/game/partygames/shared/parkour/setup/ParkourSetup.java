@@ -12,5 +12,5 @@ public abstract class ParkourSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, text);
    }
 
-   public abstract ParkourMap i();
+   public abstract ParkourMap getRoundMap();
 }

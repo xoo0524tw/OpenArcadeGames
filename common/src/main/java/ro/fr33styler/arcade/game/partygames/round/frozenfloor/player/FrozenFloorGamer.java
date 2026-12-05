@@ -6,19 +6,19 @@ import ro.fr33styler.arcade.game.partygames.round.base.PartyRoundGamer;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class FrozenFloorGamer extends PartyRoundGamer implements Context {
-   private int a;
+   private int shots;
    private PartyGamesGamer gamer;
-   private long c = System.currentTimeMillis();
+   private long lastShotTimestamp = System.currentTimeMillis();
 
-   public int b() {
-      return this.a;
+   public int getShots() {
+      return this.shots;
    }
 
-   public void b(int index) {
-      this.a = index;
+   public void setShots(int index) {
+      this.shots = index;
    }
 
-   public PartyGamesGamer getGamer3() {
+   public PartyGamesGamer getLastAttacker() {
       return this.gamer;
    }
 
@@ -26,15 +26,15 @@ public class FrozenFloorGamer extends PartyRoundGamer implements Context {
       this.gamer = gamer2;
    }
 
-   public long d() {
-      return this.c;
+   public long getLastShotTimestamp() {
+      return this.lastShotTimestamp;
    }
 
-   public void a(long longVal) {
-      this.c = longVal;
+   public void setLastShotTimestamp(long longVal) {
+      this.lastShotTimestamp = longVal;
    }
 
    public String getVariable(String text) {
-      return text.equals("shots") ? String.valueOf(this.a) : null;
+      return text.equals("shots") ? String.valueOf(this.shots) : null;
    }
 }

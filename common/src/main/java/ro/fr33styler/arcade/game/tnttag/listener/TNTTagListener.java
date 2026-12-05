@@ -23,42 +23,42 @@ public class TNTTagListener extends GameListener {
    }
 
    @EventHandler
-   public void a(EntityDamageEvent event) {
-      TNTTagGamer tNTTagGamer = this.a(event.getEntity(), TNTTagGamer.class);
-      if (tNTTagGamer != null && !tNTTagGamer.f()) {
+   public void onEntityDamage(EntityDamageEvent event) {
+      TNTTagGamer tNTTagGamer = this.getActiveGamer(event.getEntity(), TNTTagGamer.class);
+      if (tNTTagGamer != null && !tNTTagGamer.isSpectator()) {
          tNTTagGamer.toPlayer().setHealth(20.0);
          event.setDamage(0.1);
       }
    }
 
    @EventHandler
-   public void a(PlayerMoveEvent event) {
+   public void onPlayerMove(PlayerMoveEvent event) {
       Location location = event.getTo();
       Player player = event.getPlayer();
-      TNTTagGamer tNTTagGamer = this.a(player, TNTTagGamer.class);
-      if (tNTTagGamer != null && location != null && !Locations.a(event.getFrom(), location)) {
+      TNTTagGamer tNTTagGamer = this.getActiveGamer(player, TNTTagGamer.class);
+      if (tNTTagGamer != null && location != null && !Locations.isSameBlock(event.getFrom(), location)) {
          TNTTagGame tNTTagGame = tNTTagGamer.getGame();
-         if (tNTTagGamer.f() && !tNTTagGame.getMap().getPlayZone().a(location)) {
+         if (tNTTagGamer.isSpectator() && !tNTTagGame.getMap().getPlayZone().contains(location)) {
             player.setFlying(true);
-            tNTTagGamer.a(tNTTagGame.getMap().getSpectator());
+            tNTTagGamer.teleport(tNTTagGame.getMap().getSpectator());
          }
       }
    }
 
    @EventHandler
-   public void a(EntityDamageByEntityEvent event) {
-      TNTTagGamer tNTTagGamer = this.a(event.getEntity(), TNTTagGamer.class);
-      if (tNTTagGamer != null && !tNTTagGamer.f()) {
+   public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+      TNTTagGamer tNTTagGamer = this.getActiveGamer(event.getEntity(), TNTTagGamer.class);
+      if (tNTTagGamer != null && !tNTTagGamer.isSpectator()) {
          Player player = tNTTagGamer.toPlayer();
-         TNTTagGamer tNTTagGamer2 = this.a(event.getDamager(), TNTTagGamer.class);
-         if (tNTTagGamer2 != null && !tNTTagGamer2.f()) {
+         TNTTagGamer tNTTagGamer2 = this.getActiveGamer(event.getDamager(), TNTTagGamer.class);
+         if (tNTTagGamer2 != null && !tNTTagGamer2.isSpectator()) {
             TNTTagGame tNTTagGame = tNTTagGamer.getGame();
-            if (tNTTagGamer2.q() && !tNTTagGamer.q()) {
-               tNTTagGamer2.s();
-               tNTTagGamer.a(tNTTagGamer2);
+            if (tNTTagGamer2.isIt() && !tNTTagGamer.isIt()) {
+               tNTTagGamer2.clearItState();
+               tNTTagGamer.tagFrom(tNTTagGamer2);
                tNTTagGamer.sendMessage(tNTTagGame.getMessages().getPlayerTagged(), tNTTagGamer2);
                tNTTagGamer2.sendMessage(tNTTagGame.getMessages().getPlayerYouTagged(), tNTTagGamer);
-               Firework firework = Fireworks.a(player.getEyeLocation().add(0.0, 0.3, 0.0), tNTTagGame.getSettings().getFireworkType(), tNTTagGame.getSettings().getFireworkColors());
+               Firework firework = Fireworks.spawn(player.getEyeLocation().add(0.0, 0.3, 0.0), tNTTagGame.getSettings().getFireworkType(), tNTTagGame.getSettings().getFireworkColors());
                FireworkMeta fireworkMeta = firework.getFireworkMeta();
                fireworkMeta.setPower(tNTTagGame.getSettings().getFireworkPower());
                firework.setFireworkMeta(fireworkMeta);

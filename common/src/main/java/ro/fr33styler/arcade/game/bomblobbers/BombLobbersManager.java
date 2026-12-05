@@ -33,12 +33,12 @@ public class BombLobbersManager extends AbstractGameManager {
    private final Command command;
    private final BombLobbersStorage storage;
    private final BombLobbersMessages messages = new BombLobbersMessages();
-   private final Map<UUID, BombLobbersStatistics> h = new HashMap<>();
+   private final Map<UUID, BombLobbersStatistics> playerStatistics = new HashMap<>();
    private final BombLobbersConfiguration configuration = new BombLobbersConfiguration();
    private final BombLobbersListener listener = new BombLobbersListener(this);
-   private final Map<String, BombLobbersConfiguration> k = new HashMap<>();
+   private final Map<String, BombLobbersConfiguration> perGameConfigurations = new HashMap<>();
    private final BombLobbersSessions sessions = new BombLobbersSessions(this);
-   private final Map<String, Supplier<String>> m = Map.of(
+   private final Map<String, Supplier<String>> leaderboardSources = Map.of(
       "wins", this.messages::getStatisticWins, "win_streak", this.messages::getStatisticWinStreak, "current_win_streak", this.messages::getStatisticCurrentWinStreak, "loses", this.messages::getStatisticLoses, "kills", this.messages::getStatisticKills
    );
 
@@ -86,21 +86,21 @@ public class BombLobbersManager extends AbstractGameManager {
    @Override
    public void loadPlayerData(Player player) {
       BombLobbersStatistics bombLobbersStatistics = new BombLobbersStatistics(this, player.getUniqueId(), player.getName());
-      this.storage.e().a(bombLobbersStatistics);
-      this.h.put(player.getUniqueId(), bombLobbersStatistics);
+      this.storage.getStatisticsRepository().loadStatistics(bombLobbersStatistics);
+      this.playerStatistics.put(player.getUniqueId(), bombLobbersStatistics);
    }
 
    public BombLobbersStatistics getData(UUID uuid) {
-      return this.h.get(uuid);
+      return this.playerStatistics.get(uuid);
    }
 
    @Override
    public void unloadPlayerData(UUID uuid) {
-      this.h.remove(uuid);
+      this.playerStatistics.remove(uuid);
    }
 
-   public Map<String, BombLobbersConfiguration> H() {
-      return this.k;
+   public Map<String, BombLobbersConfiguration> getPerGameConfigurations() {
+      return this.perGameConfigurations;
    }
 
    @Override
@@ -117,7 +117,7 @@ public class BombLobbersManager extends AbstractGameManager {
 
    @Override
    public Map<String, Supplier<String>> getLeaderboardSources() {
-      return this.m;
+      return this.leaderboardSources;
    }
 
    @Override
@@ -125,16 +125,16 @@ public class BombLobbersManager extends AbstractGameManager {
       return new StoredLeaderboard(this, gameLeaderboardSettings, "bomb_lobbers");
    }
 
-   private void I() {
+   private void loadPerGameConfigurations() {
       File file = new File(this.getDataFolder(), "tweaks/per game/");
       BombLobbersConfiguration bombLobbersConfiguration = new BombLobbersConfiguration();
-      bombLobbersConfiguration.a(this.getConfigManager(), new File(file, "id_1"));
-      this.k.put("id_1", this.configuration);
-      Files.a(file, file2 -> {
+      bombLobbersConfiguration.load(this.getConfigManager(), new File(file, "id_1"));
+      this.perGameConfigurations.put("id_1", this.configuration);
+      Files.forEachChild(file, file2 -> {
          if (file2.isDirectory()) {
             BombLobbersConfiguration bombLobbersConfiguration2 = new BombLobbersConfiguration();
-            bombLobbersConfiguration2.a(this.getConfigManager(), file2);
-            this.k.put(file2.getName(), bombLobbersConfiguration2);
+            bombLobbersConfiguration2.load(this.getConfigManager(), file2);
+            this.perGameConfigurations.put(file2.getName(), bombLobbersConfiguration2);
          }
       });
    }
@@ -142,16 +142,16 @@ public class BombLobbersManager extends AbstractGameManager {
    @Override
    protected void reloadConfig() {
       super.reloadConfig();
-      this.configuration.a(this.getEngine().getConfigManager(), this.getDataFolder());
-      this.I();
+      this.configuration.load(this.getEngine().getConfigManager(), this.getDataFolder());
+      this.loadPerGameConfigurations();
    }
 
    @Override
    public void start() {
       this.bombLobbersTntFactory = VersionAdapters.get().createBombLobbersTntFactorySelector().select();
-      this.storage.e().b();
+      this.storage.getStatisticsRepository().createTables();
       super.start();
-      this.getMenuPage().page().a(35, null, null);
+      this.getMenuPage().page().setSlot(35, null, null);
       this.getEngine().getAddonManager().registerListener(this.listener);
    }
 

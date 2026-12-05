@@ -17,18 +17,18 @@ import ro.fr33styler.arcade.api.engine.command.argument.Argument;
 import ro.fr33styler.arcade.api.engine.command.argument.ArgumentSet;
 
 public class MiniWallsCreateCommand implements CommandExecutor {
-   private final MiniWallsManager a;
+   private final MiniWallsManager manager;
    private final ArgumentSet arguments = new DefaultArgumentSet(
       new Argument[]{
          new StringArgument("id"),
          new NumericArgument("minimum_players"),
          new NumericArgument("maximum_players"),
-         new CollectionArgument("format", null, SetupTarget.a())
+         new CollectionArgument("format", null, SetupTarget.getTargetNames())
       }
    );
 
    public MiniWallsCreateCommand(MiniWallsManager miniWallsManager) {
-      this.a = miniWallsManager;
+      this.manager = miniWallsManager;
    }
 
    public ArgumentSet getArguments() {
@@ -36,26 +36,26 @@ public class MiniWallsCreateCommand implements CommandExecutor {
    }
 
    public boolean hasPermission(CommandSender sender) {
-      return sender.hasPermission(this.a.getId() + ".admin");
+      return sender.hasPermission(this.manager.getId() + ".admin");
    }
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       String text2 = texts[index];
       if (sender instanceof Player var6) {
-         if (this.a.getSessions().a(text2)) {
+         if (this.manager.getSessions().hasGame(text2)) {
             sender.sendMessage("§cThere is already a game using this id!");
          } else {
-            DefaultUser defaultUser = (DefaultUser)this.a.getEngine().getUsers().c(var6);
+            DefaultUser defaultUser = (DefaultUser)this.manager.getEngine().getUsers().c(var6);
             if (defaultUser == null) {
                return;
             }
 
-            if (defaultUser.g()) {
+            if (defaultUser.isInSetup()) {
                sender.sendMessage("§cYou have a setup already!");
             } else {
                int index2 = Integer.parseInt(texts[index + 1]);
                int index3 = Integer.parseInt(texts[index + 2]);
-               SetupTarget setupTarget = SetupTarget.a(texts[index + 3]);
+               SetupTarget setupTarget = SetupTarget.fromName(texts[index + 3]);
                MiniWallsMap miniWallsMap = new MiniWallsMap();
                if (index2 < 2 || index2 > index3) {
                   defaultUser.sendMessage("§cThe minimum of players must be between 2 and " + index3);
@@ -68,14 +68,14 @@ public class MiniWallsCreateCommand implements CommandExecutor {
                   return;
                }
 
-               if (!this.a.hasWorldProvider() && setupTarget == SetupTarget.TEMPLATE) {
+               if (!this.manager.hasWorldProvider() && setupTarget == SetupTarget.TEMPLATE) {
                   defaultUser.sendMessage("§cYou cannot create templates at this time because Slime World plugin is missing!");
                   return;
                }
 
                miniWallsMap.setId(text2);
                miniWallsMap.setMaximumPlayers(index3);
-               defaultUser.a(new MiniWallsSetup(defaultUser, miniWallsMap, this.a, setupTarget));
+               defaultUser.setArenaSetup(new MiniWallsSetup(defaultUser, miniWallsMap, this.manager, setupTarget));
             }
          }
       } else {

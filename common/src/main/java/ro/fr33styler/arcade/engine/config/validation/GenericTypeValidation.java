@@ -9,13 +9,13 @@ public class GenericTypeValidation {
    public static <E extends Throwable> RuntimeException re$propagate(Throwable cause) throws E {
       throw (E)cause;
    }
-   public static void a(Type[] types) {
+   public static void validateListGenericTypes(Type[] types) {
       if (types.length != 1) {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("The list must have a generic parameter!"));
       }
    }
 
-   public static void b(Type[] types) {
+   public static void validateMapGenericTypes(Type[] types) {
       if (types.length != 2) {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("The map must have 2 generic parameters!"));
       }

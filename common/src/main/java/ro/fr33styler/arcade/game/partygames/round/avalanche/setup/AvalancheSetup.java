@@ -16,18 +16,18 @@ public class AvalancheSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "Avalanche");
    }
 
-   public AvalancheMap i() {
+   public AvalancheMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new AvalancheSetPlayerSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesAvalanche(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesAvalanche(this.map);
+      super.finish();
    }
 }

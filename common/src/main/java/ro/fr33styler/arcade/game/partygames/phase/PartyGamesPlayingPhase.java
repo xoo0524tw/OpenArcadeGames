@@ -16,7 +16,7 @@ public class PartyGamesPlayingPhase implements Phase {
    }
 
    public void start() {
-      this.game.getStandings().addAll(this.game.getGamers().c());
+      this.game.getStandings().addAll(this.game.getGamers().values());
       this.game.setRoundIndex(0);
       Collections.shuffle(this.game.getRoundQueue());
       this.game.setCurrentRound((PartyRound)this.game.getRoundQueue().get(0));
@@ -27,7 +27,7 @@ public class PartyGamesPlayingPhase implements Phase {
 
       this.game.setRoundTicks(5);
       this.game.setRoundStarting(true);
-      this.game.getCurrentRound().f();
+      this.game.getCurrentRound().prepareRound();
    }
 
    public void stop() {
@@ -35,7 +35,7 @@ public class PartyGamesPlayingPhase implements Phase {
       this.game.setCurrentRound((ro.fr33styler.arcade.game.partygames.round.base.PartyRound)null);
       this.game.getBossBar().removeAll();
       this.game.getPlayerTeams().forEach((uuid, partyGamesTeam) -> {
-         this.game.getManager().getSessions().e().remove(uuid);
+         this.game.getManager().getSessions().getRejoinGames().remove(uuid);
          this.game.getManager().updateTeamStats(uuid, partyGamesTeam);
       });
       this.game.getPlayerTeams().clear();
@@ -58,9 +58,9 @@ public class PartyGamesPlayingPhase implements Phase {
          case "first" -> !this.game.getStandings().isEmpty() ? ((PartyGamesGamer)this.game.getStandings().get(0)).getName() : null;
          case "second" -> this.game.getStandings().size() > 1 ? ((PartyGamesGamer)this.game.getStandings().get(1)).getName() : null;
          case "third" -> this.game.getStandings().size() > 2 ? ((PartyGamesGamer)this.game.getStandings().get(2)).getName() : null;
-         case "first_stars" -> !this.game.getStandings().isEmpty() ? String.valueOf(((PartyGamesGamer)this.game.getStandings().get(0)).m()) : null;
-         case "second_stars" -> this.game.getStandings().size() > 1 ? String.valueOf(((PartyGamesGamer)this.game.getStandings().get(1)).m()) : null;
-         case "third_stars" -> this.game.getStandings().size() > 2 ? String.valueOf(((PartyGamesGamer)this.game.getStandings().get(2)).m()) : null;
+         case "first_stars" -> !this.game.getStandings().isEmpty() ? String.valueOf(((PartyGamesGamer)this.game.getStandings().get(0)).getStars()) : null;
+         case "second_stars" -> this.game.getStandings().size() > 1 ? String.valueOf(((PartyGamesGamer)this.game.getStandings().get(1)).getStars()) : null;
+         case "third_stars" -> this.game.getStandings().size() > 2 ? String.valueOf(((PartyGamesGamer)this.game.getStandings().get(2)).getStars()) : null;
          default -> null;
       };
    }
@@ -79,21 +79,21 @@ public class PartyGamesPlayingPhase implements Phase {
          if (this.game.isRoundStarting()) {
             if (this.game.getRoundTicks() > 0) {
                this.game.setRoundTicks(this.game.getRoundTicks() - 1);
-               this.game.getBossBar().setTitle(this.game.getMessages().getPartyGameBossBarStart().a(this.game));
+               this.game.getBossBar().setTitle(this.game.getMessages().getPartyGameBossBarStart().render(this.game));
             } else {
                this.game.setRoundStarting(false);
                this.game.setRoundEnding(true);
-               this.game.getCurrentRound().g();
+               this.game.getCurrentRound().startRound();
             }
          } else if (this.game.isRoundRunning()) {
             if (this.game.getRoundTicks() > 0) {
                this.game.setRoundTicks(this.game.getRoundTicks() - 1);
-               if (!this.game.getCurrentRound().getList2().isEmpty()) {
-                  this.game.celebrateAt(((PartyGamesGamer)this.game.getCurrentRound().getList2().get(0)).toPlayer().getEyeLocation());
+               if (!this.game.getCurrentRound().getRoundStandings().isEmpty()) {
+                  this.game.celebrateAt(((PartyGamesGamer)this.game.getCurrentRound().getRoundStandings().get(0)).toPlayer().getEyeLocation());
                }
             } else {
                this.game.setRoundRunning(false);
-               this.game.getCurrentRound().i();
+               this.game.getCurrentRound().cleanupRound();
             }
          } else if (!this.game.isRoundEnding()) {
             int index = this.game.getRoundIndex() + 1;
@@ -102,7 +102,7 @@ public class PartyGamesPlayingPhase implements Phase {
                this.game.setCurrentRound((PartyRound)this.game.getRoundQueue().get(index));
                this.game.setRoundTicks(5);
                this.game.setRoundStarting(true);
-               this.game.getCurrentRound().f();
+               this.game.getCurrentRound().prepareRound();
             } else {
                this.game.finishGame();
             }
@@ -110,7 +110,7 @@ public class PartyGamesPlayingPhase implements Phase {
       }
 
       if (this.game.isRoundEnding()) {
-         this.game.getCurrentRound().a(longVal);
+         this.game.getCurrentRound().onTick(longVal);
       }
    }
 }

@@ -34,7 +34,7 @@ public class SpectatePlayerCommand implements CommandExecutor {
       return this.arguments;
    }
 
-   private void a(Player player, Session session) {
+   private void spectateSession(Player player, Session session) {
       DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().c(player);
       if (defaultUser != null) {
          if (session == null) {
@@ -54,9 +54,9 @@ public class SpectatePlayerCommand implements CommandExecutor {
       String text2 = texts[index];
 
       for (AbstractGameManager abstractGameManager : this.engine.getGameManagerRegistry()) {
-         for (Session session : abstractGameManager.getSessions().f().values()) {
+         for (Session session : abstractGameManager.getSessions().getSessions().values()) {
             if (session.getStatus().playersNames().contains(text2)) {
-               this.a((Player)sender, session);
+               this.spectateSession((Player)sender, session);
                return;
             }
          }

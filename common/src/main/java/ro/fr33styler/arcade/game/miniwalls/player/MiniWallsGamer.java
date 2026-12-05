@@ -27,34 +27,34 @@ import ro.fr33styler.arcade.platform.compat.ArcadeSound;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class MiniWallsGamer extends BaseGamer implements Context, MiniWallsTeamMember {
-   private int b;
-   private int c;
-   private int d;
-   private int e;
-   private int f;
-   private int g;
-   private int h;
-   private int i;
+   private int deaths;
+   private int kills;
+   private int finalKills;
+   private int arrowsShot;
+   private int witherDamage;
+   private int withersKilled;
+   private int respawnTimer;
+   private int arrowCooldownTicks;
    private MiniWallsKit kit;
-   private ItemStack[] k;
-   private ItemStack[] l;
+   private ItemStack[] savedInventoryContents;
+   private ItemStack[] savedArmorContents;
    private MiniWallsTeamContext teamContext;
-   private MiniWallsTeamContext teamContext3;
+   private MiniWallsTeamContext selectedTeam;
    private final MiniWallsGame game;
-   private MiniWallsKit kit2 = MiniWallsKits.kit;
-   private MiniWallsGamer q;
+   private MiniWallsKit selectedKit = MiniWallsKits.kit;
+   private MiniWallsGamer lastDamager;
 
    public MiniWallsGamer(MiniWallsGame game2, DefaultUser defaultUser) {
       super(defaultUser);
       this.game = game2;
    }
 
-   public MiniWallsKit getKit2() {
-      return this.kit2;
+   public MiniWallsKit getSelectedKit() {
+      return this.selectedKit;
    }
 
-   public void setKit2(MiniWallsKit kit22) {
-      this.kit2 = kit22;
+   public void setSelectedKit(MiniWallsKit kit22) {
+      this.selectedKit = kit22;
    }
 
    public MiniWallsKit getKit() {
@@ -65,76 +65,76 @@ public class MiniWallsGamer extends BaseGamer implements Context, MiniWallsTeamM
       this.kit = kit3;
    }
 
-   public ItemStack[] n() {
-      return this.k;
+   public ItemStack[] getSavedInventoryContents() {
+      return this.savedInventoryContents;
    }
 
-   public void a(ItemStack[] items) {
-      this.k = items;
+   public void setSavedInventoryContents(ItemStack[] items) {
+      this.savedInventoryContents = items;
    }
 
-   public ItemStack[] o() {
-      return this.l;
+   public ItemStack[] getSavedArmorContents() {
+      return this.savedArmorContents;
    }
 
-   public void b(ItemStack[] items) {
-      this.l = items;
+   public void setSavedArmorContents(ItemStack[] items) {
+      this.savedArmorContents = items;
    }
 
-   public void c(int index) {
-      this.h = index;
+   public void setRespawnTimer(int index) {
+      this.respawnTimer = index;
    }
 
    public MiniWallsGame getGame() {
       return this.game;
    }
 
-   public int r() {
-      return this.b;
+   public int getDeaths() {
+      return this.deaths;
    }
 
-   public void d(int index) {
-      this.b = index;
+   public void setDeaths(int index) {
+      this.deaths = index;
    }
 
-   public int s() {
-      return this.c;
+   public int getKills() {
+      return this.kills;
    }
 
-   public void e(int index) {
-      this.c = index;
+   public void setKills(int index) {
+      this.kills = index;
    }
 
-   public int t() {
-      return this.d;
+   public int getFinalKills() {
+      return this.finalKills;
    }
 
-   public void f(int index) {
-      this.d = index;
+   public void setFinalKills(int index) {
+      this.finalKills = index;
    }
 
-   public int u() {
-      return this.e;
+   public int getArrowsShot() {
+      return this.arrowsShot;
    }
 
-   public void g(int index) {
-      this.e = index;
+   public void setArrowsShot(int index) {
+      this.arrowsShot = index;
    }
 
-   public int v() {
-      return this.f;
+   public int getWitherDamage() {
+      return this.witherDamage;
    }
 
-   public void h(int index) {
-      this.f = index;
+   public void setWitherDamage(int index) {
+      this.witherDamage = index;
    }
 
-   public int w() {
-      return this.g;
+   public int getWithersKilled() {
+      return this.withersKilled;
    }
 
-   public void i(int index) {
-      this.g = index;
+   public void setWithersKilled(int index) {
+      this.withersKilled = index;
    }
 
    public MiniWallsTeamContext getTeamContext() {
@@ -145,93 +145,93 @@ public class MiniWallsGamer extends BaseGamer implements Context, MiniWallsTeamM
       this.teamContext = teamContext2;
    }
 
-   public MiniWallsTeamContext getTeamContext3() {
-      return this.teamContext3;
+   public MiniWallsTeamContext getSelectedTeam() {
+      return this.selectedTeam;
    }
 
-   public void setTeamContext3(MiniWallsTeamContext teamContext32) {
-      this.teamContext3 = teamContext32;
+   public void setSelectedTeam(MiniWallsTeamContext teamContext32) {
+      this.selectedTeam = teamContext32;
    }
 
-   public void a(MiniWallsGamer miniWallsGamer) {
-      this.q = miniWallsGamer;
+   public void setLastDamager(MiniWallsGamer miniWallsGamer) {
+      this.lastDamager = miniWallsGamer;
    }
 
-   public MiniWallsGamer z() {
-      return this.q;
+   public MiniWallsGamer getLastDamager() {
+      return this.lastDamager;
    }
 
-   public void j(int index) {
-      this.i = index;
+   public void setArrowCooldownTicks(int index) {
+      this.arrowCooldownTicks = index;
    }
 
-   private void c(boolean flag) {
+   private void saveStatistics(boolean flag) {
       MiniWallsStatistics miniWallsStatistics = this.game.getManager().getData(this.getUUID());
-      this.b(miniWallsStatistics.getMap());
+      this.saveProperties(miniWallsStatistics.getMap());
       if (flag) {
-         this.game.getManager().a(this.getUUID(), this);
-      } else if (miniWallsStatistics.a()) {
-         this.game.getManager().getStorage().e().c(miniWallsStatistics);
+         this.game.getManager().recordFinalStatistics(this.getUUID(), this);
+      } else if (miniWallsStatistics.isLoaded()) {
+         this.game.getManager().getStorage().getStatisticsRepository().insertStatistics(miniWallsStatistics);
       }
    }
 
    @Override
    public String getVariable(String text) {
       return switch (text) {
-         case "respawn" -> String.valueOf(this.h);
-         case "kit" -> this.kit2.a(this.game.getMessages());
+         case "respawn" -> String.valueOf(this.respawnTimer);
+         case "kit" -> this.selectedKit.getDisplayName(this.game.getMessages());
          case "color" -> (this.teamContext == null ? ChatColor.GOLD : this.teamContext.getTeamSettings().getColor().getChatColor()).toString();
-         case "team" -> this.teamContext == null ? this.game.getMessages().getColorSpectator() : this.teamContext.getTeamSettings().getColor().a(this.game.getMessages());
-         case "deaths" -> String.valueOf(this.b);
-         case "kills" -> String.valueOf(this.c);
-         case "final_kills" -> String.valueOf(this.d);
-         case "arrows_shot" -> String.valueOf(this.e);
+         case "team" -> this.teamContext == null ? this.game.getMessages().getColorSpectator() : this.teamContext.getTeamSettings().getColor().getDisplayName(this.game.getMessages());
+         case "deaths" -> String.valueOf(this.deaths);
+         case "kills" -> String.valueOf(this.kills);
+         case "final_kills" -> String.valueOf(this.finalKills);
+         case "arrows_shot" -> String.valueOf(this.arrowsShot);
          default -> super.getVariable(text);
       };
    }
 
    @Override
    public void leave() {
-      this.game.getGamers().b(this);
+      this.game.getGamers().remove(this);
       if (this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying()) {
-         this.game.getViewers().a(this.player);
-         if (this.getSpectatorOptions().g()) {
-            this.c(false);
+         this.game.getViewers().hideWorld(this.player);
+         if (this.getSpectatorOptions().isExternal()) {
+            this.saveStatistics(false);
          } else {
             this.teamContext.getMembers().remove(this);
             this.teamContext.getScoreboardTeam().removeEntry(this.player.getName());
 
             for (MiniWallsGamer miniWallsGamer : this.game.getGamers()) {
-               if (miniWallsGamer.z() == this) {
-                  miniWallsGamer.a((MiniWallsGamer)null);
+               if (miniWallsGamer.getLastDamager() == this) {
+                  miniWallsGamer.setLastDamager((MiniWallsGamer)null);
                }
             }
 
             if (this.teamContext.isWitherAlive()) {
-               this.kit = this.kit2;
-               this.k = this.player.getInventory().getContents();
-               this.l = this.player.getInventory().getArmorContents();
-               this.game.A().put(this.player.getUniqueId(), new MiniWallsTeam(this));
-               this.game.getManager().getSessions().e().put(this.player.getUniqueId(), this.game.getMap().getId());
-               this.c(false);
+               this.kit = this.selectedKit;
+               this.savedInventoryContents = this.player.getInventory().getContents();
+               this.savedArmorContents = this.player.getInventory().getArmorContents();
+               this.game.getDisconnectedPlayers().put(this.player.getUniqueId(), new MiniWallsTeam(this));
+               this.game.getManager().getSessions().getRejoinGames().put(this.player.getUniqueId(), this.game.getMap().getId());
+               this.saveStatistics(false);
             } else {
-               this.c(true);
-               this.game.E();
+               this.saveStatistics(true);
+               this.game.checkWinCondition();
             }
          }
       } else {
-         this.c(this.game.getPhase() != this.game.getPhaseLifecycle().getWaiting());
+         this.saveStatistics(this.game.getPhase() != this.game.getPhaseLifecycle().getWaiting());
       }
 
       super.leave();
    }
 
-   public MiniWallsGamer A() {
+   public MiniWallsGamer findNearestEnemy() {
       double doubleVal = 0.0;
       MiniWallsGamer miniWallsGamer = null;
 
       for (MiniWallsGamer miniWallsGamer2 : this.game.getGamers()) {
-         if (!miniWallsGamer2.f() && miniWallsGamer2.getTeamContext() != this.teamContext) {
+         if (!miniWallsGamer2.isSpectator() && miniWallsGamer2.getTeamContext() != this.teamContext) {
             double doubleVal2 = this.player.getLocation().distanceSquared(this.player.getLocation());
             if (miniWallsGamer == null || doubleVal > doubleVal2) {
                miniWallsGamer = miniWallsGamer2;
@@ -243,126 +243,126 @@ public class MiniWallsGamer extends BaseGamer implements Context, MiniWallsTeamM
       return miniWallsGamer;
    }
 
-   private void a(MiniWallsKit kit22, int index) {
-      if (this.kit2 == kit22) {
+   private void selectKit(MiniWallsKit kit22, int index) {
+      if (this.selectedKit == kit22) {
          this.player.sendMessage(this.game.getMessages().getGuiKitAlready());
       } else {
-         this.kit2 = kit22;
-         this.player.sendMessage(this.game.getMessages().getGuiKitSelected().a(this));
-         this.k(index);
+         this.selectedKit = kit22;
+         this.player.sendMessage(this.game.getMessages().getGuiKitSelected().render(this));
+         this.populateKitHotbar(index);
       }
 
       VersionAdapters.get().playSound(this.player, ArcadeSound.STONE_BUTTON_CLICK_ON, 1.0F, 1.0F);
    }
 
-   private void c(MiniWallsTeamContext teamContext32) {
-      if (this.teamContext3 == teamContext32) {
+   private void selectTeam(MiniWallsTeamContext teamContext32) {
+      if (this.selectedTeam == teamContext32) {
          this.player.sendMessage(this.game.getMessages().getGuiTeamAlready());
          this.playSound(ArcadeSound.ENDERMAN_TELEPORT, 1.0F, 1.0F);
       } else {
-         this.teamContext3 = teamContext32;
+         this.selectedTeam = teamContext32;
          this.playSound(ArcadeSound.STONE_BUTTON_CLICK_ON, 1.0F, 1.0F);
-         this.player.sendMessage(this.game.getMessages().getGuiTeamSelected().a(teamContext32));
-         this.B();
+         this.player.sendMessage(this.game.getMessages().getGuiTeamSelected().render(teamContext32));
+         this.updateTeamHotbar();
       }
    }
 
-   public void k(int index) {
+   public void populateKitHotbar(int index) {
       int index2 = index;
 
       for (MiniWallsKit miniWallsKit : MiniWallsKits.getKits()) {
-         this.getHotbar().a(index2++, () -> this.a(miniWallsKit, index), miniWallsKit.a(this.game.getMessages(), this.kit2));
+         this.getHotbar().setSlot(index2++, () -> this.selectKit(miniWallsKit, index), miniWallsKit.createMenuItem(this.game.getMessages(), this.selectedKit));
       }
    }
 
-   public void B() {
+   public void updateTeamHotbar() {
       int index = 4;
 
       for (MiniWallsTeamContext miniWallsTeamContext : this.game.getTeamContexts()) {
          ItemBuilder itemBuilder = miniWallsTeamContext.getTeamSettings().getColor().createWoolItemBuilder();
-         itemBuilder.setDisplayName(this.game.getMessages().getGuiTeamFormat().a(miniWallsTeamContext));
-         if (this.teamContext3 == miniWallsTeamContext) {
+         itemBuilder.setDisplayName(this.game.getMessages().getGuiTeamFormat().render(miniWallsTeamContext));
+         if (this.selectedTeam == miniWallsTeamContext) {
             itemBuilder.addEnchant(VersionAdapters.get().getInfinityEnchantment(), 1).addFlags(new ItemFlag[]{ItemFlag.HIDE_ENCHANTS});
          }
 
-         this.getHotbar().a(index++, () -> this.c(miniWallsTeamContext), itemBuilder.build());
+         this.getHotbar().setSlot(index++, () -> this.selectTeam(miniWallsTeamContext), itemBuilder.build());
       }
    }
 
-   public void C() {
-      this.b++;
+   public void handleDeath() {
+      this.deaths++;
       this.player.playEffect(EntityEffect.HURT);
       Skeleton skeleton = (Skeleton)this.player.getWorld().spawn(this.player.getLocation(), Skeleton.class);
       VersionAdapters.get().copyPlayerEquipment(this.player, skeleton);
-      this.game.z().add(skeleton);
+      this.game.getTrackedEntities().add(skeleton);
       skeleton.damage(skeleton.getHealth());
-      if (this.q != null) {
-         this.q.e(this.q.s() + 1);
-         this.q.playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
-         if (!this.q.f()) {
-            this.q.player.setHealth(Math.min(20.0, this.q.player.getHealth() + this.q.getKit2().d()));
+      if (this.lastDamager != null) {
+         this.lastDamager.setKills(this.lastDamager.getKills() + 1);
+         this.lastDamager.playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
+         if (!this.lastDamager.isSpectator()) {
+            this.lastDamager.player.setHealth(Math.min(20.0, this.lastDamager.player.getHealth() + this.lastDamager.getSelectedKit().getKillHealAmount()));
          }
       }
 
       if (this.teamContext.isWitherAlive()) {
-         this.kit = this.kit2;
-         this.k = this.player.getInventory().getContents();
-         this.l = this.player.getInventory().getArmorContents();
-         this.h = Locations.b(this.player.getLocation(), this.teamContext.getTeamSettings().getSpawn()) <= this.game.getSettings().getIncreasedSpawnTimeDistance() ? 12 : 6;
-         this.a(true);
-         this.k(3);
+         this.kit = this.selectedKit;
+         this.savedInventoryContents = this.player.getInventory().getContents();
+         this.savedArmorContents = this.player.getInventory().getArmorContents();
+         this.respawnTimer = Locations.distanceSquared(this.player.getLocation(), this.teamContext.getTeamSettings().getSpawn()) <= this.game.getSettings().getIncreasedSpawnTimeDistance() ? 12 : 6;
+         this.setTemporarySpectator(true);
+         this.populateKitHotbar(3);
       } else {
-         this.b(true);
+         this.setSpectator(true);
          this.teamContext.getMembers().remove(this);
          this.player.teleport(this.game.getMap().getSpectator());
-         if (this.q != null) {
-            this.q.f(this.q.t() + 1);
+         if (this.lastDamager != null) {
+            this.lastDamager.setFinalKills(this.lastDamager.getFinalKills() + 1);
          }
 
          for (MiniWallsGamer miniWallsGamer : this.game.getGamers()) {
-            if (miniWallsGamer.q == miniWallsGamer) {
-               miniWallsGamer.q = null;
+            if (miniWallsGamer.lastDamager == miniWallsGamer) {
+               miniWallsGamer.lastDamager = null;
             }
          }
 
-         this.game.E();
+         this.game.checkWinCondition();
       }
 
-      this.q = null;
+      this.lastDamager = null;
    }
 
-   public void b(long longVal) {
-      if (longVal % 20L == 0L && this.f() && this.getSpectatorOptions().f()) {
-         if (this.h > 0) {
-            this.h--;
-            this.sendTitle(this.game.getMessages().getRespawnTitle(), this.game.getMessages().getRespawnSubtitle().a(this), 0, 30, 0);
+   public void onPlayingTick(long longVal) {
+      if (longVal % 20L == 0L && this.isSpectator() && this.getSpectatorOptions().isTemporary()) {
+         if (this.respawnTimer > 0) {
+            this.respawnTimer--;
+            this.sendTitle(this.game.getMessages().getRespawnTitle(), this.game.getMessages().getRespawnSubtitle().render(this), 0, 30, 0);
          } else {
-            this.a(false);
-            this.getHotbar().a();
+            this.setTemporarySpectator(false);
+            this.getHotbar().clear();
             this.player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, Integer.MAX_VALUE, 0));
-            if (this.kit == this.kit2) {
-               this.player.getInventory().setContents(this.k);
-               this.player.getInventory().setItem(8, new ItemStack(Material.ARROW, this.kit2.b()));
+            if (this.kit == this.selectedKit) {
+               this.player.getInventory().setContents(this.savedInventoryContents);
+               this.player.getInventory().setItem(8, new ItemStack(Material.ARROW, this.selectedKit.getMaxArrows()));
             } else {
-               this.kit2.a(this, false);
+               this.selectedKit.equip(this, false);
 
-               for (ItemStack item : this.k) {
-                  if (item != null && Materials.a(item.getType())) {
+               for (ItemStack item : this.savedInventoryContents) {
+                  if (item != null && Materials.isWool(item.getType())) {
                      this.player.getInventory().addItem(new ItemStack[]{item});
                   }
                }
             }
 
-            this.player.getInventory().setArmorContents(this.l);
+            this.player.getInventory().setArmorContents(this.savedArmorContents);
             this.player.teleport(this.teamContext.getTeamSettings().getSpawn());
          }
       }
 
-      if (this.i > 0) {
-         this.i--;
-         if (this.f()) {
+      if (this.arrowCooldownTicks > 0) {
+         this.arrowCooldownTicks--;
+         if (this.isSpectator()) {
             this.player.setExp(0.0F);
-         } else if (this.i == 0) {
+         } else if (this.arrowCooldownTicks == 0) {
             ItemStack item2 = this.player.getInventory().getItem(8);
             if (item2 == null) {
                item2 = new ItemStack(Material.ARROW);
@@ -370,31 +370,31 @@ public class MiniWallsGamer extends BaseGamer implements Context, MiniWallsTeamM
             }
 
             item2.setAmount(item2.getAmount() + 1);
-            if (item2.getAmount() < this.kit2.b()) {
-               this.i = this.kit2.c() * 20;
+            if (item2.getAmount() < this.selectedKit.getMaxArrows()) {
+               this.arrowCooldownTicks = this.selectedKit.getArrowRegenSeconds() * 20;
             }
 
             VersionAdapters.get().playSound(this.player, ArcadeSound.ITEM_PICKUP, 1.0F, 1.0F);
             this.player.getInventory().setItem(8, item2);
             this.player.setExp(0.0F);
          } else if (longVal % 2L == 0L) {
-            this.player.setExp(1.0F - this.i / (this.kit2.c() * 20.0F));
+            this.player.setExp(1.0F - this.arrowCooldownTicks / (this.selectedKit.getArrowRegenSeconds() * 20.0F));
          }
       }
    }
 
    @Override
-   public void a(Map<String, String> map) {
-      super.a(map);
-      this.kit2 = MiniWallsKits.a((String)map.get("kit"));
-      if (!this.f()) {
-         this.k(0);
+   public void loadProperties(Map<String, String> map) {
+      super.loadProperties(map);
+      this.selectedKit = MiniWallsKits.byId((String)map.get("kit"));
+      if (!this.isSpectator()) {
+         this.populateKitHotbar(0);
       }
    }
 
    @Override
-   public void b(Map<String, String> map) {
-      super.b(map);
-      map.put("kit", this.kit2.a());
+   public void saveProperties(Map<String, String> map) {
+      super.saveProperties(map);
+      map.put("kit", this.selectedKit.getId());
    }
 }

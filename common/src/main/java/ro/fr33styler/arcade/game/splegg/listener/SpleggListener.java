@@ -25,18 +25,18 @@ import ro.fr33styler.arcade.platform.compat.ArcadeSound;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class SpleggListener extends GameListener {
-   private final SpleggManager manager2;
+   private final SpleggManager spleggManager;
 
    public SpleggListener(SpleggManager manager22) {
       super(manager22);
-      this.manager2 = manager22;
+      this.spleggManager = manager22;
    }
 
    @EventHandler
-   public void a(EntitySpawnEvent event) {
+   public void onEntitySpawn(EntitySpawnEvent event) {
       if (event.getEntityType() == EntityType.CHICKEN) {
-         for (SpleggGame spleggGame : this.manager2.getSessions().d().values()) {
-            if (spleggGame.getMap().getPlayZone().a(event.getLocation())) {
+         for (SpleggGame spleggGame : this.spleggManager.getSessions().getGames().values()) {
+            if (spleggGame.getMap().getPlayZone().contains(event.getLocation())) {
                event.setCancelled(true);
                break;
             }
@@ -45,60 +45,60 @@ public class SpleggListener extends GameListener {
    }
 
    @EventHandler
-   public void a(PlayerInteractEvent event) {
-      if (VersionAdapters.get().isMainHandInteract(this.manager2.getEngine().getPlatform(), event) && EngineUtils.b(event.getAction())) {
+   public void onPlayerInteract(PlayerInteractEvent event) {
+      if (VersionAdapters.get().isMainHandInteract(this.spleggManager.getEngine().getPlatform(), event) && EngineUtils.isRightClick(event.getAction())) {
          Player player = event.getPlayer();
-         SpleggGamer spleggGamer = this.a(player, SpleggGamer.class);
-         if (spleggGamer != null && !spleggGamer.f() && player.getInventory().getHeldItemSlot() == 0) {
-            spleggGamer.e(spleggGamer.getGame().getSettings().getEggBurst());
+         SpleggGamer spleggGamer = this.getActiveGamer(player, SpleggGamer.class);
+         if (spleggGamer != null && !spleggGamer.isSpectator() && player.getInventory().getHeldItemSlot() == 0) {
+            spleggGamer.setEggBurstRemaining(spleggGamer.getGame().getSettings().getEggBurst());
          }
       }
    }
 
    @EventHandler
-   public void a(PlayerMoveEvent event) {
+   public void onPlayerMove(PlayerMoveEvent event) {
       Location location = event.getTo();
       Player player = event.getPlayer();
-      SpleggGamer spleggGamer = this.a(player, SpleggGamer.class);
-      if (spleggGamer != null && location != null && !Locations.a(event.getFrom(), location)) {
+      SpleggGamer spleggGamer = this.getActiveGamer(player, SpleggGamer.class);
+      if (spleggGamer != null && location != null && !Locations.isSameBlock(event.getFrom(), location)) {
          SpleggGame spleggGame = spleggGamer.getGame();
-         if (!spleggGame.getMap().getPlayZone().a(location)) {
-            if (spleggGamer.f()) {
+         if (!spleggGame.getMap().getPlayZone().contains(location)) {
+            if (spleggGamer.isSpectator()) {
                player.setFlying(true);
                event.setTo(spleggGame.getMap().getSpectator());
             } else {
-               spleggGamer.r();
+               spleggGamer.eliminate();
             }
          }
       }
    }
 
    @EventHandler
-   public void a(ProjectileHitEvent event) {
+   public void onProjectileHit(ProjectileHitEvent event) {
       Projectile projectile = event.getEntity();
       if (event.getEntityType() == EntityType.EGG && projectile.getShooter() instanceof Player var3) {
-         SpleggGamer spleggGamer = this.a(var3, SpleggGamer.class);
-         if (spleggGamer == null || spleggGamer.f()) {
+         SpleggGamer spleggGamer = this.getActiveGamer(var3, SpleggGamer.class);
+         if (spleggGamer == null || spleggGamer.isSpectator()) {
             return;
          }
 
          SpleggGame spleggGame = spleggGamer.getGame();
          Block block = VersionAdapters.get().getProjectileHitBlock(event);
-         if (block != null && spleggGame.getMap().getPlayZone().a(block)) {
+         if (block != null && spleggGame.getMap().getPlayZone().contains(block)) {
             projectile.remove();
             Location location = block.getLocation();
             if (block.getType() == Material.TNT) {
                VersionAdapters.get().spawnParticle(var3.getWorld(), ArcadeParticle.EXPLOSION_HUGE, location, 10, 0.0, 0.0, 0.0, 0.0);
                VersionAdapters.get().playSound(var3.getWorld(), location, ArcadeSound.GENERIC_EXPLODE, 1.0F, 1.0F);
-               BlockFloodFill.a(4, block, block2 -> {
+               BlockFloodFill.forEachInRadius(4, block, block2 -> {
                   spleggGame.getRollbackQueue().add(block2.getState());
                   block2.setType(Material.AIR);
-                  spleggGamer.c(spleggGamer.m() + 1);
+                  spleggGamer.setBrokenBlocks(spleggGamer.getBrokenBlocks() + 1);
                });
             } else {
                spleggGame.getRollbackQueue().add(block.getState());
                block.setType(Material.AIR);
-               spleggGamer.c(spleggGamer.m() + 1);
+               spleggGamer.setBrokenBlocks(spleggGamer.getBrokenBlocks() + 1);
                if (spleggGame.getSettings().isParticleEffect()) {
                   var3.getWorld().playEffect(location, Effect.MOBSPAWNER_FLAMES, 5);
                }

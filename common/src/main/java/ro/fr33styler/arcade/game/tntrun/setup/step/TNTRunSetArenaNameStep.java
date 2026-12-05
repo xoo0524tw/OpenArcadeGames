@@ -10,12 +10,12 @@ public class TNTRunSetArenaNameStep implements ChatSetupStep {
       this.tNTRunSetup = tNTRunSetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.tNTRunSetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
-      this.tNTRunSetup.getMap40().setName(text);
-      this.tNTRunSetup.a(new TNTRunSetLobbySpawnStep(this.tNTRunSetup));
+   public void onChatInput(String text) {
+      this.tNTRunSetup.getMap().setName(text);
+      this.tNTRunSetup.advanceStep(new TNTRunSetLobbySpawnStep(this.tNTRunSetup));
    }
 }

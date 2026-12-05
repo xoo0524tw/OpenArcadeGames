@@ -19,13 +19,13 @@ public abstract class GameStorage {
 
    public abstract GameMapStorage<? extends BaseGameMap> getStorage();
 
-   public abstract NpcStorage getStorage2();
+   public abstract NpcStorage getNpcStorage();
 
-   public abstract SignStorage getStorage3();
+   public abstract SignStorage getSignStorage();
 
-   public abstract LeaderboardStorage getStorage4();
+   public abstract LeaderboardStorage getLeaderboardStorage();
 
-   public abstract GameStatisticsRepository e();
+   public abstract GameStatisticsRepository getStatisticsRepository();
 
-   public abstract GameTemplateStorage<? extends BaseGameMap> getStorage5();
+   public abstract GameTemplateStorage<? extends BaseGameMap> getTemplateStorage();
 }

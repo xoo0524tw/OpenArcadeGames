@@ -16,18 +16,18 @@ public class TheFloorIsLavaSetup extends ParkourSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "The Floor Is Lava");
    }
 
-   public TheFloorIsLavaMap i() {
+   public TheFloorIsLavaMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new ParkourSetPlayerSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesTheFloorIsLava(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesTheFloorIsLava(this.map);
+      super.finish();
    }
 }

@@ -22,8 +22,8 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 import ro.fr33styler.arcade.api.engine.game.phase.PhaseType;
 
 public class WaitingPhase implements Phase, CountdownPhase {
-   private int a;
-   private boolean b;
+   private int countdown;
+   private boolean starting;
    private final AbstractGame game;
 
    public WaitingPhase(AbstractGame game2) {
@@ -39,56 +39,56 @@ public class WaitingPhase implements Phase, CountdownPhase {
    }
 
    public void start() {
-      this.a = this.game.getSettings().getWaitingTime();
+      this.countdown = this.game.getSettings().getWaitingTime();
       this.game.getScoreboard().getOrCreateSidebar(this.game.getEngine()).setTitle(this.game.getMessages().getSidebarWaitingTitle(), this.game);
    }
 
-   public void a(BaseGamer baseGamer) {
+   public void onJoin(BaseGamer baseGamer) {
       if (this.game.getGamers().size() >= this.game.getMap().getMinimumPlayers()) {
-         this.b = true;
+         this.starting = true;
       }
 
-      baseGamer.a(this.game.getMap().getLobby());
-      Players.a(baseGamer);
+      baseGamer.teleport(this.game.getMap().getLobby());
+      Players.reset(baseGamer);
       baseGamer.toPlayer().setGameMode(GameMode.ADVENTURE);
-      String text = this.game.getMessages().getGameBroadcastJoin().a(baseGamer);
+      String text = this.game.getMessages().getGameBroadcastJoin().render(baseGamer);
       if (this.game.getEngine().getPlaceholderResolver() != null) {
-         text = this.game.getEngine().getPlaceholderResolver().a(baseGamer.toPlayer(), text);
+         text = this.game.getEngine().getPlaceholderResolver().resolve(baseGamer.toPlayer(), text);
       }
 
-      this.game.getGamers().a(text);
-      baseGamer.getHotbar().a(8, baseGamer::leave, this.a());
-      this.c(baseGamer);
+      this.game.getGamers().broadcast(text);
+      baseGamer.getHotbar().setSlot(8, baseGamer::leave, this.createLeaveItem());
+      this.createPlayerTeam(baseGamer);
    }
 
-   private ItemStack a() {
+   private ItemStack createLeaveItem() {
       return new ItemBuilder(this.game.getSettings().getLeaveGameMaterial(), this.game.getSettings().getLeaveGameData()).setDisplayName(this.game.getMessages().getItemLeave()).build();
    }
 
-   public void b(BaseGamer baseGamer) {
-      if (this.b && this.game.getGamers().size() < this.game.getMap().getMinimumPlayers()) {
-         this.b = false;
-         this.a = this.game.getSettings().getWaitingTime();
-         this.game.getGamers().a(this.game.getMessages().getGameStartCancelled());
+   public void onLeave(BaseGamer baseGamer) {
+      if (this.starting && this.game.getGamers().size() < this.game.getMap().getMinimumPlayers()) {
+         this.starting = false;
+         this.countdown = this.game.getSettings().getWaitingTime();
+         this.game.getGamers().broadcast(this.game.getMessages().getGameStartCancelled());
       }
 
-      String text = this.game.getMessages().getGameBroadcastLeave().a(baseGamer);
+      String text = this.game.getMessages().getGameBroadcastLeave().render(baseGamer);
       if (this.game.getEngine().hasPlaceholderResolver()) {
-         text = this.game.getEngine().getPlaceholderResolver().a(baseGamer.toPlayer(), text);
+         text = this.game.getEngine().getPlaceholderResolver().resolve(baseGamer.toPlayer(), text);
       }
 
-      this.game.getGamers().a(text);
+      this.game.getGamers().broadcast(text);
       baseGamer.getScoreboardTeam().unregister();
    }
 
    public void stop() {
-      this.b = false;
-      this.b();
-      if (UserNonceMarkerProbe.a(this.game.getEngine().getPlugin())) {
-         if (VendorMarkerProbe.a(this.game.getEngine().getPlugin())) {
+      this.starting = false;
+      this.clearLobbyZone();
+      if (UserNonceMarkerProbe.probe(this.game.getEngine().getPlugin())) {
+         if (VendorMarkerProbe.probe(this.game.getEngine().getPlugin())) {
             for (BaseGamer baseGamer : this.game.getGamers()) {
                baseGamer.getScoreboardTeam().unregister();
-               baseGamer.getHotbar().a();
+               baseGamer.getHotbar().clear();
             }
 
             this.game.setPhase(this.game.getPhaseLifecycle().getPlaying());
@@ -96,10 +96,10 @@ public class WaitingPhase implements Phase, CountdownPhase {
       }
    }
 
-   private void b() {
+   private void clearLobbyZone() {
       Cuboid cuboid = this.game.getMap().getLobbyZone();
       if (cuboid != null) {
-         cuboid.a(block -> {
+         cuboid.forEachBlock(block -> {
             if (!block.isEmpty()) {
                this.game.getRollbackQueue().add(block.getState());
                VersionAdapters.get().setBlock(this.game.getEngine().getPlatform(), block, Material.AIR, 0);
@@ -108,12 +108,12 @@ public class WaitingPhase implements Phase, CountdownPhase {
       }
    }
 
-   private void c(BaseGamer baseGamer) {
+   private void createPlayerTeam(BaseGamer baseGamer) {
       ScoreboardTeam scoreboardTeam = this.game.getScoreboard().createTeam(baseGamer.toPlayer().getName());
       scoreboardTeam.setCollisionRule(TeamRule.NEVER);
       String text = this.game.getMessages().getGamePlayerPrefix();
       if (this.game.getEngine().getPlaceholderResolver() != null) {
-         text = this.game.getEngine().getPlaceholderResolver().a(baseGamer.toPlayer(), text);
+         text = this.game.getEngine().getPlaceholderResolver().resolve(baseGamer.toPlayer(), text);
       }
 
       scoreboardTeam.setPrefix(text);
@@ -129,42 +129,42 @@ public class WaitingPhase implements Phase, CountdownPhase {
    public String getVariable(String text) {
       return switch (text) {
          case "phase" -> this.getName();
-         case "seconds" -> String.valueOf(this.a);
-         case "countdown" -> Strings.a(this.a);
+         case "seconds" -> String.valueOf(this.countdown);
+         case "countdown" -> Strings.formatDuration(this.countdown);
          case "required" -> String.valueOf(this.game.getMap().getMinimumPlayers() - this.game.getGamers().size());
-         case "countdown_formatted" -> Strings.a(this.a, this.game.getSettings().getWaitingTime());
+         case "countdown_formatted" -> Strings.formatProgressColor(this.countdown, this.game.getSettings().getWaitingTime());
          default -> null;
       };
    }
 
    public Boolean getCondition(String text) {
-      return text.equals("STARTING") ? this.b : null;
+      return text.equals("STARTING") ? this.starting : null;
    }
 
    public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.b) {
+         if (this.starting) {
             int index = this.game.getSettings().getWaitingTimeAlmostFullReduction();
             double doubleVal = this.game.getSettings().getWaitingTimeReduceAtThreshold() / 100.0;
-            if ((double)this.game.getGamers().size() / this.game.getMap().getMaximumPlayers() >= doubleVal && this.a > index) {
-               this.a = index;
+            if ((double)this.game.getGamers().size() / this.game.getMap().getMaximumPlayers() >= doubleVal && this.countdown > index) {
+               this.countdown = index;
             }
 
-            if (this.a <= 1) {
+            if (this.countdown <= 1) {
                this.stop();
                return;
             }
 
-            this.a--;
-            this.c();
+            this.countdown--;
+            this.broadcastCountdown();
          }
 
-         this.game.getGamers().a(this.game.getMessages().getSidebarWaiting());
+         this.game.getGamers().updateSidebars(this.game.getMessages().getSidebarWaiting());
       }
    }
 
-   private void c() {
-      if (this.a <= 5) {
+   private void broadcastCountdown() {
+      if (this.countdown <= 5) {
          for (BaseGamer baseGamer : this.game.getGamers()) {
             baseGamer.playSound(ArcadeSound.NOTE_HAT, 1.0F, 1.0F);
             baseGamer.sendMessage(this.game.getMessages().getGameStartCountdown(), baseGamer);

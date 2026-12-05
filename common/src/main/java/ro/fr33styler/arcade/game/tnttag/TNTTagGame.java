@@ -27,25 +27,25 @@ public class TNTTagGame extends AbstractGame implements GameEventHandler {
    private TNTTagGamer[] gamers;
    private final ScoreboardTeam scoreboardTeam;
    private final TNTTagMap map;
-   private final TNTTagManager f;
+   private final TNTTagManager manager;
    private final List<TNTTagGamer> list = new ArrayList<>();
    private final Lifecycle lifecycle = new TNTTagLifecycle(this);
-   private final DefaultGamerSet<TNTTagGamer> gamers2 = new DefaultGamerSet();
+   private final DefaultGamerSet<TNTTagGamer> gamerSet = new DefaultGamerSet();
    private final Set<GameAction> set = EnumSet.of(GameAction.HUNGER, GameAction.ENTITY_INTERACT, GameAction.INTERACT, GameAction.CLICK, GameAction.ITEM_DROP, GameAction.ITEM_PICKUP);
 
    public TNTTagGame(TNTTagManager tNTTagManager, TNTTagMap map2) {
       this.map = map2;
-      this.f = tNTTagManager;
+      this.manager = tNTTagManager;
       this.setPhase(this.lifecycle.getWaiting());
       this.scoreboardTeam = this.getScoreboard().createTeam("It");
       this.scoreboardTeam.setPrefix(tNTTagManager.getMessages().getItNameTag());
    }
 
-   public ScoreboardTeam getScoreboardTeam7() {
+   public ScoreboardTeam getItTeam() {
       return this.scoreboardTeam;
    }
 
-   public List<TNTTagGamer> getList20() {
+   public List<TNTTagGamer> getAliveGamers() {
       return this.list;
    }
 
@@ -62,24 +62,24 @@ public class TNTTagGame extends AbstractGame implements GameEventHandler {
    }
 
    public TNTTagMessages getMessages() {
-      return this.f.getMessages();
+      return this.manager.getMessages();
    }
 
-   private TNTTagConfiguration w() {
-      TNTTagConfiguration tNTTagConfiguration = (TNTTagConfiguration)this.getManager().G().get(this.getMap().getId());
-      return tNTTagConfiguration == null ? this.getManager().getConfiguration9() : tNTTagConfiguration;
+   private TNTTagConfiguration getActiveConfiguration() {
+      TNTTagConfiguration tNTTagConfiguration = (TNTTagConfiguration)this.getManager().getPerGameConfigurations().get(this.getMap().getId());
+      return tNTTagConfiguration == null ? this.getManager().getConfiguration() : tNTTagConfiguration;
    }
 
    public TNTTagSettings getSettings() {
-      return this.w().getSettings();
+      return this.getActiveConfiguration().getSettings();
    }
 
-   public TNTTagRewards t() {
-      return this.w().getRewards();
+   public TNTTagRewards getRewards() {
+      return this.getActiveConfiguration().getRewards();
    }
 
    public TNTTagManager getManager() {
-      return this.f;
+      return this.manager;
    }
 
    public Set<GameAction> getBlockedActions() {
@@ -88,38 +88,38 @@ public class TNTTagGame extends AbstractGame implements GameEventHandler {
 
    @Override
    public DefaultGamerSet<TNTTagGamer> getGamers() {
-      return this.gamers2;
+      return this.gamerSet;
    }
 
-   public void v() {
+   public void checkWinCondition() {
       if (this.list.size() == 1) {
-         this.a(this.list.get(0));
+         this.finishWithWinner(this.list.get(0));
       } else if (this.list.isEmpty()) {
-         this.x();
+         this.finishWithDraw();
       }
    }
 
-   private void x() {
+   private void finishWithDraw() {
       this.getPhase().stop();
 
-      for (TNTTagGamer tNTTagGamer : this.gamers2) {
-         tNTTagGamer.a(this.getMessages().getEndingDraw());
-         if (this.t().isEnabled()) {
-            tNTTagGamer.b(this.t().getLosers());
+      for (TNTTagGamer tNTTagGamer : this.gamerSet) {
+         tNTTagGamer.sendMessages(this.getMessages().getEndingDraw());
+         if (this.getRewards().isEnabled()) {
+            tNTTagGamer.setRewardCommands(this.getRewards().getLosers());
          }
       }
    }
 
-   private void a(TNTTagGamer tNTTagGamer) {
-      tNTTagGamer.a(1);
-      Arrays.sort(this.gamers, Comparator.comparingInt(TNTTagGamer::n).reversed());
-      Context context = Contexts.a(this.f, this.gamers);
+   private void finishWithWinner(TNTTagGamer tNTTagGamer) {
+      tNTTagGamer.setWins(1);
+      Arrays.sort(this.gamers, Comparator.comparingInt(TNTTagGamer::getPlacementScore).reversed());
+      Context context = Contexts.withPodium(this.manager, this.gamers);
 
-      for (TNTTagGamer tNTTagGamer2 : this.gamers2) {
+      for (TNTTagGamer tNTTagGamer2 : this.gamerSet) {
          tNTTagGamer2.sendMessages(this.getMessages().getEndingTop(), context);
-         tNTTagGamer2.a(this.getMessages().getSidebarPlaying(), tNTTagGamer2);
-         if (!tNTTagGamer2.getSpectatorOptions().g() && this.t().isEnabled()) {
-            tNTTagGamer2.b(tNTTagGamer2 == tNTTagGamer ? this.t().getWinner() : this.t().getLosers());
+         tNTTagGamer2.updateSidebar(this.getMessages().getSidebarPlaying(), tNTTagGamer2);
+         if (!tNTTagGamer2.getSpectatorOptions().isExternal() && this.getRewards().isEnabled()) {
+            tNTTagGamer2.setRewardCommands(tNTTagGamer2 == tNTTagGamer ? this.getRewards().getWinner() : this.getRewards().getLosers());
          }
       }
 

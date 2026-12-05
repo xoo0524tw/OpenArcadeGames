@@ -46,12 +46,12 @@ public class BlockPartyManager extends AbstractGameManager {
    private final BlockPartyStorage storage;
    private final BlockPartyMessages messages = new BlockPartyMessages();
    private final List<BlockPartyFloorPattern> list = new ArrayList<>();
-   private final Map<UUID, BlockPartyStatistics> h = new HashMap<>();
+   private final Map<UUID, BlockPartyStatistics> playerStatistics = new HashMap<>();
    private final BlockPartyConfiguration configuration = new BlockPartyConfiguration();
    private final BlockPartyListener listener = new BlockPartyListener(this);
-   private final Map<String, BlockPartyConfiguration> k = new HashMap<>();
+   private final Map<String, BlockPartyConfiguration> perGameConfigurations = new HashMap<>();
    private final BlockPartySessions sessions = new BlockPartySessions(this);
-   private final Map<String, Supplier<String>> m = Map.of(
+   private final Map<String, Supplier<String>> leaderboardSources = Map.of(
       "wins", this.messages::getStatisticWins, "win_streak", this.messages::getStatisticWinStreak, "current_win_streak", this.messages::getStatisticCurrentWinStreak, "loses", this.messages::getStatisticLoses, "points", this.messages::getStatisticPoints
    );
 
@@ -107,21 +107,21 @@ public class BlockPartyManager extends AbstractGameManager {
    @Override
    public void loadPlayerData(Player player) {
       BlockPartyStatistics blockPartyStatistics = new BlockPartyStatistics(this, player.getUniqueId(), player.getName());
-      this.storage.e().a(blockPartyStatistics);
-      this.h.put(player.getUniqueId(), blockPartyStatistics);
+      this.storage.getStatisticsRepository().loadStatistics(blockPartyStatistics);
+      this.playerStatistics.put(player.getUniqueId(), blockPartyStatistics);
    }
 
    public BlockPartyStatistics getData(UUID uuid) {
-      return this.h.get(uuid);
+      return this.playerStatistics.get(uuid);
    }
 
    @Override
    public void unloadPlayerData(UUID uuid) {
-      this.h.remove(uuid);
+      this.playerStatistics.remove(uuid);
    }
 
-   public Map<String, BlockPartyConfiguration> I() {
-      return this.k;
+   public Map<String, BlockPartyConfiguration> getPerGameConfigurations() {
+      return this.perGameConfigurations;
    }
 
    @Override
@@ -134,7 +134,7 @@ public class BlockPartyManager extends AbstractGameManager {
    @Override
    protected void registerIntegrations() {
       super.registerIntegrations();
-      this.integrations.a(new BlockPartyNoteBlockIntegration(this));
+      this.integrations.register(new BlockPartyNoteBlockIntegration(this));
    }
 
    @Override
@@ -150,7 +150,7 @@ public class BlockPartyManager extends AbstractGameManager {
 
    @Override
    public Map<String, Supplier<String>> getLeaderboardSources() {
-      return this.m;
+      return this.leaderboardSources;
    }
 
    @Override
@@ -158,16 +158,16 @@ public class BlockPartyManager extends AbstractGameManager {
       return new StoredLeaderboard(this, gameLeaderboardSettings, "block_party");
    }
 
-   private void J() {
+   private void loadPerGameConfigurations() {
       File file = new File(this.getDataFolder(), "tweaks/per game/");
       BlockPartyConfiguration blockPartyConfiguration = new BlockPartyConfiguration();
-      blockPartyConfiguration.a(this.getConfigManager(), new File(file, "id_1"));
-      this.k.put("id_1", this.configuration);
-      Files.a(file, file2 -> {
+      blockPartyConfiguration.load(this.getConfigManager(), new File(file, "id_1"));
+      this.perGameConfigurations.put("id_1", this.configuration);
+      Files.forEachChild(file, file2 -> {
          if (file2.isDirectory()) {
             BlockPartyConfiguration blockPartyConfiguration2 = new BlockPartyConfiguration();
-            blockPartyConfiguration2.a(this.getConfigManager(), file2);
-            this.k.put(file2.getName(), blockPartyConfiguration2);
+            blockPartyConfiguration2.load(this.getConfigManager(), file2);
+            this.perGameConfigurations.put(file2.getName(), blockPartyConfiguration2);
          }
       });
    }
@@ -175,22 +175,22 @@ public class BlockPartyManager extends AbstractGameManager {
    @Override
    protected void reloadConfig() {
       super.reloadConfig();
-      this.configuration.a(this.getEngine().getConfigManager(), this.getDataFolder());
-      this.J();
-      this.K();
-      this.L();
+      this.configuration.load(this.getEngine().getConfigManager(), this.getDataFolder());
+      this.loadPerGameConfigurations();
+      this.extractDefaultSongs();
+      this.loadFloorPatterns();
    }
 
    @Override
    public void start() {
-      this.storage.e().b();
+      this.storage.getStatisticsRepository().createTables();
       this.getConfigManager().getTypeRegistry().register(BlockPartyFloorPattern.class, new BlockPartyColorPatternTypeToken());
       super.start();
-      this.getMenuPage().page().a(35, null, null);
+      this.getMenuPage().page().setSlot(35, null, null);
       this.getEngine().getAddonManager().registerListener(this.listener);
    }
 
-   private void K() {
+   private void extractDefaultSongs() {
       File file = new File(this.getDataFolder(), "songs");
       if (file.mkdirs()) {
          InputStream inputStream = this.getEngine().getPlugin().getResource("games/block-party/songs.zip");
@@ -199,14 +199,14 @@ public class BlockPartyManager extends AbstractGameManager {
          }
 
          try {
-            this.a(file, new ZipInputStream(inputStream));
+            this.extractZipEntries(file, new ZipInputStream(inputStream));
          } catch (IOException ex) {
             this.getEngine().getLogger().sendError("Error while extracting songs: " + ex.getMessage());
          }
       }
    }
 
-   private void a(File file, ZipInputStream zipInputStream) throws IOException {
+   private void extractZipEntries(File file, ZipInputStream zipInputStream) throws IOException {
       ZipEntry zipEntry;
       while ((zipEntry = zipInputStream.getNextEntry()) != null) {
          File file2 = new File(file, zipEntry.getName());
@@ -221,7 +221,7 @@ public class BlockPartyManager extends AbstractGameManager {
       zipInputStream.close();
    }
 
-   private void L() {
+   private void loadFloorPatterns() {
       File file = new File(this.getDataFolder(), "floors");
       file.mkdirs();
       File[] files = file.listFiles();
@@ -230,7 +230,7 @@ public class BlockPartyManager extends AbstractGameManager {
             try (FileInputStream var7 = new FileInputStream(file2)) {
                BufferedImage bufferedImage = ImageIO.read(var7);
                if (bufferedImage != null) {
-                  BlockPartyFloorPattern blockPartyFloorPattern = BlockPartyFloorPattern.a(bufferedImage);
+                  BlockPartyFloorPattern blockPartyFloorPattern = BlockPartyFloorPattern.fromImage(bufferedImage);
                   if (blockPartyFloorPattern != null) {
                      this.list.add(blockPartyFloorPattern);
                   }

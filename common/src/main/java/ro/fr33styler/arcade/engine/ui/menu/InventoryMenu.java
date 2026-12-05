@@ -10,41 +10,41 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 public class InventoryMenu {
-   private Inventory a;
-   private final Consumer<DefaultUser>[] b;
+   private Inventory inventory;
+   private final Consumer<DefaultUser>[] actions;
 
    public InventoryMenu(String text, int index) {
-      this.b = new Consumer[index];
-      this.a = Bukkit.createInventory(null, index, text);
+      this.actions = new Consumer[index];
+      this.inventory = Bukkit.createInventory(null, index, text);
    }
 
-   public Inventory a() {
-      return this.a;
+   public Inventory getInventory() {
+      return this.inventory;
    }
 
-   public void a(String text) {
-      Inventory inventory = this.a;
-      this.a = Bukkit.createInventory(null, inventory.getSize(), text);
-      this.a.setContents(inventory.getContents());
+   public void setTitle(String text) {
+      Inventory inventory = this.inventory;
+      this.inventory = Bukkit.createInventory(null, inventory.getSize(), text);
+      this.inventory.setContents(inventory.getContents());
 
       for (HumanEntity humanEntity : List.copyOf(inventory.getViewers())) {
-         humanEntity.openInventory(this.a);
+         humanEntity.openInventory(this.inventory);
       }
    }
 
-   public boolean a(int index) {
-      return this.b[index] != null;
+   public boolean hasAction(int index) {
+      return this.actions[index] != null;
    }
 
-   public void a(DefaultUser defaultUser, int index) {
-      Consumer consumer = this.b[index];
+   public void handleClick(DefaultUser defaultUser, int index) {
+      Consumer consumer = this.actions[index];
       if (consumer != null) {
          consumer.accept(defaultUser);
       }
    }
 
-   public void a(int index, Consumer<DefaultUser> consumer, ItemStack item) {
-      this.b[index] = consumer;
-      this.a.setItem(index, item);
+   public void setSlot(int index, Consumer<DefaultUser> consumer, ItemStack item) {
+      this.actions[index] = consumer;
+      this.inventory.setItem(index, item);
    }
 }

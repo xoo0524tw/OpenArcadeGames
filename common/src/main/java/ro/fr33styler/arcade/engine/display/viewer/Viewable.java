@@ -10,5 +10,5 @@ public interface Viewable {
 
    Set<UUID> getSet();
 
-   void a(Player var1, boolean var2);
+   void setVisible(Player var1, boolean var2);
 }

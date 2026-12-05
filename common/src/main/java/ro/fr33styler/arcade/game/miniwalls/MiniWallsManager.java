@@ -40,12 +40,12 @@ public class MiniWallsManager extends AbstractGameManager {
    private final Command command;
    private final MiniWallsStorage storage;
    private final MiniWallsMessages messages = new MiniWallsMessages();
-   private final Map<UUID, MiniWallsStatistics> h = new HashMap<>();
+   private final Map<UUID, MiniWallsStatistics> playerStatistics = new HashMap<>();
    private final MiniWallsConfiguration configuration = new MiniWallsConfiguration();
    private final MiniWallsListener listener = new MiniWallsListener(this);
-   private final Map<String, MiniWallsConfiguration> k = new HashMap<>();
+   private final Map<String, MiniWallsConfiguration> perGameConfigurations = new HashMap<>();
    private final MiniWallsSessions sessions = new MiniWallsSessions(this);
-   private final Map<String, Supplier<String>> m = Map.ofEntries(
+   private final Map<String, Supplier<String>> leaderboardSources = Map.ofEntries(
       Map.entry("wins", this.messages::getStatisticWins),
       Map.entry("win_streak", this.messages::getStatisticWinStreak),
       Map.entry("current_win_streak", this.messages::getStatisticCurrentWinStreak),
@@ -103,33 +103,33 @@ public class MiniWallsManager extends AbstractGameManager {
    @Override
    public void loadPlayerData(Player player) {
       MiniWallsStatistics miniWallsStatistics = new MiniWallsStatistics(this, player.getUniqueId(), player.getName());
-      this.storage.e().a(miniWallsStatistics);
-      this.h.put(player.getUniqueId(), miniWallsStatistics);
+      this.storage.getStatisticsRepository().loadStatistics(miniWallsStatistics);
+      this.playerStatistics.put(player.getUniqueId(), miniWallsStatistics);
    }
 
    public MiniWallsStatistics getData(UUID uuid) {
-      return this.h.get(uuid);
+      return this.playerStatistics.get(uuid);
    }
 
    @Override
    public void unloadPlayerData(UUID uuid) {
-      this.h.remove(uuid);
+      this.playerStatistics.remove(uuid);
    }
 
-   public Map<String, MiniWallsConfiguration> H() {
-      return this.k;
+   public Map<String, MiniWallsConfiguration> getPerGameConfigurations() {
+      return this.perGameConfigurations;
    }
 
-   public void a(UUID uuid, MiniWallsTeamMember miniWallsTeamMember) {
+   public void recordFinalStatistics(UUID uuid, MiniWallsTeamMember miniWallsTeamMember) {
       MiniWallsStatistics miniWallsStatistics = this.getData(uuid);
-      if (miniWallsStatistics != null && miniWallsStatistics.a()) {
-         miniWallsStatistics.a(miniWallsTeamMember);
-         this.storage.e().b(miniWallsStatistics);
+      if (miniWallsStatistics != null && miniWallsStatistics.isLoaded()) {
+         miniWallsStatistics.recordMatchStats(miniWallsTeamMember);
+         this.storage.getStatisticsRepository().saveStatistics(miniWallsStatistics);
       } else {
-         this.storage.e().a(uuid, miniWallsTeamMember);
+         this.storage.getStatisticsRepository().savePeriodicStatistics(uuid, miniWallsTeamMember);
       }
 
-      this.storage.e().b(uuid, miniWallsTeamMember);
+      this.storage.getStatisticsRepository().savePeriodicMatchStats(uuid, miniWallsTeamMember);
    }
 
    @Override
@@ -143,15 +143,15 @@ public class MiniWallsManager extends AbstractGameManager {
    @Override
    protected void initDefaultProperties() {
       super.initDefaultProperties();
-      this.defaultProperties.put("kit", MiniWallsKits.kit.a());
+      this.defaultProperties.put("kit", MiniWallsKits.kit.getId());
    }
 
    @Override
    protected void populateMenu(GameMenuPage gameMenuPage, Context context) {
       super.populateMenu(gameMenuPage, context);
-      gameMenuPage.page().a(35, defaultUser -> {
+      gameMenuPage.page().setSlot(35, defaultUser -> {
          defaultUser.toPlayer().closeInventory();
-         this.getSessions().a(defaultUser);
+         this.getSessions().rejoin(defaultUser);
       }, new ItemBuilder(Material.ENDER_PEARL).setDisplayName(this.getMessages().getJoinGuiRejoinName()).setLore(this.getMessages().getJoinGuiRejoinLore()).build());
    }
 
@@ -162,7 +162,7 @@ public class MiniWallsManager extends AbstractGameManager {
 
    @Override
    public Map<String, Supplier<String>> getLeaderboardSources() {
-      return this.m;
+      return this.leaderboardSources;
    }
 
    @Override
@@ -170,16 +170,16 @@ public class MiniWallsManager extends AbstractGameManager {
       return new StoredLeaderboard(this, gameLeaderboardSettings, "mini_walls");
    }
 
-   private void I() {
+   private void loadPerGameConfigurations() {
       File file = new File(this.getDataFolder(), "tweaks/per game/");
       MiniWallsConfiguration miniWallsConfiguration = new MiniWallsConfiguration();
-      miniWallsConfiguration.a(this.getConfigManager(), new File(file, "id_1"));
-      this.k.put("id_1", this.configuration);
-      Files.a(file, file2 -> {
+      miniWallsConfiguration.load(this.getConfigManager(), new File(file, "id_1"));
+      this.perGameConfigurations.put("id_1", this.configuration);
+      Files.forEachChild(file, file2 -> {
          if (file2.isDirectory()) {
             MiniWallsConfiguration miniWallsConfiguration2 = new MiniWallsConfiguration();
-            miniWallsConfiguration2.a(this.getConfigManager(), file2);
-            this.k.put(file2.getName(), miniWallsConfiguration2);
+            miniWallsConfiguration2.load(this.getConfigManager(), file2);
+            this.perGameConfigurations.put(file2.getName(), miniWallsConfiguration2);
          }
       });
    }
@@ -187,14 +187,14 @@ public class MiniWallsManager extends AbstractGameManager {
    @Override
    protected void reloadConfig() {
       super.reloadConfig();
-      this.configuration.a(this.getEngine().getConfigManager(), this.getDataFolder());
-      this.I();
+      this.configuration.load(this.getEngine().getConfigManager(), this.getDataFolder());
+      this.loadPerGameConfigurations();
    }
 
    @Override
    public void start() {
       this.miniWallsEntityFactory = VersionAdapters.get().createMiniWallsEntityFactorySelector().select();
-      this.storage.e().b();
+      this.storage.getStatisticsRepository().createTables();
       super.start();
       this.getEngine().getAddonManager().registerListener(this.listener);
    }

@@ -4,20 +4,20 @@ import java.io.IOException;
 import java.io.InputStream;
 
 public class ClassResourceReader {
-   public static String a(Class<?> clazz) {
+   public static String getClassResourcePath(Class<?> clazz) {
       return clazz.getCanonicalName().replace('.', '/') + ".class";
    }
 
-   public static int a(InputStream inputStream) {
+   public static int readLeadingIntSafe(InputStream inputStream) {
       try {
-         return b(inputStream);
+         return readLeadingInt(inputStream);
       } catch (IOException ex) {
          ex.printStackTrace();
          return -1;
       }
    }
 
-   private static int b(InputStream inputStream) throws IOException {
+   private static int readLeadingInt(InputStream inputStream) throws IOException {
       int index = 0;
       boolean flag = false;
 

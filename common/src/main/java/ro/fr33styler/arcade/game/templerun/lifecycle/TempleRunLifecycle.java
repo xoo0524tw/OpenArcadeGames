@@ -11,15 +11,15 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 
 public class TempleRunLifecycle implements Lifecycle {
    private final Phase phase;
-   private final Phase phase2;
-   private final Phase phase3;
-   private final Phase phase4;
+   private final Phase playingPhase;
+   private final Phase endingPhase;
+   private final Phase resettingPhase;
 
    public TempleRunLifecycle(TempleRunGame templeRunGame) {
       this.phase = new WaitingPhase(templeRunGame);
-      this.phase2 = new TempleRunPlayingPhase(templeRunGame);
-      this.phase3 = new EndingPhase(templeRunGame);
-      this.phase4 = new ResettingPhase(templeRunGame);
+      this.playingPhase = new TempleRunPlayingPhase(templeRunGame);
+      this.endingPhase = new EndingPhase(templeRunGame);
+      this.resettingPhase = new ResettingPhase(templeRunGame);
    }
 
    public Phase getWaiting() {
@@ -27,14 +27,14 @@ public class TempleRunLifecycle implements Lifecycle {
    }
 
    public Phase getPlaying() {
-      return this.phase2;
+      return this.playingPhase;
    }
 
    public Phase getEnding() {
-      return this.phase3;
+      return this.endingPhase;
    }
 
    public Phase getResetting() {
-      return this.phase4;
+      return this.resettingPhase;
    }
 }

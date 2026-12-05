@@ -26,9 +26,9 @@ public class PartyInfoCommand extends BaseCommandExecutor {
       Player player = (Player)sender;
       InternalParty internalParty = this.manager.getParty(player.getUniqueId());
       if (internalParty == null) {
-         sender.sendMessage(this.manager.a().getPartyNotInAParty());
+         sender.sendMessage(this.manager.getMessages().getPartyNotInAParty());
       } else {
-         Context context = Contexts.a((VariableProvider) text2 -> {
+         Context context = Contexts.ofVariables((VariableProvider) text2 -> {
             return switch (text2) {
                case "owner" -> (String)internalParty.getMap().get(internalParty.getLeader());
                case "amount" -> String.valueOf(internalParty.getMembers().size());
@@ -37,8 +37,8 @@ public class PartyInfoCommand extends BaseCommandExecutor {
             };
          });
 
-         for (Text text3 : this.manager.a().getPartyInfo()) {
-            sender.sendMessage(text3.a(context));
+         for (Text text3 : this.manager.getMessages().getPartyInfo()) {
+            sender.sendMessage(text3.render(context));
          }
       }
    }

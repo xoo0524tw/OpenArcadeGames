@@ -16,18 +16,18 @@ public class PigFishingSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "Pig Fishing");
    }
 
-   public PigFishingMap i() {
+   public PigFishingMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new PigFishingSetPigSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesPigFishing(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesPigFishing(this.map);
+      super.finish();
    }
 }

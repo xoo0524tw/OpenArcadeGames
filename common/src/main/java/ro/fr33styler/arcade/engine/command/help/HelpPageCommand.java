@@ -23,7 +23,7 @@ public class HelpPageCommand extends HelpCommand {
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       try {
          int index2 = Integer.parseInt(texts[index]);
-         this.a(sender, this.commandNode, text, index2);
+         this.sendHelpPage(sender, this.commandNode, text, index2);
       } catch (NumberFormatException ex) {
          sender.sendMessage("§cThe page must be a number!");
       }

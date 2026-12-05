@@ -21,40 +21,40 @@ import ro.fr33styler.arcade.api.engine.game.session.Status;
 public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
    @Override
    public void write(JsonWriter jsonWriter, NetworkSnapshot networkSnapshot) throws java.io.IOException {
-      this.a(jsonWriter, networkSnapshot);
+      this.writeNetworkSnapshot(jsonWriter, networkSnapshot);
    }
 
    @Override
    public NetworkSnapshot read(JsonReader jsonReader) throws java.io.IOException {
-      return this.a(jsonReader);
+      return this.readNetworkSnapshot(jsonReader);
    }
 
-   public void a(JsonWriter jsonWriter, NetworkSnapshot networkSnapshot) throws java.io.IOException {
+   public void writeNetworkSnapshot(JsonWriter jsonWriter, NetworkSnapshot networkSnapshot) throws java.io.IOException {
       jsonWriter.beginObject();
 
       for (Entry entry : networkSnapshot.getMap().entrySet()) {
          jsonWriter.name((String)entry.getKey());
-         this.a(jsonWriter, (ManagerSnapshot)entry.getValue());
+         this.writeManagerSnapshot(jsonWriter, (ManagerSnapshot)entry.getValue());
       }
 
       jsonWriter.endObject();
    }
 
-   private void a(JsonWriter jsonWriter, ManagerSnapshot managerSnapshot) throws java.io.IOException {
+   private void writeManagerSnapshot(JsonWriter jsonWriter, ManagerSnapshot managerSnapshot) throws java.io.IOException {
       jsonWriter.beginObject();
       jsonWriter.name("sessions");
       jsonWriter.beginObject();
 
-      for (Entry entry : managerSnapshot.a().entrySet()) {
+      for (Entry entry : managerSnapshot.getSessions().entrySet()) {
          jsonWriter.name((String)entry.getKey());
-         this.a(jsonWriter, (Session)entry.getValue());
+         this.writeSession(jsonWriter, (Session)entry.getValue());
       }
 
       jsonWriter.endObject();
       jsonWriter.name("rejoins");
       jsonWriter.beginObject();
 
-      for (Entry entry2 : managerSnapshot.b().entrySet()) {
+      for (Entry entry2 : managerSnapshot.getRejoins().entrySet()) {
          jsonWriter.name(((UUID)entry2.getKey()).toString());
          jsonWriter.value((String)entry2.getValue());
       }
@@ -63,23 +63,23 @@ public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
       jsonWriter.endObject();
    }
 
-   public void a(JsonWriter jsonWriter, Session session) throws java.io.IOException {
+   public void writeSession(JsonWriter jsonWriter, Session session) throws java.io.IOException {
       jsonWriter.beginObject();
       jsonWriter.name("id").value(session.getId());
       jsonWriter.name("play");
-      this.a(jsonWriter, session.canPlay(EngineUtils.b, List.of()));
+      this.writeResult(jsonWriter, session.canPlay(EngineUtils.ZERO_UUID, List.of()));
       jsonWriter.name("play_started");
-      this.a(jsonWriter, session.canPlayStarted(EngineUtils.b, List.of()));
+      this.writeResult(jsonWriter, session.canPlayStarted(EngineUtils.ZERO_UUID, List.of()));
       jsonWriter.name("spectate");
-      this.a(jsonWriter, session.canSpectate(EngineUtils.b));
+      this.writeResult(jsonWriter, session.canSpectate(EngineUtils.ZERO_UUID));
       jsonWriter.name("rejoin");
-      this.a(jsonWriter, session.canRejoin(EngineUtils.b));
+      this.writeResult(jsonWriter, session.canRejoin(EngineUtils.ZERO_UUID));
       jsonWriter.name("status");
-      this.a(jsonWriter, session.getStatus());
+      this.writeStatus(jsonWriter, session.getStatus());
       jsonWriter.endObject();
    }
 
-   private void a(JsonWriter jsonWriter, Result result) throws java.io.IOException {
+   private void writeResult(JsonWriter jsonWriter, Result result) throws java.io.IOException {
       jsonWriter.beginObject();
       jsonWriter.name("allowed").value(result.successful());
       if (!result.successful()) {
@@ -89,7 +89,7 @@ public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
       jsonWriter.endObject();
    }
 
-   private void a(JsonWriter jsonWriter, Status status) throws java.io.IOException {
+   private void writeStatus(JsonWriter jsonWriter, Status status) throws java.io.IOException {
       jsonWriter.beginObject();
       jsonWriter.name("players").value(status.players());
       jsonWriter.name("maximum-players").value(status.maximumPlayers());
@@ -113,19 +113,19 @@ public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
       jsonWriter.endObject();
    }
 
-   public NetworkSnapshot a(JsonReader jsonReader) throws java.io.IOException {
+   public NetworkSnapshot readNetworkSnapshot(JsonReader jsonReader) throws java.io.IOException {
       NetworkSnapshot networkSnapshot = new NetworkSnapshot();
       jsonReader.beginObject();
 
       while (jsonReader.hasNext()) {
-         networkSnapshot.getMap().put(jsonReader.nextName(), this.c(jsonReader));
+         networkSnapshot.getMap().put(jsonReader.nextName(), this.readManagerSnapshot(jsonReader));
       }
 
       jsonReader.endObject();
       return networkSnapshot;
    }
 
-   private ManagerSnapshot c(JsonReader jsonReader) throws java.io.IOException {
+   private ManagerSnapshot readManagerSnapshot(JsonReader jsonReader) throws java.io.IOException {
       ManagerSnapshot managerSnapshot = new ManagerSnapshot();
       jsonReader.beginObject();
 
@@ -135,7 +135,7 @@ public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
             jsonReader.beginObject();
 
             while (jsonReader.hasNext()) {
-               managerSnapshot.a().put(jsonReader.nextName(), this.b(jsonReader));
+               managerSnapshot.getSessions().put(jsonReader.nextName(), this.readSession(jsonReader));
             }
 
             jsonReader.endObject();
@@ -143,7 +143,7 @@ public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
             jsonReader.beginObject();
 
             while (jsonReader.hasNext()) {
-               managerSnapshot.b().put(UUID.fromString(jsonReader.nextName()), jsonReader.nextString());
+               managerSnapshot.getRejoins().put(UUID.fromString(jsonReader.nextName()), jsonReader.nextString());
             }
 
             jsonReader.endObject();
@@ -154,7 +154,7 @@ public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
       return managerSnapshot;
    }
 
-   public Session b(JsonReader jsonReader) throws java.io.IOException {
+   public Session readSession(JsonReader jsonReader) throws java.io.IOException {
       String text = null;
       Result result = null;
       Result result2 = null;
@@ -169,19 +169,19 @@ public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
                text = jsonReader.nextString();
                break;
             case "play":
-               result = this.d(jsonReader);
+               result = this.readResult(jsonReader);
                break;
             case "play_started":
-               result2 = this.d(jsonReader);
+               result2 = this.readResult(jsonReader);
                break;
             case "spectate":
-               result3 = this.d(jsonReader);
+               result3 = this.readResult(jsonReader);
                break;
             case "rejoin":
-               result4 = this.d(jsonReader);
+               result4 = this.readResult(jsonReader);
                break;
             case "status":
-               remoteSessionStatus = this.e(jsonReader);
+               remoteSessionStatus = this.readSessionStatus(jsonReader);
                break;
             default:
                jsonReader.skipValue();
@@ -192,7 +192,7 @@ public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
       return new RemoteSession(text, result, result2, result3, result4, remoteSessionStatus);
    }
 
-   private Result d(JsonReader jsonReader) throws java.io.IOException {
+   private Result readResult(JsonReader jsonReader) throws java.io.IOException {
       boolean flag = false;
       String text = null;
       jsonReader.beginObject();
@@ -214,32 +214,32 @@ public class NetworkSnapshotAdapter extends TypeAdapter<NetworkSnapshot> {
       return flag ? Result.SUCCESSFUL : new Result(flag, text);
    }
 
-   private RemoteSessionStatus e(JsonReader jsonReader) throws java.io.IOException {
+   private RemoteSessionStatus readSessionStatus(JsonReader jsonReader) throws java.io.IOException {
       RemoteSessionStatus remoteSessionStatus = new RemoteSessionStatus();
       jsonReader.beginObject();
 
       while (jsonReader.hasNext()) {
          switch (jsonReader.nextName()) {
             case "players":
-               remoteSessionStatus.a(jsonReader.nextInt());
+               remoteSessionStatus.setPlayers(jsonReader.nextInt());
                break;
             case "maximum-players":
-               remoteSessionStatus.b(jsonReader.nextInt());
+               remoteSessionStatus.setMaximumPlayers(jsonReader.nextInt());
                break;
             case "name":
-               remoteSessionStatus.a(jsonReader.nextString());
+               remoteSessionStatus.setName(jsonReader.nextString());
                break;
             case "mode":
-               remoteSessionStatus.c(jsonReader.nextString());
+               remoteSessionStatus.setMode(jsonReader.nextString());
                break;
             case "phase-name":
-               remoteSessionStatus.b(jsonReader.nextString());
+               remoteSessionStatus.setPhaseName(jsonReader.nextString());
                break;
             case "phase-type":
                remoteSessionStatus.setPhaseType(PhaseType.values()[jsonReader.nextInt()]);
                break;
             case "visibility":
-               remoteSessionStatus.a(jsonReader.nextBoolean());
+               remoteSessionStatus.setUnlisted(jsonReader.nextBoolean());
                break;
             case "player-names":
                ArrayList list = new ArrayList();

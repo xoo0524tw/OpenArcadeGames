@@ -44,39 +44,39 @@ public enum PartyRoundType {
    TRAMPOLINO("Trampolino", TrampolinoSetup::new, TrampolinoRound::new, PartyGamesMap::getPartyGamesTrampolino),
    VOLCANO("Volcano", VolcanoSetup::new, VolcanoRound::new, PartyGamesMap::getPartyGamesVolcano);
 
-   private static final PartyRoundType[] l = values();
-   private final String m;
+   private static final PartyRoundType[] VALUES = values();
+   private final String id;
    private final PartyRoundSetupFactory partyRoundSetupFactory;
    private final PartyRoundFactory partyRoundFactory;
    private final PartyRoundMapAccessor partyRoundMapAccessor;
-   private static final PartyRoundType[] q = values();
+   private static final PartyRoundType[] ENUM_VALUES = values();
 
    PartyRoundType(String text, PartyRoundSetupFactory partyRoundSetupFactory2, PartyRoundFactory partyRoundFactory2, PartyRoundMapAccessor partyRoundMapAccessor2) {
-      this.m = text;
+      this.id = text;
       this.partyRoundMapAccessor = partyRoundMapAccessor2;
       this.partyRoundSetupFactory = partyRoundSetupFactory2;
       this.partyRoundFactory = partyRoundFactory2;
    }
 
-   public String a() {
-      return this.m;
+   public String getId() {
+      return this.id;
    }
 
-   public PartyRoundMap a(PartyGamesMap partyGamesMap) {
+   public PartyRoundMap getRoundMap(PartyGamesMap partyGamesMap) {
       return this.partyRoundMapAccessor.getMap(partyGamesMap);
    }
 
-   public PartyRound a(PartyGamesGame partyGamesGame) {
+   public PartyRound createRound(PartyGamesGame partyGamesGame) {
       return this.partyRoundFactory.newPartyGame(partyGamesGame);
    }
 
-   public PartyRoundSetup a(DefaultUser defaultUser, PartyGamesManager partyGamesManager, PartyGamesMap partyGamesMap, SetupTarget setupTarget) {
+   public PartyRoundSetup createSetup(DefaultUser defaultUser, PartyGamesManager partyGamesManager, PartyGamesMap partyGamesMap, SetupTarget setupTarget) {
       return this.partyRoundSetupFactory.newSetup(defaultUser, partyGamesManager, partyGamesMap, setupTarget);
    }
 
-   public static PartyRoundType a(String text) {
-      for (PartyRoundType partyRoundType : l) {
-         if (partyRoundType.a().equals(text)) {
+   public static PartyRoundType byId(String text) {
+      for (PartyRoundType partyRoundType : VALUES) {
+         if (partyRoundType.getId().equals(text)) {
             return partyRoundType;
          }
       }
@@ -84,11 +84,11 @@ public enum PartyRoundType {
       return null;
    }
 
-   public static String[] b() {
-      String[] texts = new String[l.length];
+   public static String[] getIds() {
+      String[] texts = new String[VALUES.length];
 
-      for (int index = 0; index < l.length; index++) {
-         texts[index] = l[index].a();
+      for (int index = 0; index < VALUES.length; index++) {
+         texts[index] = VALUES[index].getId();
       }
 
       return texts;

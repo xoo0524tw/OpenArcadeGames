@@ -16,33 +16,33 @@ import ro.fr33styler.arcade.platform.compat.GameBossBar;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class MinecartRacingGamer extends PartyRoundGamer implements Context {
-   private Minecart a;
+   private Minecart minecart;
    private Vector vector;
-   private double c = 0.15;
-   private final GameBossBar d;
+   private double speed = 0.15;
+   private final GameBossBar speedBossBar;
    private final PartyGamesMessages messages;
    private final MinecartRacingLane minecartRacingLane;
 
    public MinecartRacingGamer(ServerPlatform serverPlatform, MinecartRacingLane minecartRacingLane2, PartyGamesMessages messages2) {
       this.minecartRacingLane = minecartRacingLane2;
       this.messages = messages2;
-      this.d = VersionAdapters.get().createBossBar(serverPlatform, messages2.getMinecartRacingSpeed().a(this), BossBarColor.WHITE);
+      this.speedBossBar = VersionAdapters.get().createBossBar(serverPlatform, messages2.getMinecartRacingSpeed().render(this), BossBarColor.WHITE);
    }
 
    public MinecartRacingLane getMinecartRacingLane() {
       return this.minecartRacingLane;
    }
 
-   public GameBossBar c() {
-      return this.d;
+   public GameBossBar getSpeedBossBar() {
+      return this.speedBossBar;
    }
 
-   public double d() {
-      return this.c;
+   public double getSpeed() {
+      return this.speed;
    }
 
-   public void a(double doubleVal) {
-      this.c = doubleVal;
+   public void setSpeed(double doubleVal) {
+      this.speed = doubleVal;
    }
 
    public Vector getVector() {
@@ -53,30 +53,30 @@ public class MinecartRacingGamer extends PartyRoundGamer implements Context {
       this.vector = vector2;
    }
 
-   public Minecart f() {
-      return this.a;
+   public Minecart getMinecart() {
+      return this.minecart;
    }
 
-   public void a(Minecart minecart) {
-      this.a = minecart;
+   public void setMinecart(Minecart minecart) {
+      this.minecart = minecart;
    }
 
    @Override
-   public void a(PartyGamesGamer partyGamesGamer) {
-      this.d.removeAll();
-      if (this.a != null) {
+   public void awardSurvivalPoints(PartyGamesGamer partyGamesGamer) {
+      this.speedBossBar.removeAll();
+      if (this.minecart != null) {
          partyGamesGamer.toPlayer().eject();
-         this.a.remove();
+         this.minecart.remove();
       }
 
-      super.a(partyGamesGamer);
+      super.awardSurvivalPoints(partyGamesGamer);
    }
 
    public String getVariable(String text) {
       return switch (text) {
-         case "speed" -> Strings.a(this.a == null ? 0.0 : this.a.getVelocity().lengthSquared() * 15.0, 2);
+         case "speed" -> Strings.formatFixedDecimal(this.minecart == null ? 0.0 : this.minecart.getVelocity().lengthSquared() * 15.0, 2);
          case "color" -> (this.minecartRacingLane == null ? ChatColor.GOLD : this.minecartRacingLane.getColor().getChatColor()).toString();
-         case "color_name" -> this.minecartRacingLane == null ? this.messages.getColorSpectator() : this.minecartRacingLane.getColor().a(this.messages);
+         case "color_name" -> this.minecartRacingLane == null ? this.messages.getColorSpectator() : this.minecartRacingLane.getColor().getDisplayName(this.messages);
          default -> null;
       };
    }

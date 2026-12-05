@@ -8,9 +8,9 @@ import ro.fr33styler.arcade.game.tntrun.statistics.TNTRunStatistics;
 
 public class TNTRunGamer extends BaseGamer {
 
-    private int b;
+    private int placementScore;
 
-    private int c;
+    private int doubleJumpsRemaining;
 
     private Location location;
 
@@ -25,61 +25,61 @@ public class TNTRunGamer extends BaseGamer {
         return this.game;
     }
 
-    public int m() {
-        return this.b;
+    public int getPlacementScore() {
+        return this.placementScore;
     }
 
-    public void c(int index) {
-        this.b = index;
+    public void setPlacementScore(int index) {
+        this.placementScore = index;
     }
 
-    public int n() {
-        return this.c;
+    public int getDoubleJumpsRemaining() {
+        return this.doubleJumpsRemaining;
     }
 
-    public void d(int index) {
-        this.c = index;
+    public void setDoubleJumpsRemaining(int index) {
+        this.doubleJumpsRemaining = index;
     }
 
-    private void r() {
+    private void saveStatistics() {
         TNTRunStatistics tNTRunStatistics = this.game.getManager().getData(this.getUUID());
-        if (tNTRunStatistics.a()) {
-            tNTRunStatistics.a(tNTRunStatistics.getWins() + this.getWins());
+        if (tNTRunStatistics.isLoaded()) {
+            tNTRunStatistics.setWins(tNTRunStatistics.getWins() + this.getWins());
             if (this.getWins() > 0) {
-                tNTRunStatistics.d(tNTRunStatistics.getCurrentWinStreak() + 1);
+                tNTRunStatistics.setCurrentWinStreak(tNTRunStatistics.getCurrentWinStreak() + 1);
                 if (tNTRunStatistics.getWinStreak() < tNTRunStatistics.getCurrentWinStreak()) {
-                    tNTRunStatistics.c(tNTRunStatistics.getCurrentWinStreak());
+                    tNTRunStatistics.setWinStreak(tNTRunStatistics.getCurrentWinStreak());
                 }
             } else if (this.getLoses() > 0) {
-                tNTRunStatistics.d(0);
+                tNTRunStatistics.setCurrentWinStreak(0);
             }
-            tNTRunStatistics.b(tNTRunStatistics.getLoses() + this.getLoses());
-            this.b(tNTRunStatistics.getMap());
-            this.game.getManager().getStorage().e().b(tNTRunStatistics);
-            this.game.getManager().getStorage().e().a(this);
+            tNTRunStatistics.setLoses(tNTRunStatistics.getLoses() + this.getLoses());
+            this.saveProperties(tNTRunStatistics.getMap());
+            this.game.getManager().getStorage().getStatisticsRepository().saveStatistics(tNTRunStatistics);
+            this.game.getManager().getStorage().getStatisticsRepository().savePeriodicStatistics(this);
         }
     }
 
-    public void o() {
-        this.b(this.getLoses() + 1);
-        this.b(true);
+    public void eliminate() {
+        this.setLoses(this.getLoses() + 1);
+        this.setSpectator(true);
         this.game.getSpectatorTeam().addEntry(this.player.getName());
         this.player.teleport(this.game.getMap().getSpectator());
-        this.game.getList19().remove(this);
+        this.game.getAliveGamers().remove(this);
         for (TNTRunGamer tNTRunGamer : this.game.getGamers()) {
             tNTRunGamer.sendMessage(this.game.getMessages().getPlayerDied(), this);
-            tNTRunGamer.a(this.game.getMessages().getPlayersLeft());
-            if (!tNTRunGamer.f()) {
-                tNTRunGamer.c(tNTRunGamer.m() + 1);
+            tNTRunGamer.sendMessage(this.game.getMessages().getPlayersLeft());
+            if (!tNTRunGamer.isSpectator()) {
+                tNTRunGamer.setPlacementScore(tNTRunGamer.getPlacementScore() + 1);
             }
         }
-        this.game.w();
+        this.game.checkWinCondition();
     }
 
     @Override
     public String getVariable(String text) {
         if (text.equals("double_jumps_remaining")) {
-            return String.valueOf(this.c);
+            return String.valueOf(this.doubleJumpsRemaining);
         } else {
             return text.equals("double_jumps") ? String.valueOf(this.game.getSettings().getDoubleJumps()) : super.getVariable(text);
         }
@@ -87,17 +87,17 @@ public class TNTRunGamer extends BaseGamer {
 
     @Override
     public void leave() {
-        this.r();
-        this.game.getGamers().b(this);
-        this.game.getList19().remove(this);
+        this.saveStatistics();
+        this.game.getGamers().remove(this);
+        this.game.getAliveGamers().remove(this);
         if (this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying()) {
-            this.game.w();
+            this.game.checkWinCondition();
         }
         super.leave();
     }
 
-    public void q() {
-        if (!this.f() && this.game.u() >= this.game.getSettings().getSafeDuration()) {
+    public void tickPlaying() {
+        if (!this.isSpectator() && this.game.getElapsedSeconds() >= this.game.getSettings().getSafeDuration()) {
             Location location2 = this.player.getLocation();
             if (this.location != null && !(this.location.distanceSquared(location2) >= 4.0)) {
                 int index = location2.getBlockY();
@@ -105,13 +105,13 @@ public class TNTRunGamer extends BaseGamer {
                     int index2 = Location.locToBlock(location2.getX() + doubleVal);
                     for (double doubleVal2 = -0.3; doubleVal2 <= 0.3; doubleVal2 += 0.3) {
                         int index3 = Location.locToBlock(location2.getZ() + doubleVal2);
-                        this.game.a(this.player.getWorld().getBlockAt(index2, index, index3));
+                        this.game.queueCrumbleBlock(this.player.getWorld().getBlockAt(index2, index, index3));
                     }
                 }
             } else {
                 this.location = location2;
             }
         }
-        this.a(this.game.getMessages().getSidebarPlaying(), this);
+        this.updateSidebar(this.game.getMessages().getSidebarPlaying(), this);
     }
 }

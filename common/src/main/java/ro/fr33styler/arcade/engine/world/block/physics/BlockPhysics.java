@@ -9,17 +9,17 @@ import org.bukkit.block.BlockFace;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class BlockPhysics {
-   private static final BlockFace[] a = new BlockFace[]{BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
+   private static final BlockFace[] HORIZONTAL_FACES = new BlockFace[]{BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
 
-   private static void a(Block block, Queue<Block> queue) {
+   private static void collectAbove(Block block, Queue<Block> queue) {
       Block block2 = block.getRelative(BlockFace.UP);
       if (VersionAdapters.get().isPhysicsDependentBlock(block2.getType())) {
          queue.add(block2);
       }
    }
 
-   private static void b(Block block, Queue<Block> queue) {
-      for (BlockFace blockFace : a) {
+   private static void collectWallAttached(Block block, Queue<Block> queue) {
+      for (BlockFace blockFace : HORIZONTAL_FACES) {
          Block block2 = block.getRelative(blockFace);
          if (VersionAdapters.get().isWallAttachedBlock(block2.getType())) {
             queue.add(block2);
@@ -27,21 +27,21 @@ public class BlockPhysics {
       }
    }
 
-   private static void a(Block block, Deque<Block> deque, Queue<Block> queue) {
+   private static void collectDependent(Block block, Deque<Block> deque, Queue<Block> queue) {
       if (!deque.contains(block)) {
          deque.add(block);
-         a(block, queue);
-         b(block, queue);
+         collectAbove(block, queue);
+         collectWallAttached(block, queue);
       }
    }
 
-   public static void a(Block block, Consumer<Block> consumer) {
+   public static void forEachDependent(Block block, Consumer<Block> consumer) {
       ArrayDeque<Block> visited = new ArrayDeque<>();
       ArrayDeque<Block> pending = new ArrayDeque<>();
       pending.add(block);
 
       while (!pending.isEmpty()) {
-         a(pending.poll(), visited, pending);
+         collectDependent(pending.poll(), visited, pending);
       }
 
       while (!visited.isEmpty()) {

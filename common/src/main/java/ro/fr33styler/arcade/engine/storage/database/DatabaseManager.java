@@ -56,52 +56,52 @@ public class DatabaseManager implements Configuration {
       return this.sqlDatabase;
    }
 
-   public void e() {
+   public void loadConfig() {
       this.file = new File(this.engine.getDataFolder(), "database");
       this.engine.getConfigManager().tryLoad(this, new File(this.file, "database.yml"));
    }
 
-   public void f() {
+   public void saveConfig() {
       this.engine.getConfigManager().trySave(this, new File(this.file, "database.yml"));
    }
 
-   public void g() {
-      if (VendorMarkerProbe.a(this.engine.getPlugin()) && UserNonceMarkerProbe.a(this.engine.getPlugin())) {
-         this.e();
-         this.h();
-         this.j();
+   public void start() {
+      if (VendorMarkerProbe.probe(this.engine.getPlugin()) && UserNonceMarkerProbe.probe(this.engine.getPlugin())) {
+         this.loadConfig();
+         this.registerLeaderboards();
+         this.registerTogglers();
       }
 
-      this.m();
+      this.connectDatabase();
    }
 
-   public void h() {
+   public void registerLeaderboards() {
       for (Entry entry : this.getLeaderboards().entrySet()) {
-         this.engine.getDisplayManager().a((String)entry.getKey(), (Location)entry.getValue());
+         this.engine.getDisplayManager().addLeaderboardGroup((String)entry.getKey(), (Location)entry.getValue());
       }
    }
 
-   public void i() {
-      this.engine.getDisplayManager().d();
+   public void unregisterLeaderboards() {
+      this.engine.getDisplayManager().clearLeaderboardGroups();
    }
 
-   public void j() {
+   public void registerTogglers() {
       for (Entry entry : this.getTogglersData().entrySet()) {
-         this.engine.getDisplayManager().a((String)entry.getKey(), (LeaderboardToggleSettings)entry.getValue());
+         this.engine.getDisplayManager().addLeaderboardToggle((String)entry.getKey(), (LeaderboardToggleSettings)entry.getValue());
       }
    }
 
-   public void k() {
-      this.engine.getDisplayManager().f();
+   public void unregisterTogglers() {
+      this.engine.getDisplayManager().clearLeaderboardToggles();
    }
 
-   private void m() {
+   private void connectDatabase() {
       try {
          MysqlSettings mysqlSettings = new MysqlSettings();
          this.engine.getConfigManager().tryLoad(mysqlSettings, new File(this.file, "mysql.yml"));
          if (mysqlSettings.isEnabled()) {
             VersionAdapters.get().ensureJdbcDriverLoaded("com.mysql.jdbc.Driver");
-            this.sqlDatabase = this.a(mysqlSettings);
+            this.sqlDatabase = this.connectMysql(mysqlSettings);
          } else {
             File file2 = new File(this.file, "playerdata.db");
             File file3 = new File(this.file, "playerdata.sql");
@@ -118,7 +118,7 @@ public class DatabaseManager implements Configuration {
       }
    }
 
-   private MysqlDatabase a(MysqlSettings mysqlSettings) throws SQLException {
+   private MysqlDatabase connectMysql(MysqlSettings mysqlSettings) throws SQLException {
       Properties properties = new Properties();
       properties.setProperty("user", mysqlSettings.getUser());
       properties.setProperty("password", mysqlSettings.getPassword());
@@ -126,12 +126,12 @@ public class DatabaseManager implements Configuration {
       return new MysqlDatabase(this.engine, mysqlSettings, properties);
    }
 
-   public void l() {
+   public void stop() {
       if (this.sqlDatabase != null) {
-         this.sqlDatabase.c();
+         this.sqlDatabase.close();
       }
 
-      this.i();
-      this.k();
+      this.unregisterLeaderboards();
+      this.unregisterTogglers();
    }
 }

@@ -28,15 +28,15 @@ public class DisplayManager implements Runnable {
 
     private final ViewerManager viewers = new DefaultViewerManager();
 
-    private int c;
+    private int tickCounter;
 
-    private final List<NpcDisplay> d = new ArrayList<>();
+    private final List<NpcDisplay> npcDisplays = new ArrayList<>();
 
-    private final Map<Block, CommandSign> e = new HashMap<>();
+    private final Map<Block, CommandSign> commandSigns = new HashMap<>();
 
-    private final Map<String, LeaderboardGroup> f = new HashMap<>();
+    private final Map<String, LeaderboardGroup> leaderboardGroups = new HashMap<>();
 
-    private final List<LeaderboardToggle> g = new ArrayList<>();
+    private final List<LeaderboardToggle> leaderboardToggles = new ArrayList<>();
 
     public DisplayManager(DefaultEngine engine2) {
         this.engine = engine2;
@@ -46,119 +46,119 @@ public class DisplayManager implements Runnable {
         return this.viewers;
     }
 
-    public Map<String, LeaderboardGroup> b() {
-        return this.f;
+    public Map<String, LeaderboardGroup> getLeaderboardGroups() {
+        return this.leaderboardGroups;
     }
 
-    public List<LeaderboardToggle> c() {
-        return this.g;
+    public List<LeaderboardToggle> getLeaderboardToggles() {
+        return this.leaderboardToggles;
     }
 
-    public void a(LeaderboardSource leaderboardSource) {
-        LeaderboardGroup leaderboardGroup = this.f.get(leaderboardSource.getSettings().getId());
+    public void registerLeaderboardSource(LeaderboardSource leaderboardSource) {
+        LeaderboardGroup leaderboardGroup = this.leaderboardGroups.get(leaderboardSource.getSettings().getId());
         if (leaderboardGroup != null) {
             leaderboardGroup.getMap().put(leaderboardSource.getSettings().getMode(), leaderboardSource);
-            this.a(leaderboardGroup);
+            this.updateLeaderboardGroup(leaderboardGroup);
         }
     }
 
-    public void a(GameLeaderboardSettings gameLeaderboardSettings) {
-        LeaderboardGroup leaderboardGroup = this.f.get(gameLeaderboardSettings.getId());
+    public void unregisterLeaderboardSource(GameLeaderboardSettings gameLeaderboardSettings) {
+        LeaderboardGroup leaderboardGroup = this.leaderboardGroups.get(gameLeaderboardSettings.getId());
         if (leaderboardGroup != null) {
             leaderboardGroup.getMap().remove(gameLeaderboardSettings.getMode());
-            this.a(leaderboardGroup);
+            this.updateLeaderboardGroup(leaderboardGroup);
         }
     }
 
-    public void a(String text, Location location) {
+    public void addLeaderboardGroup(String text, Location location) {
         LeaderboardGroup leaderboardGroup = new LeaderboardGroup(this.engine, text, location);
-        this.f.put(text, leaderboardGroup);
-        this.engine.getUsers().a(leaderboardGroup);
+        this.leaderboardGroups.put(text, leaderboardGroup);
+        this.engine.getUsers().addLeaderboardGroup(leaderboardGroup);
     }
 
-    public void d() {
-        this.f.values().forEach(leaderboardGroup -> this.engine.getUsers().b(leaderboardGroup));
-        this.f.clear();
+    public void clearLeaderboardGroups() {
+        this.leaderboardGroups.values().forEach(leaderboardGroup -> this.engine.getUsers().removeLeaderboardGroup(leaderboardGroup));
+        this.leaderboardGroups.clear();
     }
 
-    public void e() {
-        this.f.values().forEach(LeaderboardGroup::e);
+    public void refreshLeaderboardGroups() {
+        this.leaderboardGroups.values().forEach(LeaderboardGroup::refresh);
     }
 
-    public void a(String text, LeaderboardToggleSettings leaderboardToggleSettings) {
+    public void addLeaderboardToggle(String text, LeaderboardToggleSettings leaderboardToggleSettings) {
         LeaderboardToggle leaderboardToggle = new LeaderboardToggle(this.engine, text, leaderboardToggleSettings);
-        this.g.add(leaderboardToggle);
-        leaderboardToggle.f();
-        this.engine.getUsers().a(leaderboardToggle);
+        this.leaderboardToggles.add(leaderboardToggle);
+        leaderboardToggle.refreshAvailableModes();
+        this.engine.getUsers().addLeaderboardToggle(leaderboardToggle);
     }
 
-    public void f() {
-        this.g.forEach(leaderboardToggle -> this.engine.getUsers().b(leaderboardToggle));
-        this.g.clear();
+    public void clearLeaderboardToggles() {
+        this.leaderboardToggles.forEach(leaderboardToggle -> this.engine.getUsers().removeLeaderboardToggle(leaderboardToggle));
+        this.leaderboardToggles.clear();
     }
 
-    public void g() {
-        this.g.forEach(LeaderboardToggle::f);
+    public void refreshLeaderboardToggles() {
+        this.leaderboardToggles.forEach(LeaderboardToggle::refreshAvailableModes);
     }
 
-    public void a(LeaderboardGroup leaderboardGroup) {
-        this.g();
-        this.engine.getUsers().c(leaderboardGroup);
+    public void updateLeaderboardGroup(LeaderboardGroup leaderboardGroup) {
+        this.refreshLeaderboardToggles();
+        this.engine.getUsers().refreshLeaderboardGroup(leaderboardGroup);
     }
 
-    public void a(NpcDisplaySettings npcDisplaySettings) {
+    public void addNpcDisplay(NpcDisplaySettings npcDisplaySettings) {
         NpcDisplay npcDisplay = new NpcDisplay(this.engine, npcDisplaySettings);
-        this.d.add(npcDisplay);
-        this.viewers.a(npcDisplay);
+        this.npcDisplays.add(npcDisplay);
+        this.viewers.register(npcDisplay);
     }
 
-    public NpcDisplay a(Location location) {
-        for (NpcDisplay npcDisplay : this.d) {
-            if (Locations.a(npcDisplay.getLocation(), location, 1.8)) {
+    public NpcDisplay getNpcDisplay(Location location) {
+        for (NpcDisplay npcDisplay : this.npcDisplays) {
+            if (Locations.isNear(npcDisplay.getLocation(), location, 1.8)) {
                 return npcDisplay;
             }
         }
         return null;
     }
 
-    public void b(Location location) {
-        NpcDisplay npcDisplay = this.a(location);
+    public void removeNpcDisplay(Location location) {
+        NpcDisplay npcDisplay = this.getNpcDisplay(location);
         if (npcDisplay != null) {
-            this.viewers.b(npcDisplay);
-            this.d.remove(npcDisplay);
+            this.viewers.unregister(npcDisplay);
+            this.npcDisplays.remove(npcDisplay);
         }
     }
 
-    public void a(int index, Player player) {
-        for (NpcDisplay npcDisplay : this.d) {
-            if (npcDisplay.a() == index) {
-                npcDisplay.a(player);
+    public void handleNpcInteract(int index, Player player) {
+        for (NpcDisplay npcDisplay : this.npcDisplays) {
+            if (npcDisplay.getEntityId() == index) {
+                npcDisplay.executeCommand(player);
                 break;
             }
         }
     }
 
-    public void a(Block block, String text, List<Text> list, Context context) {
+    public void addCommandSign(Block block, String text, List<Text> list, Context context) {
         CommandSign commandSign = new CommandSign(block, text, list, context);
-        this.e.put(block, commandSign);
-        commandSign.a();
+        this.commandSigns.put(block, commandSign);
+        commandSign.update();
     }
 
-    public CommandSign a(Block block) {
-        return this.e.get(block);
+    public CommandSign getCommandSign(Block block) {
+        return this.commandSigns.get(block);
     }
 
-    public void b(Block block) {
-        this.e.remove(block);
+    public void removeCommandSign(Block block) {
+        this.commandSigns.remove(block);
     }
 
     @Override
     public void run() {
-        this.c++;
-        this.d.forEach(NpcDisplay::b);
-        this.e.values().forEach(CommandSign::a);
-        if (this.c % this.engine.getSettings().getUpdateLeaderboardCacheInSeconds() == 0) {
-            this.e();
+        this.tickCounter++;
+        this.npcDisplays.forEach(NpcDisplay::updateHologram);
+        this.commandSigns.values().forEach(CommandSign::update);
+        if (this.tickCounter % this.engine.getSettings().getUpdateLeaderboardCacheInSeconds() == 0) {
+            this.refreshLeaderboardGroups();
         }
     }
 }

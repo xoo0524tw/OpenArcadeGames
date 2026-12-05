@@ -20,7 +20,7 @@ public class ListAddonsCommand extends BaseCommandExecutor {
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       List<ro.fr33styler.arcade.api.engine.addon.Addon> list = this.manager.getAddons();
-      String text2 = Strings.a(", ", list, addon -> addon.getDescription().getId());
+      String text2 = Strings.join(", ", list, addon -> addon.getDescription().getId());
       sender.sendMessage("§aAddons(§f" + list.size() + "§a): §f" + text2);
    }
 }

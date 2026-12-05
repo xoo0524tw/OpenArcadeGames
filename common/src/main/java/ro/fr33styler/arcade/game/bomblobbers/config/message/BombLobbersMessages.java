@@ -11,33 +11,33 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class BombLobbersMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String displayName = Strings.a("Bomb Lobbers");
+   private String displayName = Strings.colorize("Bomb Lobbers");
    @Setting("title-won")
-   private String titleWon = Strings.a("&aYOU WON!");
+   private String titleWon = Strings.colorize("&aYOU WON!");
    @Setting("title-lost")
-   private String titleLost = Strings.a("&cYOU LOST!");
+   private String titleLost = Strings.colorize("&cYOU LOST!");
    @Setting("statistic-wins")
-   private String statisticWins = Strings.a("Wins");
+   private String statisticWins = Strings.colorize("Wins");
    @Setting("statistic-win-streak")
-   private String statisticWinStreak = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.colorize("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.colorize("Current Win Streak");
    @Setting("statistic-loses")
-   private String statisticLoses = Strings.a("Loses");
+   private String statisticLoses = Strings.colorize("Loses");
    @Setting("statistic-kills")
-   private String statisticKills = Strings.a("Kills");
+   private String statisticKills = Strings.colorize("Kills");
    @Setting("team-red")
-   private String teamRed = Strings.a("Red");
+   private String teamRed = Strings.colorize("Red");
    @Setting("team-blue")
-   private String teamBlue = Strings.a("Blue");
+   private String teamBlue = Strings.colorize("Blue");
    @Setting("team-spectator")
-   private String teamSpectator = Strings.a("Spectator");
+   private String teamSpectator = Strings.colorize("Spectator");
    @Setting("player-killed")
-   private Text playerKilled = TextParser.a("&a%player% &ewas killed by %killer%!");
+   private Text playerKilled = TextParser.parse("&a%player% &ewas killed by %killer%!");
    @Setting("player-killed-by-border")
-   private Text playerKilledByBorder = TextParser.a("%player% &ewas killed by the border!");
+   private Text playerKilledByBorder = TextParser.parse("%player% &ewas killed by the border!");
    @Setting("start")
-   private List<Text> start = TextParser.a(
+   private List<Text> start = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "     &lBomb Lobbers",
@@ -49,7 +49,7 @@ public class BombLobbersMessages extends BaseGameMessages {
       }
    );
    @Setting("ending-top")
-   private List<Text> endingTop = TextParser.a(
+   private List<Text> endingTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "    &lBomb Lobbers",
@@ -62,7 +62,7 @@ public class BombLobbersMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> sidebarPlaying = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -79,9 +79,9 @@ public class BombLobbersMessages extends BaseGameMessages {
    );
 
    public BombLobbersMessages() {
-      this.chatInGame = TextParser.a("%team_color%[%team%] &7%player%&f: %message%");
-      this.spectatorTargetLore = new ArrayList<>(TextParser.a(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
-      this.statisticsView = TextParser.a(
+      this.chatInGame = TextParser.parse("%team_color%[%team%] &7%player%&f: %message%");
+      this.spectatorTargetLore = new ArrayList<>(TextParser.parseAll(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
+      this.statisticsView = TextParser.parseAll(
          new String[]{"  ", "   &l%display_name% Statistics", "  ", " Wins&a: %wins%", " Loses&a: %loses%", " Played&a: %played%", " Kills&a: %kills%", " "}
       );
    }

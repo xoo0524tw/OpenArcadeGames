@@ -11,15 +11,15 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 
 public class QuakeLifecycle implements Lifecycle {
    private final Phase phase;
-   private final Phase phase2;
-   private final Phase phase3;
-   private final Phase phase4;
+   private final Phase playingPhase;
+   private final Phase endingPhase;
+   private final Phase resettingPhase;
 
    public QuakeLifecycle(QuakeGame quakeGame) {
       this.phase = new WaitingPhase(quakeGame);
-      this.phase2 = new QuakePlayingPhase(quakeGame);
-      this.phase3 = new EndingPhase(quakeGame);
-      this.phase4 = new ResettingPhase(quakeGame);
+      this.playingPhase = new QuakePlayingPhase(quakeGame);
+      this.endingPhase = new EndingPhase(quakeGame);
+      this.resettingPhase = new ResettingPhase(quakeGame);
    }
 
    public Phase getWaiting() {
@@ -27,14 +27,14 @@ public class QuakeLifecycle implements Lifecycle {
    }
 
    public Phase getPlaying() {
-      return this.phase2;
+      return this.playingPhase;
    }
 
    public Phase getEnding() {
-      return this.phase3;
+      return this.endingPhase;
    }
 
    public Phase getResetting() {
-      return this.phase4;
+      return this.resettingPhase;
    }
 }

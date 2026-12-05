@@ -14,122 +14,122 @@ public class QuakeStatisticsRepository extends GameStatisticsRepository {
    }
 
    @Override
-   public void b() {
-      this.g();
-      this.a()
-         .a(
+   public void createTables() {
+      this.migrateLegacyTables();
+      this.getDatabase()
+         .executeAsync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + " (id INT UNIQUE, options TEXT, wins INT, win_streak INT, current_win_streak INT, loses INT, kills INT, deaths INT);"
          );
-      this.a()
-         .a(
+      this.getDatabase()
+         .executeAsync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_weekly (id INT UNIQUE, wins INT, win_streak INT, current_win_streak INT, loses INT, kills INT, deaths INT);"
          );
-      this.a()
-         .a(
+      this.getDatabase()
+         .executeAsync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_monthly (id INT UNIQUE, wins INT, win_streak INT, current_win_streak INT, loses INT, kills INT, deaths INT);"
          );
    }
 
-   public void a(QuakeStatistics quakeStatistics) {
-      this.a().a("SELECT * FROM " + this.b + " WHERE id IN (SELECT id FROM " + this.a().b() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
+   public void loadStatistics(QuakeStatistics quakeStatistics) {
+      this.getDatabase().executeAsync("SELECT * FROM " + this.tableName + " WHERE id IN (SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
          preparedStatement.setString(1, quakeStatistics.getUUID().toString());
 
          try (ResultSet var3 = preparedStatement.executeQuery()) {
             if (var3.next()) {
-               this.a(quakeStatistics, var3);
+               this.readStatistics(quakeStatistics, var3);
             }
 
-            quakeStatistics.a(true);
+            quakeStatistics.setLoaded(true);
          }
       });
    }
 
-   private void a(QuakeStatistics quakeStatistics, ResultSet resultSet) throws java.sql.SQLException {
-      quakeStatistics.b(resultSet.getString("options"));
-      quakeStatistics.a(resultSet.getInt("wins"));
-      quakeStatistics.c(resultSet.getInt("win_streak"));
-      quakeStatistics.d(resultSet.getInt("current_win_streak"));
-      quakeStatistics.b(resultSet.getInt("loses"));
-      quakeStatistics.e(resultSet.getInt("kills"));
-      quakeStatistics.f(resultSet.getInt("deaths"));
+   private void readStatistics(QuakeStatistics quakeStatistics, ResultSet resultSet) throws java.sql.SQLException {
+      quakeStatistics.deserializeProperties(resultSet.getString("options"));
+      quakeStatistics.setWins(resultSet.getInt("wins"));
+      quakeStatistics.setWinStreak(resultSet.getInt("win_streak"));
+      quakeStatistics.setCurrentWinStreak(resultSet.getInt("current_win_streak"));
+      quakeStatistics.setLoses(resultSet.getInt("loses"));
+      quakeStatistics.setKills(resultSet.getInt("kills"));
+      quakeStatistics.setDeaths(resultSet.getInt("deaths"));
    }
 
-   public void b(QuakeStatistics quakeStatistics) {
-      this.a().a("SELECT id FROM " + this.b + " WHERE id IN (SELECT id FROM " + this.a().b() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
+   public void saveStatistics(QuakeStatistics quakeStatistics) {
+      this.getDatabase().executeAsync("SELECT id FROM " + this.tableName + " WHERE id IN (SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
          preparedStatement.setString(1, quakeStatistics.getUUID().toString());
 
          try (ResultSet var3 = preparedStatement.executeQuery()) {
             if (var3.next()) {
-               this.c(quakeStatistics);
+               this.insertStatistics(quakeStatistics);
             } else {
-               this.d(quakeStatistics);
+               this.updateStatistics(quakeStatistics);
             }
          }
       });
    }
 
-   private void d(QuakeStatistics quakeStatistics) {
-      this.a().a("INSERT INTO " + this.b + " VALUES ((SELECT id FROM " + this.a().b() + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?, ?);", preparedStatement -> {
+   private void updateStatistics(QuakeStatistics quakeStatistics) {
+      this.getDatabase().executeAsync("INSERT INTO " + this.tableName + " VALUES ((SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?, ?);", preparedStatement -> {
          preparedStatement.setString(1, quakeStatistics.getUUID().toString());
-         preparedStatement.setString(2, quakeStatistics.c());
+         preparedStatement.setString(2, quakeStatistics.serializeProperties());
          preparedStatement.setInt(3, quakeStatistics.getWins());
          preparedStatement.setInt(4, quakeStatistics.getWinStreak());
          preparedStatement.setInt(5, quakeStatistics.getCurrentWinStreak());
          preparedStatement.setInt(6, quakeStatistics.getLoses());
-         preparedStatement.setInt(7, quakeStatistics.d());
-         preparedStatement.setInt(8, quakeStatistics.e());
+         preparedStatement.setInt(7, quakeStatistics.getKills());
+         preparedStatement.setInt(8, quakeStatistics.getDeaths());
          preparedStatement.executeUpdate();
       });
    }
 
-   public void c(QuakeStatistics quakeStatistics) {
-      this.a()
-         .a(
+   public void insertStatistics(QuakeStatistics quakeStatistics) {
+      this.getDatabase()
+         .executeAsync(
             "UPDATE "
-               + this.b
+               + this.tableName
                + " SET options = ?, wins = ?, win_streak = ?, current_win_streak = ?, loses = ?, kills = ?, deaths = ? WHERE id IN (SELECT id FROM "
-               + this.a().b()
+               + this.getDatabase().getTablePrefix()
                + "_id WHERE uuid = ?);",
             preparedStatement -> {
-               preparedStatement.setString(1, quakeStatistics.c());
+               preparedStatement.setString(1, quakeStatistics.serializeProperties());
                preparedStatement.setInt(2, quakeStatistics.getWins());
                preparedStatement.setInt(3, quakeStatistics.getWinStreak());
                preparedStatement.setInt(4, quakeStatistics.getCurrentWinStreak());
                preparedStatement.setInt(5, quakeStatistics.getLoses());
-               preparedStatement.setInt(6, quakeStatistics.d());
-               preparedStatement.setInt(7, quakeStatistics.e());
+               preparedStatement.setInt(6, quakeStatistics.getKills());
+               preparedStatement.setInt(7, quakeStatistics.getDeaths());
                preparedStatement.setString(8, quakeStatistics.getUUID().toString());
                preparedStatement.executeUpdate();
             }
          );
    }
 
-   public void a(QuakeGamer quakeGamer) {
-      this.a(this.b + "_weekly", quakeGamer);
-      this.a(this.b + "_monthly", quakeGamer);
+   public void savePeriodicStatistics(QuakeGamer quakeGamer) {
+      this.upsertPeriodicStatistics(this.tableName + "_weekly", quakeGamer);
+      this.upsertPeriodicStatistics(this.tableName + "_monthly", quakeGamer);
    }
 
-   private void a(String text, QuakeGamer quakeGamer) {
-      this.a().a("SELECT id FROM " + text + " WHERE id IN (SELECT id FROM " + this.a().b() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
+   private void upsertPeriodicStatistics(String text, QuakeGamer quakeGamer) {
+      this.getDatabase().executeAsync("SELECT id FROM " + text + " WHERE id IN (SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ?) LIMIT 1;", preparedStatement -> {
          preparedStatement.setString(1, quakeGamer.getUUID().toString());
 
          try (ResultSet var4 = preparedStatement.executeQuery()) {
             if (var4.next()) {
-               this.b(text, quakeGamer);
+               this.updatePeriodicStatistics(text, quakeGamer);
             } else {
-               this.c(text, quakeGamer);
+               this.insertPeriodicStatistics(text, quakeGamer);
             }
          }
       });
    }
 
-   private void b(String text, QuakeGamer quakeGamer) {
+   private void updatePeriodicStatistics(String text, QuakeGamer quakeGamer) {
       String text2 = "current_win_streak";
       if (quakeGamer.getWins() > 0) {
          text2 = "current_win_streak + 1";
@@ -137,9 +137,9 @@ public class QuakeStatisticsRepository extends GameStatisticsRepository {
          text2 = "0";
       }
 
-      String text3 = this.a() instanceof MysqlDatabase ? "GREATEST" : "MAX";
-      this.a()
-         .a(
+      String text3 = this.getDatabase() instanceof MysqlDatabase ? "GREATEST" : "MAX";
+      this.getDatabase()
+         .executeAsync(
             "UPDATE "
                + text
                + " SET wins = wins + ?, win_streak = "
@@ -149,86 +149,86 @@ public class QuakeStatisticsRepository extends GameStatisticsRepository {
                + "), current_win_streak = "
                + text2
                + ", loses = loses + ?, kills = kills + ?, deaths = deaths + ? WHERE id IN (SELECT id FROM "
-               + this.a().b()
+               + this.getDatabase().getTablePrefix()
                + "_id WHERE uuid = ?);",
             preparedStatement -> {
                preparedStatement.setInt(1, quakeGamer.getWins());
                preparedStatement.setInt(2, quakeGamer.getLoses());
-               preparedStatement.setInt(3, quakeGamer.m());
-               preparedStatement.setInt(4, quakeGamer.n());
+               preparedStatement.setInt(3, quakeGamer.getKills());
+               preparedStatement.setInt(4, quakeGamer.getDeaths());
                preparedStatement.setString(5, quakeGamer.getUUID().toString());
                preparedStatement.executeUpdate();
             }
          );
    }
 
-   private void c(String text, QuakeGamer quakeGamer) {
-      this.a().a("INSERT INTO " + text + " VALUES ((SELECT id FROM " + this.a().b() + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?);", preparedStatement -> {
+   private void insertPeriodicStatistics(String text, QuakeGamer quakeGamer) {
+      this.getDatabase().executeAsync("INSERT INTO " + text + " VALUES ((SELECT id FROM " + this.getDatabase().getTablePrefix() + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?);", preparedStatement -> {
          preparedStatement.setString(1, quakeGamer.getUUID().toString());
          preparedStatement.setInt(2, quakeGamer.getWins());
          preparedStatement.setInt(3, quakeGamer.getWins());
          preparedStatement.setInt(4, quakeGamer.getWins());
          preparedStatement.setInt(5, quakeGamer.getLoses());
-         preparedStatement.setInt(6, quakeGamer.m());
-         preparedStatement.setInt(7, quakeGamer.n());
+         preparedStatement.setInt(6, quakeGamer.getKills());
+         preparedStatement.setInt(7, quakeGamer.getDeaths());
          preparedStatement.executeUpdate();
       });
    }
 
-   private void e() {
-      this.a()
-         .b(
+   private void createMigrationTables() {
+      this.getDatabase()
+         .executeSync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_new (id INT UNIQUE, options TEXT, wins INT, win_streak INT, current_win_streak INT, loses INT, kills INT, deaths INT);"
          );
-      this.a()
-         .b(
+      this.getDatabase()
+         .executeSync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_weekly_new (id INT UNIQUE, wins INT, win_streak INT, current_win_streak INT, loses INT, kills INT, deaths INT);"
          );
-      this.a()
-         .b(
+      this.getDatabase()
+         .executeSync(
             "CREATE TABLE IF NOT EXISTS "
-               + this.b
+               + this.tableName
                + "_monthly_new (id INT UNIQUE, wins INT, win_streak INT, current_win_streak INT, loses INT, kills INT, deaths INT);"
          );
    }
 
-   private void f() {
-      this.a().b("DROP TABLE IF EXISTS " + this.b + ";");
-      this.a().b("DROP TABLE IF EXISTS " + this.b + "_weekly;");
-      this.a().b("DROP TABLE IF EXISTS " + this.b + "_monthly;");
-      if (this.a() instanceof MysqlDatabase) {
-         this.a().b("RENAME TABLE " + this.b + "_new TO " + this.b + ";");
-         this.a().b("RENAME TABLE " + this.b + "_weekly_new TO " + this.b + "_weekly;");
-         this.a().b("RENAME TABLE " + this.b + "_monthly_new TO " + this.b + "_monthly;");
+   private void swapMigrationTables() {
+      this.getDatabase().executeSync("DROP TABLE IF EXISTS " + this.tableName + ";");
+      this.getDatabase().executeSync("DROP TABLE IF EXISTS " + this.tableName + "_weekly;");
+      this.getDatabase().executeSync("DROP TABLE IF EXISTS " + this.tableName + "_monthly;");
+      if (this.getDatabase() instanceof MysqlDatabase) {
+         this.getDatabase().executeSync("RENAME TABLE " + this.tableName + "_new TO " + this.tableName + ";");
+         this.getDatabase().executeSync("RENAME TABLE " + this.tableName + "_weekly_new TO " + this.tableName + "_weekly;");
+         this.getDatabase().executeSync("RENAME TABLE " + this.tableName + "_monthly_new TO " + this.tableName + "_monthly;");
       } else {
-         this.a().b("ALTER TABLE " + this.b + "_new RENAME TO " + this.b + ";");
-         this.a().b("ALTER TABLE " + this.b + "_weekly_new RENAME TO " + this.b + "_weekly;");
-         this.a().b("ALTER TABLE " + this.b + "_monthly_new RENAME TO " + this.b + "_monthly;");
+         this.getDatabase().executeSync("ALTER TABLE " + this.tableName + "_new RENAME TO " + this.tableName + ";");
+         this.getDatabase().executeSync("ALTER TABLE " + this.tableName + "_weekly_new RENAME TO " + this.tableName + "_weekly;");
+         this.getDatabase().executeSync("ALTER TABLE " + this.tableName + "_monthly_new RENAME TO " + this.tableName + "_monthly;");
       }
    }
 
-   private void g() {
-      if (this.a().a(this.b, "wins") && !this.a().a(this.b, "current_win_streak")) {
-         this.engine.getLogger().sendWarn("Upgrading " + this.b + " to the newer format. Please don't stop the server!");
-         this.e();
-         this.a(this.b, true);
-         this.a(this.b + "_weekly", false);
-         this.a(this.b + "_monthly", false);
-         if (!this.b.equals(this.a().b())) {
-            this.a().b("DROP TABLE IF EXISTS " + this.b + "_time;");
+   private void migrateLegacyTables() {
+      if (this.getDatabase().hasColumn(this.tableName, "wins") && !this.getDatabase().hasColumn(this.tableName, "current_win_streak")) {
+         this.engine.getLogger().sendWarn("Upgrading " + this.tableName + " to the newer format. Please don't stop the server!");
+         this.createMigrationTables();
+         this.migrateTableData(this.tableName, true);
+         this.migrateTableData(this.tableName + "_weekly", false);
+         this.migrateTableData(this.tableName + "_monthly", false);
+         if (!this.tableName.equals(this.getDatabase().getTablePrefix())) {
+            this.getDatabase().executeSync("DROP TABLE IF EXISTS " + this.tableName + "_time;");
          }
 
-         this.f();
+         this.swapMigrationTables();
       }
    }
 
-   private void a(String text, boolean flag) {
-      this.a()
-         .b(
+   private void migrateTableData(String text, boolean flag) {
+      this.getDatabase()
+         .executeSync(
             "SELECT * from " + text + ";",
             preparedStatement -> {
                try (ResultSet var4 = preparedStatement.executeQuery()) {
@@ -239,22 +239,22 @@ public class QuakeStatisticsRepository extends GameStatisticsRepository {
                      int index2 = var4.getInt("loses");
                      int index3 = var4.getInt("kills");
                      int index4 = var4.getInt("deaths");
-                     String text4 = this.a() instanceof MysqlDatabase ? "IGNORE" : "OR IGNORE";
-                     this.a().b("INSERT " + text4 + " INTO " + this.a().b() + "_id(uuid, name) VALUES (?, ?);", var2xx -> {
+                     String text4 = this.getDatabase() instanceof MysqlDatabase ? "IGNORE" : "OR IGNORE";
+                     this.getDatabase().executeSync("INSERT " + text4 + " INTO " + this.getDatabase().getTablePrefix() + "_id(uuid, name) VALUES (?, ?);", var2xx -> {
                         var2xx.setString(1, text2);
                         var2xx.setString(2, text3);
                         var2xx.executeUpdate();
                      });
                      if (flag) {
                         String text5 = var4.getString("options");
-                        this.a()
-                           .b(
+                        this.getDatabase()
+                           .executeSync(
                               "INSERT "
                                  + text4
                                  + " INTO "
                                  + text
                                  + "_new VALUES ((SELECT id FROM "
-                                 + this.a().b()
+                                 + this.getDatabase().getTablePrefix()
                                  + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?, ?);",
                               preparedStatement2 -> {
                                  preparedStatement2.setString(1, text2);
@@ -269,14 +269,14 @@ public class QuakeStatisticsRepository extends GameStatisticsRepository {
                               }
                            );
                      } else {
-                        this.a()
-                           .b(
+                        this.getDatabase()
+                           .executeSync(
                               "INSERT "
                                  + text4
                                  + " INTO "
                                  + text
                                  + "_new VALUES ((SELECT id FROM "
-                                 + this.a().b()
+                                 + this.getDatabase().getTablePrefix()
                                  + "_id WHERE uuid = ? LIMIT 1), ?, ?, ?, ?, ?, ?);",
                               preparedStatement3 -> {
                                  preparedStatement3.setString(1, text2);

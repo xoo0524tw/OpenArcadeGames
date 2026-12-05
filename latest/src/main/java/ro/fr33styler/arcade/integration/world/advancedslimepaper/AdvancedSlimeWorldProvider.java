@@ -20,23 +20,23 @@ import org.bukkit.World;
 public class AdvancedSlimeWorldProvider implements WorldProvider {
    private final AdvancedSlimeTemplateLoader advancedSlimeTemplateLoader;
    private final AbstractGameManager manager;
-   private final AdvancedSlimePaperAPI c = AdvancedSlimePaperAPI.instance();
+   private final AdvancedSlimePaperAPI slimeApi = AdvancedSlimePaperAPI.instance();
 
    public AdvancedSlimeWorldProvider(AbstractGameManager manager2) {
       this.manager = manager2;
       this.advancedSlimeTemplateLoader = new AdvancedSlimeTemplateLoader(manager2);
    }
 
-   public <M extends BaseGameMap> World a(GameTemplate<M> gameTemplate, String text) {
-      if (gameTemplate.c() == null) {
+   public <M extends BaseGameMap> World createWorld(GameTemplate<M> gameTemplate, String text) {
+      if (gameTemplate.getWorldData() == null) {
          return null;
       }
 
       try {
-         SlimeWorld slimeWorld = re$readWorld(this.c, this.advancedSlimeTemplateLoader, gameTemplate.a(), true, new SlimePropertyMap());
-         return this.c.loadWorld(slimeWorld.clone(text), true).getBukkitWorld();
+         SlimeWorld slimeWorld = re$readWorld(this.slimeApi, this.advancedSlimeTemplateLoader, gameTemplate.getId(), true, new SlimePropertyMap());
+         return this.slimeApi.loadWorld(slimeWorld.clone(text), true).getBukkitWorld();
       } catch (IOException | SlimeException ex) {
-         this.manager.getLogger().sendWarn("Failed assigning template: " + gameTemplate.a());
+         this.manager.getLogger().sendWarn("Failed assigning template: " + gameTemplate.getId());
          return null;
       }
    }
@@ -51,7 +51,7 @@ public class AdvancedSlimeWorldProvider implements WorldProvider {
       return advancedSlimePaperAPI.readWorld(slimeLoader, text, flag, slimePropertyMap);
    }
 
-   public void a(GameTemplate<?> gameTemplate) {
+   public void saveTemplate(GameTemplate<?> gameTemplate) {
       World world = gameTemplate.getMap().getLobby().getWorld();
       if (world != null) {
          CompletableFuture.runAsync(() -> {
@@ -62,18 +62,18 @@ public class AdvancedSlimeWorldProvider implements WorldProvider {
                File file2 = new File(Bukkit.getWorldContainer(), world.getName());
                File file3 = new File(file2, "region");
                if (file3.exists() && file3.isDirectory()) {
-                  Files.a(file3, new File(file, "region"));
+                  Files.copyDirectory(file3, new File(file, "region"));
                } else {
                   Path path = Path.of("dimensions", "minecraft", "overworld", "region");
-                  Files.a(new File(file2, path.toString()), new File(file, "region"));
+                  Files.copyDirectory(new File(file2, path.toString()), new File(file, "region"));
                }
 
-               this.c.saveWorld(this.c.readVanillaWorld(file, gameTemplate.a(), this.advancedSlimeTemplateLoader));
+               this.slimeApi.saveWorld(this.slimeApi.readVanillaWorld(file, gameTemplate.getId(), this.advancedSlimeTemplateLoader));
             } catch (Exception ex) {
-               this.manager.getSessions().f(gameTemplate.a());
+               this.manager.getSessions().unregisterTemplate(gameTemplate.getId());
                this.manager.getLogger().sendWarn("Failed saving the template: " + ex.getMessage(), ex);
             } finally {
-               Files.a(file);
+               Files.deleteDirectory(file);
             }
          });
       }

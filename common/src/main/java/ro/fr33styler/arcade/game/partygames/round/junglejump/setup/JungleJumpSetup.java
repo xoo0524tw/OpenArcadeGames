@@ -16,18 +16,18 @@ public class JungleJumpSetup extends ParkourSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "Jungle Jump");
    }
 
-   public JungleJumpMap i() {
+   public JungleJumpMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new ParkourSetPlayerSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesJungleJump(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesJungleJump(this.map);
+      super.finish();
    }
 }

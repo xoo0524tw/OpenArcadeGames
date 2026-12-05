@@ -7,16 +7,16 @@ import java.util.UUID;
 import ro.fr33styler.arcade.api.engine.party.Party;
 
 public class RemoteParty implements Party {
-   private final UUID a;
+   private final UUID leader;
    private final Set<UUID> set;
 
    public RemoteParty(UUID uuid, List<UUID> list) {
-      this.a = uuid;
+      this.leader = uuid;
       this.set = new HashSet<>(list);
    }
 
    public UUID getLeader() {
-      return this.a;
+      return this.leader;
    }
 
    public Set<UUID> getMembers() {

@@ -16,19 +16,19 @@ public class QuakeSetSpectatorSpawnStep implements ClickSetupStep {
         this.quakeSetup = quakeSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.quakeSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the spectators");
         defaultUser.sendMessage("§e  are teleported to.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.quakeSetup.getUser().toPlayer();
-        this.quakeSetup.getHotbar().a(0, () -> {
+        this.quakeSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.quakeSetup.getMap37().getPlayZone().a(location)) {
-                this.quakeSetup.getMap37().setSpectator(location);
-                this.quakeSetup.a(new QuakeAddPlayerSpawnStep(this.quakeSetup));
+            if (this.quakeSetup.getMap().getPlayZone().contains(location)) {
+                this.quakeSetup.getMap().setSpectator(location);
+                this.quakeSetup.advanceStep(new QuakeAddPlayerSpawnStep(this.quakeSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

@@ -15,17 +15,17 @@ public class TempleRunSetLobbySpawnStep implements ClickSetupStep {
         this.templeRunSetup = templeRunSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.templeRunSetup.getUser();
         defaultUser.sendMessage("§e  Please click the green dye to set where the");
         defaultUser.sendMessage("§e  players spawn in the lobby.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.templeRunSetup.getUser().toPlayer();
-        this.templeRunSetup.getHotbar().a(0, () -> {
-            this.templeRunSetup.getMap39().setLobby(player.getLocation());
-            this.templeRunSetup.a(new TempleRunSetLobbyRemovalRegionStep(this.templeRunSetup));
+        this.templeRunSetup.getHotbar().setSlot(0, () -> {
+            this.templeRunSetup.getMap().setLobby(player.getLocation());
+            this.templeRunSetup.advanceStep(new TempleRunSetLobbyRemovalRegionStep(this.templeRunSetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby").build());
     }
 }

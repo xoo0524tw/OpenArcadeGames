@@ -3,11 +3,11 @@ package ro.fr33styler.arcade.game.templerun.powerup;
 import ro.fr33styler.arcade.game.templerun.config.message.TempleRunMessages;
 
 public interface TempleRunPowerup {
-   String a(TempleRunMessages var1);
+   String getDisplayName(TempleRunMessages var1);
 
-   double a();
+   double getProgressRatio();
 
-   int b();
+   int getRemainingTicks();
 
-   void a(int var1);
+   void setRemainingTicks(int var1);
 }

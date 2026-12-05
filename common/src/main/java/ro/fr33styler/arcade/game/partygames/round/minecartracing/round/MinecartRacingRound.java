@@ -29,56 +29,56 @@ public class MinecartRacingRound extends PartyRound {
       super(partyGamesGame);
    }
 
-   public Set<Vehicle> getSet9() {
+   public Set<Vehicle> getMinecarts() {
       return this.set;
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getMinecartRacingName();
    }
 
-   public MinecartRacingMap b() {
+   public MinecartRacingMap getRoundMap() {
       return this.game.getMap().getPartyGamesMinecartRacing();
    }
 
    @Override
-   public PartyRoundGamer c() {
+   public PartyRoundGamer createRoundGamer() {
       return new MinecartRacingGamer(this.game.getEngine().getPlatform(), null, this.game.getMessages());
    }
 
    @Override
-   public void f() {
+   public void prepareRound() {
       int index = 0;
       this.game.setGameEnding(true);
-      MinecartRacingLane[] minecartRacingLanes = this.b().getColorsData().values().toArray(new MinecartRacingLane[0]);
+      MinecartRacingLane[] minecartRacingLanes = this.getRoundMap().getColorsData().values().toArray(new MinecartRacingLane[0]);
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
-            partyGamesGamer.setGamer(this.c());
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
+            partyGamesGamer.setGamer(this.createRoundGamer());
          } else {
             partyGamesGamer.toPlayer().setWalkSpeed(0.0F);
             MinecartRacingLane minecartRacingLane = minecartRacingLanes[index];
-            partyGamesGamer.a(minecartRacingLane.getSpawn());
+            partyGamesGamer.teleport(minecartRacingLane.getSpawn());
             partyGamesGamer.setGamer(new MinecartRacingGamer(this.game.getEngine().getPlatform(), minecartRacingLane, this.game.getMessages()));
             index++;
          }
 
-         partyGamesGamer.a(this.game.getMessages().getMinecartRacingStart());
+         partyGamesGamer.sendMessages(this.game.getMessages().getMinecartRacingStart());
       }
 
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
+   public void startRound() {
+      super.startRound();
       this.game.setGameEnding(false);
       this.game.getBlockedActions().remove(GameAction.INTERACT);
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (!partyGamesGamer.f()) {
+         if (!partyGamesGamer.isSpectator()) {
             Player player = partyGamesGamer.toPlayer();
             player.setWalkSpeed(0.2F);
             MinecartRacingGamer minecartRacingGamer = (MinecartRacingGamer)partyGamesGamer.getGamer();
@@ -93,37 +93,37 @@ public class MinecartRacingRound extends PartyRound {
             Minecart minecart = (Minecart)location.getWorld().spawn(location, Minecart.class);
             minecart.setMaxSpeed(100.0);
             VersionAdapters.get().setInvulnerable(this.game.getEngine().getPlatform(), minecart, true);
-            minecartRacingGamer.a(minecart);
+            minecartRacingGamer.setMinecart(minecart);
             minecartRacingGamer.setVector(location.getDirection());
-            this.set.add(minecartRacingGamer.f());
-            VersionAdapters.get().setVehiclePassenger(minecartRacingGamer.f(), player);
-            minecartRacingGamer.c().addPlayer(player);
+            this.set.add(minecartRacingGamer.getMinecart());
+            VersionAdapters.get().setVehiclePassenger(minecartRacingGamer.getMinecart(), player);
+            minecartRacingGamer.getSpeedBossBar().addPlayer(player);
          }
       }
    }
 
    @Override
-   public void h() {
-      super.h();
+   public void finishRound() {
+      super.finishRound();
       this.game.getBlockedActions().add(GameAction.INTERACT);
       this.set.clear();
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         this.j();
+         this.sortStandings();
 
          for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-            if (!partyGamesGamer.f()) {
+            if (!partyGamesGamer.isSpectator()) {
                MinecartRacingGamer minecartRacingGamer = (MinecartRacingGamer)partyGamesGamer.getGamer();
-               minecartRacingGamer.a((int)Locations.c(partyGamesGamer.toPlayer().getLocation(), minecartRacingGamer.getMinecartRacingLane().getSpawn()));
-               minecartRacingGamer.f().setVelocity(minecartRacingGamer.getVector().clone().multiply(minecartRacingGamer.d()));
-               minecartRacingGamer.c().setTitle(this.game.getMessages().getMinecartRacingSpeed().a(minecartRacingGamer));
+               minecartRacingGamer.setScore((int)Locations.distanceSquaredXZ(partyGamesGamer.toPlayer().getLocation(), minecartRacingGamer.getMinecartRacingLane().getSpawn()));
+               minecartRacingGamer.getMinecart().setVelocity(minecartRacingGamer.getVector().clone().multiply(minecartRacingGamer.getSpeed()));
+               minecartRacingGamer.getSpeedBossBar().setTitle(this.game.getMessages().getMinecartRacingSpeed().render(minecartRacingGamer));
             }
          }
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 }

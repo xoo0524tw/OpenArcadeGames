@@ -159,9 +159,9 @@ public abstract class AbstractGameManager implements GameManager, Context {
    }
 
    protected void registerIntegrations() {
-      this.integrations.a(new GamePlaceholderIntegration(this));
+      this.integrations.register(new GamePlaceholderIntegration(this));
       VersionAdapters.get().registerVariantGameIntegrations(this.integrations, this);
-      this.integrations.a(new SlimeWorldManagerIntegration(this));
+      this.integrations.register(new SlimeWorldManagerIntegration(this));
    }
 
    protected void initDefaultProperties() {
@@ -172,21 +172,21 @@ public abstract class AbstractGameManager implements GameManager, Context {
    }
 
    protected void populateMenu(GameMenuPage gameMenuPage, Context context) {
-      gameMenuPage.page().a(12, defaultUser -> {
+      gameMenuPage.page().setSlot(12, defaultUser -> {
          defaultUser.toPlayer().closeInventory();
-         defaultUser.a(this.getSessions().getGameSearcher());
-      }, new ItemBuilder(ArcadeMaterial.ENDER_EYE).setDisplayName(this.getMessages().getJoinGuiQuickJoinName(), context).setLore(TextRenderer.a(this.getMessages().getJoinGuiQuickJoinLore(), context)).build());
-      gameMenuPage.page().a(14, defaultUser2 -> {
+         defaultUser.quickJoin(this.getSessions().getGameSearcher());
+      }, new ItemBuilder(ArcadeMaterial.ENDER_EYE).setDisplayName(this.getMessages().getJoinGuiQuickJoinName(), context).setLore(TextRenderer.render(this.getMessages().getJoinGuiQuickJoinLore(), context)).build());
+      gameMenuPage.page().setSlot(14, defaultUser2 -> {
          Player player = defaultUser2.toPlayer();
          if (this.engine.getSettings().isPermissionOnMapSelector() && !player.hasPermission(this.id + ".map.selector")) {
             defaultUser2.sendMessage(this.getMessages().getMapSelectorNoPermission());
             player.closeInventory();
          } else {
-            gameMenuPage.mapSelector().a(defaultUser2);
+            gameMenuPage.mapSelector().open(defaultUser2);
             defaultUser2.setMenu(gameMenuPage.page());
          }
-      }, new ItemBuilder(ArcadeMaterial.OAK_SIGN).setDisplayName(this.getMessages().getJoinGuiMapSelectorName(), context).setLore(TextRenderer.a(this.getMessages().getJoinGuiMapSelectorLore(), context)).build());
-      gameMenuPage.page().a(31, defaultUser3 -> defaultUser3.toPlayer().closeInventory(), new ItemBuilder(Material.BARRIER).setDisplayName(this.getMessages().getJoinGuiClose()).build());
+      }, new ItemBuilder(ArcadeMaterial.OAK_SIGN).setDisplayName(this.getMessages().getJoinGuiMapSelectorName(), context).setLore(TextRenderer.render(this.getMessages().getJoinGuiMapSelectorLore(), context)).build());
+      gameMenuPage.page().setSlot(31, defaultUser3 -> defaultUser3.toPlayer().closeInventory(), new ItemBuilder(Material.BARRIER).setDisplayName(this.getMessages().getJoinGuiClose()).build());
    }
 
    public void spawnNpcDisplay(Location location) {
@@ -194,21 +194,21 @@ public abstract class AbstractGameManager implements GameManager, Context {
       npcDisplaySettings.setList(this.getMessages().getNpc());
       npcDisplaySettings.setContext(this);
       npcDisplaySettings.setLocation(location);
-      npcDisplaySettings.a(this.getCommand().getCommand() + " gui");
+      npcDisplaySettings.setCommand(this.getCommand().getCommand() + " gui");
       npcDisplaySettings.setSkinTexture(this.getSettings().getNpcSkin());
       npcDisplaySettings.setNpcEquipment(this.getSettings().getNpcEquipment());
-      this.getEngine().getDisplayManager().a(npcDisplaySettings);
+      this.getEngine().getDisplayManager().addNpcDisplay(npcDisplaySettings);
    }
 
    protected void spawnNpcDisplays() {
-      for (Location location : this.getStorage().getStorage2().getNpcs()) {
+      for (Location location : this.getStorage().getNpcStorage().getNpcs()) {
          this.spawnNpcDisplay(location);
       }
    }
 
    protected void despawnNpcDisplays() {
-      for (Location location : this.getStorage().getStorage2().getNpcs()) {
-         this.getEngine().getDisplayManager().b(location);
+      for (Location location : this.getStorage().getNpcStorage().getNpcs()) {
+         this.getEngine().getDisplayManager().removeNpcDisplay(location);
       }
    }
 
@@ -216,53 +216,53 @@ public abstract class AbstractGameManager implements GameManager, Context {
       Session session = this.getSessions().getSession(text);
       if (session != null) {
          String text2 = this.getCommand().getCommand() + " join " + text;
-         this.getEngine().getDisplayManager().a(block, text2, this.getMessages().getJoinSigns(), session);
+         this.getEngine().getDisplayManager().addCommandSign(block, text2, this.getMessages().getJoinSigns(), session);
       }
    }
 
    public void createQuickJoinSign(Block block) {
       String text = this.getCommand().getCommand() + " quickjoin";
-      this.getEngine().getDisplayManager().a(block, text, this.getMessages().getQuickJoinSigns(), this);
+      this.getEngine().getDisplayManager().addCommandSign(block, text, this.getMessages().getQuickJoinSigns(), this);
    }
 
    protected void registerSigns() {
-      this.getStorage().getStorage3().getSigns().forEach((text, gameSignSettings) -> this.createJoinSign(gameSignSettings.getBlock(), gameSignSettings.getId()));
-      this.getStorage().getStorage3().getQuickJoinSigns().forEach(this::createQuickJoinSign);
+      this.getStorage().getSignStorage().getSigns().forEach((text, gameSignSettings) -> this.createJoinSign(gameSignSettings.getBlock(), gameSignSettings.getId()));
+      this.getStorage().getSignStorage().getQuickJoinSigns().forEach(this::createQuickJoinSign);
    }
 
    protected void unregisterSigns() {
-      this.getStorage().getStorage3().getSigns().forEach((text, gameSignSettings) -> this.getEngine().getDisplayManager().b(gameSignSettings.getBlock()));
-      this.getStorage().getStorage3().getQuickJoinSigns().forEach(block -> this.getEngine().getDisplayManager().b(block));
+      this.getStorage().getSignStorage().getSigns().forEach((text, gameSignSettings) -> this.getEngine().getDisplayManager().removeCommandSign(gameSignSettings.getBlock()));
+      this.getStorage().getSignStorage().getQuickJoinSigns().forEach(block -> this.getEngine().getDisplayManager().removeCommandSign(block));
    }
 
    public void registerLeaderboards() {
-      for (Entry entry : this.getStorage().getStorage4().getLeaderboards().entrySet()) {
+      for (Entry entry : this.getStorage().getLeaderboardStorage().getLeaderboards().entrySet()) {
          GameLeaderboardSettings gameLeaderboardSettings = (GameLeaderboardSettings)entry.getValue();
          if (this.getLeaderboardSources().containsKey(gameLeaderboardSettings.getColumn())) {
             LeaderboardSource leaderboardSource = this.createLeaderboardSource(gameLeaderboardSettings);
-            this.getEngine().getDisplayManager().a(leaderboardSource);
-            leaderboardSource.d();
+            this.getEngine().getDisplayManager().registerLeaderboardSource(leaderboardSource);
+            leaderboardSource.refreshCache();
          }
       }
    }
 
    public void unregisterLeaderboards() {
-      for (Entry entry : this.getStorage().getStorage4().getLeaderboards().entrySet()) {
-         this.getEngine().getDisplayManager().a((GameLeaderboardSettings)entry.getValue());
+      for (Entry entry : this.getStorage().getLeaderboardStorage().getLeaderboards().entrySet()) {
+         this.getEngine().getDisplayManager().unregisterLeaderboardSource((GameLeaderboardSettings)entry.getValue());
       }
    }
 
    public void buildGameMenu() {
-      InventoryMenu inventoryMenu = new InventoryMenu(this.getMessages().getJoinGuiName().a(this), 36);
-      GameMenu gameMenu = new GameMenu(this, () -> new ArrayList(this.getSessions().f().values()));
+      InventoryMenu inventoryMenu = new InventoryMenu(this.getMessages().getJoinGuiName().render(this), 36);
+      GameMenu gameMenu = new GameMenu(this, () -> new ArrayList(this.getSessions().getSessions().values()));
       this.menuPage = new GameMenuPage(inventoryMenu, gameMenu);
       this.populateMenu(this.menuPage, this);
    }
 
    protected void reloadConfig() {
-      this.getStorage().getStorage2().b();
-      this.getStorage().getStorage3().c();
-      this.getStorage().getStorage4().b();
+      this.getStorage().getNpcStorage().load();
+      this.getStorage().getSignStorage().load();
+      this.getStorage().getLeaderboardStorage().load();
       this.getConfigManager().tryLoad(this.getMessages(), new File(this.getDataFolder(), "messages.yml"));
    }
 
@@ -277,13 +277,13 @@ public abstract class AbstractGameManager implements GameManager, Context {
    }
 
    public void start() {
-      TemplateCallbackLoader.a(this.engine);
+      TemplateCallbackLoader.load(this.engine);
       this.reloadConfig();
       VersionAdapters.get().registerCommand(this.engine.getPlugin(), this.engine.getPlatform(), this.getCommand(), this.engine.getSettings().isUseBrigadierCommands());
 
-      this.getStorage().e().b();
-      this.engine.getUsers().a(this::loadPlayerData);
-      this.getSessions().a();
+      this.getStorage().getStatisticsRepository().createTables();
+      this.engine.getUsers().forEachPlayer(this::loadPlayerData);
+      this.getSessions().load();
       this.spawnNpcDisplays();
       this.registerSigns();
       this.buildGameMenu();
@@ -292,14 +292,14 @@ public abstract class AbstractGameManager implements GameManager, Context {
    }
 
    public void stop() {
-      this.integrations.a();
+      this.integrations.disableAll();
       this.unregisterSigns();
       this.despawnNpcDisplays();
       this.unregisterLeaderboards();
-      this.getSessions().c();
+      this.getSessions().unload();
       VersionAdapters.get().unregisterCommand(this.engine.getPlatform(), this.getCommand(), this.engine.getSettings().isUseBrigadierCommands());
 
-      this.engine.getUsers().a(player -> this.unloadPlayerData(player.getUniqueId()));
+      this.engine.getUsers().forEachPlayer(player -> this.unloadPlayerData(player.getUniqueId()));
    }
 
    public String getVariable(String text) {
@@ -308,17 +308,17 @@ public abstract class AbstractGameManager implements GameManager, Context {
          case "month" -> String.valueOf(LocalDate.now().getMonthValue());
          case "year" -> String.valueOf(LocalDate.now().getYear());
          case "display_name" -> this.getMessages().getDisplayName();
-         case "players" -> String.valueOf(this.getSessions().i());
+         case "players" -> String.valueOf(this.getSessions().getTotalPlayers());
          case "version" -> this.getVersion();
-         case "line" -> Strings.a;
+         case "line" -> Strings.SEPARATOR_LINE;
          default -> null;
       };
    }
 
    public void onTick(long longVal) {
-      this.getSessions().a(longVal);
+      this.getSessions().onTick(longVal);
       if (longVal % 20L == 0L) {
-         this.menuPage.mapSelector().a();
+         this.menuPage.mapSelector().update();
       }
    }
 
@@ -326,7 +326,7 @@ public abstract class AbstractGameManager implements GameManager, Context {
       int index = 0;
       int index2 = 0;
 
-      for (Entry entry : this.getSessions().f().entrySet()) {
+      for (Entry entry : this.getSessions().getSessions().entrySet()) {
          Session session = (Session)entry.getValue();
          if (text.equals((String)entry.getKey() + "_players")) {
             return String.valueOf(session.getStatus().players());

@@ -13,25 +13,25 @@ import org.bukkit.potion.PotionEffectType;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class Players {
-   public static void a(Player player) {
+   public static void clearChat(Player player) {
       for (int index = 0; index < 20; index++) {
          player.sendMessage("");
       }
    }
 
-   public static PlayerSnapshot a(ServerPlatform serverPlatform, Player player, Location location) {
+   public static PlayerSnapshot createSnapshot(ServerPlatform serverPlatform, Player player, Location location) {
       return new PlayerSnapshot(serverPlatform, player, location == null ? player.getLocation() : location);
    }
 
-   public static void a(BaseGamer baseGamer) {
-      a(baseGamer.toUser().getEngine().getPlatform(), baseGamer.toPlayer());
+   public static void reset(BaseGamer baseGamer) {
+      reset(baseGamer.toUser().getEngine().getPlatform(), baseGamer.toPlayer());
    }
 
-   public static void a(Player player, PlayerInteractEvent event) {
-      a(null, player, event);
+   public static void consumeHeldItem(Player player, PlayerInteractEvent event) {
+      consumeHeldItem(null, player, event);
    }
 
-   public static void a(ServerPlatform serverPlatform, Player player, PlayerInteractEvent event) {
+   public static void consumeHeldItem(ServerPlatform serverPlatform, Player player, PlayerInteractEvent event) {
       ItemStack item = event.getItem();
       if (item != null) {
          if (item.getAmount() > 1) {
@@ -44,7 +44,7 @@ public class Players {
       }
    }
 
-   public static void a(ServerPlatform serverPlatform, Player player) {
+   public static void reset(ServerPlatform serverPlatform, Player player) {
       player.setExp(0.0F);
       player.setLevel(0);
       player.leaveVehicle();

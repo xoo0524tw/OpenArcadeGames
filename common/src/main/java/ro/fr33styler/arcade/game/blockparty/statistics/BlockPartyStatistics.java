@@ -6,27 +6,27 @@ import ro.fr33styler.arcade.game.blockparty.BlockPartyManager;
 import java.util.UUID;
 
 public class BlockPartyStatistics extends BaseGameStatistics {
-   private int b;
+   private int points;
 
    public BlockPartyStatistics(BlockPartyManager blockPartyManager, UUID uuid, String text) {
       super(blockPartyManager, uuid, text);
    }
 
-   public int d() {
-      return this.b;
+   public int getPoints() {
+      return this.points;
    }
 
-   public void e(int index) {
-      this.b = index;
+   public void setPoints(int index) {
+      this.points = index;
    }
 
    @Override
-   public String a(String text) {
-      return text.equals("stats_points") ? String.valueOf(this.b) : super.a(text);
+   public String resolvePlaceholder(String text) {
+      return text.equals("stats_points") ? String.valueOf(this.points) : super.resolvePlaceholder(text);
    }
 
    @Override
    public String getVariable(String text) {
-      return text.equals("points") ? String.valueOf(this.b) : super.getVariable(text);
+      return text.equals("points") ? String.valueOf(this.points) : super.getVariable(text);
    }
 }

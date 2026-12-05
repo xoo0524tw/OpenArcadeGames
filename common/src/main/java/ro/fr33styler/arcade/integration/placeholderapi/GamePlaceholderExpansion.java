@@ -37,17 +37,17 @@ public class GamePlaceholderExpansion extends PlaceholderExpansion {
       return this.manager.getVersion();
    }
 
-   private String a(OfflinePlayer offlinePlayer, String text) {
+   private String resolvePlayerPlaceholder(OfflinePlayer offlinePlayer, String text) {
       if (offlinePlayer == null) {
          return null;
       }
 
       BaseGameStatistics baseGameStatistics = this.manager.getData(offlinePlayer.getUniqueId());
-      return baseGameStatistics != null ? baseGameStatistics.a(text) : null;
+      return baseGameStatistics != null ? baseGameStatistics.resolvePlaceholder(text) : null;
    }
 
    @Override
    public String onRequest(OfflinePlayer offlinePlayer, String text) {
-      return (String)EngineUtils.a((Object)this.a(offlinePlayer, text), this.manager.resolvePlaceholder(text));
+      return (String)EngineUtils.orElse((Object)this.resolvePlayerPlaceholder(offlinePlayer, text), this.manager.resolvePlaceholder(text));
    }
 }

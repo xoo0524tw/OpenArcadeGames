@@ -4,7 +4,7 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class TextSyntaxSettings implements Configuration {
-   public static final TextSyntaxSettings a = new TextSyntaxSettings();
+   public static final TextSyntaxSettings INSTANCE = new TextSyntaxSettings();
    @Setting("placeholder-delimiter")
    private char placeholderDelimiter = '%';
    @Setting("condition-start-delimiter")

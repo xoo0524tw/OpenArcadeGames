@@ -14,84 +14,84 @@ import org.bukkit.Material;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public abstract class ParkourRound extends PartyRound {
-   private int d;
+   private int remainingSeconds;
 
    public ParkourRound(PartyGamesGame partyGamesGame) {
       super(partyGamesGame);
    }
 
-   public abstract ParkourMap b();
+   public abstract ParkourMap getRoundMap();
 
-   public abstract List<Text> l();
+   public abstract List<Text> getStartMessages();
 
-   public ParkourGamer c() {
+   public ParkourGamer createRoundGamer() {
       return new ParkourGamer();
    }
 
    @Override
-   public void f() {
-      this.d = this.game.getSettings().getParkourPlayTime();
+   public void prepareRound() {
+      this.remainingSeconds = this.game.getSettings().getParkourPlayTime();
       this.game.getBlockedActions().remove(GameAction.INTERACT);
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         ParkourGamer parkourGamer = this.c();
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
+         ParkourGamer parkourGamer = this.createRoundGamer();
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
          } else {
-            partyGamesGamer.a(this.b().getSpawn());
-            parkourGamer.setLocation(this.b().getSpawn());
+            partyGamesGamer.teleport(this.getRoundMap().getSpawn());
+            parkourGamer.setLocation(this.getRoundMap().getSpawn());
             partyGamesGamer.toPlayer().setWalkSpeed(0.4F);
          }
 
          partyGamesGamer.setGamer(parkourGamer);
-         partyGamesGamer.sendMessages(this.l(), this.game);
+         partyGamesGamer.sendMessages(this.getStartMessages(), this.game);
       }
 
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
+   public void startRound() {
+      super.startRound();
       this.game.getBossBar().setVisible(true);
-      this.b().getBarrierZone().a(block -> {
+      this.getRoundMap().getBarrierZone().forEachBlock(block -> {
          this.game.getRollbackQueue().add(block.getState());
          block.setType(Material.AIR);
       });
       JavaPlugin javaPlugin = this.game.getManager().getEngine().getPlugin();
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (!partyGamesGamer.f()) {
-            PlayerVisibility.b(javaPlugin, partyGamesGamer.toPlayer(), this.game.getGamers(), this.game.getGamers());
+         if (!partyGamesGamer.isSpectator()) {
+            PlayerVisibility.restoreVisibility(javaPlugin, partyGamesGamer.toPlayer(), this.game.getGamers(), this.game.getGamers());
          }
       }
    }
 
    @Override
-   public void h() {
-      super.h();
+   public void finishRound() {
+      super.finishRound();
       this.game.getBossBar().setVisible(false);
       this.game.getBlockedActions().add(GameAction.INTERACT);
       JavaPlugin javaPlugin = this.game.getManager().getEngine().getPlugin();
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (!partyGamesGamer.f()) {
-            PlayerVisibility.a(javaPlugin, partyGamesGamer.toPlayer(), this.game.getGamers(), this.game.getGamers());
+         if (!partyGamesGamer.isSpectator()) {
+            PlayerVisibility.syncVisibility(javaPlugin, partyGamesGamer.toPlayer(), this.game.getGamers(), this.game.getGamers());
          }
       }
    }
 
    @Override
-   protected void j() {
-      this.list2.sort((partyGamesGamer, partyGamesGamer2) -> {
+   protected void sortStandings() {
+      this.roundStandings.sort((partyGamesGamer, partyGamesGamer2) -> {
          if (partyGamesGamer2.getGamer() instanceof ParkourGamer var2) {
             if (partyGamesGamer.getGamer() instanceof ParkourGamer var5) {
-               if (var5.c() && var2.c()) {
-                  return Integer.compare(var5.b(), var2.b());
-               } else if (!var5.c() && !var2.c()) {
-                  return Integer.compare(var2.a(), var5.a());
+               if (var5.isFinished() && var2.isFinished()) {
+                  return Integer.compare(var5.getFinishRank(), var2.getFinishRank());
+               } else if (!var5.isFinished() && !var2.isFinished()) {
+                  return Integer.compare(var2.getScore(), var5.getScore());
                } else {
-                  return var5.c() ? -1 : 1;
+                  return var5.isFinished() ? -1 : 1;
                }
             } else {
                return -1;
@@ -103,25 +103,25 @@ public abstract class ParkourRound extends PartyRound {
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.d <= 0) {
-            this.h();
+         if (this.remainingSeconds <= 0) {
+            this.finishRound();
             return;
          }
 
-         this.d--;
-         this.j();
-         this.game.getBossBar().setTitle(this.game.getMessages().getBossBarTimeLeft().a(this));
+         this.remainingSeconds--;
+         this.sortStandings();
+         this.game.getBossBar().setTitle(this.game.getMessages().getBossBarTimeLeft().render(this));
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 
    @Override
    public String getVariable(String text) {
       if (text.equals("countdown")) {
-         return this.game.isRoundEnding() ? String.valueOf(this.d) : null;
+         return this.game.isRoundEnding() ? String.valueOf(this.remainingSeconds) : null;
       } else {
          return super.getVariable(text);
       }

@@ -29,13 +29,13 @@ public enum PartyGamesTeamColor {
 
    private final ArcadeColor arcadeColor;
    private final ChatColor chatColor;
-   private final Function<PartyGamesMessages, String> s;
-   private static final PartyGamesTeamColor[] t = values();
+   private final Function<PartyGamesMessages, String> displayNameResolver;
+   private static final PartyGamesTeamColor[] VALUES = values();
 
    PartyGamesTeamColor(ArcadeColor arcadeColor2, ChatColor chatColor2, Function<PartyGamesMessages, String> function) {
       this.arcadeColor = arcadeColor2;
       this.chatColor = chatColor2;
-      this.s = function;
+      this.displayNameResolver = function;
    }
 
    public ArcadeColor toArcadeColor() {
@@ -50,7 +50,7 @@ public enum PartyGamesTeamColor {
       return this.chatColor;
    }
 
-   public String a(PartyGamesMessages partyGamesMessages) {
-      return this.s.apply(partyGamesMessages);
+   public String getDisplayName(PartyGamesMessages partyGamesMessages) {
+      return this.displayNameResolver.apply(partyGamesMessages);
    }
 }

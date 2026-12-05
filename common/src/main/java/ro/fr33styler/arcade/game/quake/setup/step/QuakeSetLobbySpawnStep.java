@@ -15,17 +15,17 @@ public class QuakeSetLobbySpawnStep implements ClickSetupStep {
         this.quakeSetup = quakeSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.quakeSetup.getUser();
         defaultUser.sendMessage("§e  Please click the green dye to set where the");
         defaultUser.sendMessage("§e  players spawn in the lobby.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.quakeSetup.getUser().toPlayer();
-        this.quakeSetup.getHotbar().a(0, () -> {
-            this.quakeSetup.getMap37().setLobby(player.getLocation());
-            this.quakeSetup.a(new QuakeSetLobbyRemovalRegionStep(this.quakeSetup));
+        this.quakeSetup.getHotbar().setSlot(0, () -> {
+            this.quakeSetup.getMap().setLobby(player.getLocation());
+            this.quakeSetup.advanceStep(new QuakeSetLobbyRemovalRegionStep(this.quakeSetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby").build());
     }
 }

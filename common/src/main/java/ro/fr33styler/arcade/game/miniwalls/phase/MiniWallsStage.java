@@ -7,9 +7,9 @@ public enum MiniWallsStage {
    MID_GAME,
    DEATH_MATCH;
 
-   private static final MiniWallsStage[] d = {WALLS_FALL, MID_GAME, DEATH_MATCH};
+   private static final MiniWallsStage[] VALUES = {WALLS_FALL, MID_GAME, DEATH_MATCH};
 
-   public String a(MiniWallsMessages miniWallsMessages) {
+   public String getDisplayName(MiniWallsMessages miniWallsMessages) {
       return switch (this) {
          case WALLS_FALL -> miniWallsMessages.getStageWallsFall();
          case MID_GAME -> miniWallsMessages.getStageMidgame();

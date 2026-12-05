@@ -25,6 +25,6 @@ public class ListGamesPageCommand extends ListGamesCommand {
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       int index2 = Integer.parseInt(texts[index]);
-      this.a(sender, text, index2);
+      this.sendList(sender, text, index2);
    }
 }

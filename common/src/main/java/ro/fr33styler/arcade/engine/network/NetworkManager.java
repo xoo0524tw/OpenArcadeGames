@@ -32,7 +32,7 @@ public class NetworkManager {
       return this.settings;
    }
 
-   public void d() {
+   public void start() {
       if (this.settings.isEnabled()) {
          this.engine.getPlugin().getServer().getMessenger().registerOutgoingPluginChannel(this.engine.getPlugin(), "BungeeCord");
          if (this.settings.getMode().equals("AutoScale")) {
@@ -41,23 +41,23 @@ public class NetworkManager {
             this.networkFeature = new RemoteJoinController(this, this.settings.getRemote());
          }
 
-         this.networkFeature.a();
+         this.networkFeature.enable();
       }
    }
 
-   public void e() {
+   public void stop() {
       if (this.networkFeature != null) {
-         this.networkFeature.b();
+         this.networkFeature.disable();
       }
 
       this.engine.getPlugin().getServer().getMessenger().unregisterIncomingPluginChannel(this.engine.getPlugin(), "BungeeCord");
    }
 
-   public void f() {
+   public void kickOnlinePlayers() {
       Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer("Auto Join has been enabled!"));
    }
 
-   public void a(Player player) {
+   public void kickPlayerDelayed(Player player) {
       if (player.isOnline()) {
          this.engine.getPlugin().getServer().getScheduler().runTaskLater(this.engine.getPlugin(), () -> {
             if (player.isOnline()) {
@@ -67,7 +67,7 @@ public class NetworkManager {
       }
    }
 
-   public void a(Player player, String text) {
+   public void sendToServer(Player player, String text) {
       try (
          ByteArrayOutputStream var3 = new ByteArrayOutputStream();
          DataOutputStream var4 = new DataOutputStream(var3);

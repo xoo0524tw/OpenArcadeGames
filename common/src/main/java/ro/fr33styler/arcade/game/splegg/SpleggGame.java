@@ -26,23 +26,23 @@ import ro.fr33styler.arcade.api.engine.game.phase.Lifecycle;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class SpleggGame extends AbstractGame implements GameEventHandler {
-   private int c;
+   private int timeLeft;
    private SpleggGamer[] gamers;
-   private final SpleggMap e;
+   private final SpleggMap map;
    private final SpleggManager manager;
-   private final Map<UUID, Egg> g = new HashMap<>();
+   private final Map<UUID, Egg> activeEggs = new HashMap<>();
    private final Set<GameAction> set = EnumSet.allOf(GameAction.class);
    private final Lifecycle lifecycle = new SpleggLifecycle(this);
-   private final DefaultGamerSet<SpleggGamer> gamers2 = new DefaultGamerSet();
+   private final DefaultGamerSet<SpleggGamer> gamerSet = new DefaultGamerSet();
 
    public SpleggGame(SpleggManager manager2, SpleggMap spleggMap) {
-      this.e = spleggMap;
+      this.map = spleggMap;
       this.manager = manager2;
       this.setPhase(this.lifecycle.getWaiting());
    }
 
    public SpleggMap getMap() {
-      return this.e;
+      return this.map;
    }
 
    public Lifecycle getPhaseLifecycle() {
@@ -53,17 +53,17 @@ public class SpleggGame extends AbstractGame implements GameEventHandler {
       return this.manager.getMessages();
    }
 
-   private SpleggConfiguration y() {
-      SpleggConfiguration spleggConfiguration = (SpleggConfiguration)this.getManager().G().get(this.getMap().getId());
-      return spleggConfiguration == null ? this.getManager().getConfiguration6() : spleggConfiguration;
+   private SpleggConfiguration getActiveConfiguration() {
+      SpleggConfiguration spleggConfiguration = (SpleggConfiguration)this.getManager().getPerGameConfigurations().get(this.getMap().getId());
+      return spleggConfiguration == null ? this.getManager().getConfiguration() : spleggConfiguration;
    }
 
    public SpleggSettings getSettings() {
-      return this.y().getSettings();
+      return this.getActiveConfiguration().getSettings();
    }
 
-   public SpleggRewards r() {
-      return this.y().getRewards();
+   public SpleggRewards getRewards() {
+      return this.getActiveConfiguration().getRewards();
    }
 
    public SpleggManager getManager() {
@@ -74,7 +74,7 @@ public class SpleggGame extends AbstractGame implements GameEventHandler {
       return this.set;
    }
 
-   public SpleggGamer[] getGamers10() {
+   public SpleggGamer[] getStandings() {
       return this.gamers;
    }
 
@@ -82,29 +82,29 @@ public class SpleggGame extends AbstractGame implements GameEventHandler {
       this.gamers = gamers3;
    }
 
-   public Map<UUID, Egg> u() {
-      return this.g;
+   public Map<UUID, Egg> getActiveEggs() {
+      return this.activeEggs;
    }
 
-   public int v() {
-      return this.c;
+   public int getTimeLeft() {
+      return this.timeLeft;
    }
 
-   public void a(int index) {
-      this.c = index;
+   public void setTimeLeft(int index) {
+      this.timeLeft = index;
    }
 
    @Override
    public DefaultGamerSet<SpleggGamer> getGamers() {
-      return this.gamers2;
+      return this.gamerSet;
    }
 
    @Override
    public String getVariable(String text) {
       if (text.equals("time_left")) {
-         return Strings.a(this.c);
+         return Strings.formatDuration(this.timeLeft);
       } else {
-         return text.equals("alive") ? String.valueOf(this.gamers2.a()) : super.getVariable(text);
+         return text.equals("alive") ? String.valueOf(this.gamerSet.getAliveCount()) : super.getVariable(text);
       }
    }
 
@@ -118,35 +118,35 @@ public class SpleggGame extends AbstractGame implements GameEventHandler {
       };
    }
 
-   public void w() {
-      if (this.gamers2.a() <= 1) {
-         this.x();
+   public void checkWinCondition() {
+      if (this.gamerSet.getAliveCount() <= 1) {
+         this.finishGame();
       }
    }
 
-   public void x() {
-      Arrays.sort(this.gamers, Comparator.comparingInt(SpleggGamer::o).reversed());
-      Context context = Contexts.a(this.manager, this.gamers);
+   public void finishGame() {
+      Arrays.sort(this.gamers, Comparator.comparingInt(SpleggGamer::getPlacementScore).reversed());
+      Context context = Contexts.withPodium(this.manager, this.gamers);
 
-      for (SpleggGamer spleggGamer : this.gamers2) {
+      for (SpleggGamer spleggGamer : this.gamerSet) {
          spleggGamer.sendMessages(this.getMessages().getEndingTop(), context);
-         spleggGamer.a(this.getMessages().getSidebarPlaying(), spleggGamer);
-         if (!spleggGamer.getSpectatorOptions().g()) {
-            if (this.c <= 0) {
-               spleggGamer.b(1);
+         spleggGamer.updateSidebar(this.getMessages().getSidebarPlaying(), spleggGamer);
+         if (!spleggGamer.getSpectatorOptions().isExternal()) {
+            if (this.timeLeft <= 0) {
+               spleggGamer.setLoses(1);
                spleggGamer.sendTitle(this.getMessages().getTitleDraw(), this.getMessages().getSubtitleDraw(), 0, 80, 0);
-               spleggGamer.b(this.r().getLosers());
+               spleggGamer.setRewardCommands(this.getRewards().getLosers());
             } else if (this.gamers[0] == spleggGamer) {
-               spleggGamer.a(1);
+               spleggGamer.setWins(1);
                spleggGamer.sendTitle(this.getMessages().getTitleWon(), "", 0, 80, 0);
-               if (this.r().isEnabled()) {
-                  spleggGamer.b(this.r().getWinner());
+               if (this.getRewards().isEnabled()) {
+                  spleggGamer.setRewardCommands(this.getRewards().getWinner());
                }
             } else {
-               spleggGamer.b(1);
+               spleggGamer.setLoses(1);
                spleggGamer.sendTitle(this.getMessages().getTitleLost(), "", 0, 80, 0);
-               if (this.r().isEnabled()) {
-                  spleggGamer.b(this.r().getLosers());
+               if (this.getRewards().isEnabled()) {
+                  spleggGamer.setRewardCommands(this.getRewards().getLosers());
                }
             }
          }

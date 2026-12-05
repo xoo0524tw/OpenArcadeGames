@@ -16,18 +16,18 @@ public class TrampolinoSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "Trampolino");
    }
 
-   public TrampolinoMap i() {
+   public TrampolinoMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new TrampolinoSetPlayerSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesTrampolino(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesTrampolino(this.map);
+      super.finish();
    }
 }

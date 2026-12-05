@@ -46,9 +46,9 @@ public class AddLeaderboardToggleCommand implements CommandExecutor {
       LeaderboardToggleSettings leaderboardToggleSettings = new LeaderboardToggleSettings();
       leaderboardToggleSettings.setLocation(location);
       leaderboardToggleSettings.getLeaderboardIds().addAll(Arrays.asList(text2.split(",")));
-      this.engine.getDisplayManager().a(text3, leaderboardToggleSettings);
+      this.engine.getDisplayManager().addLeaderboardToggle(text3, leaderboardToggleSettings);
       this.engine.getDatabaseManager().getTogglersData().put(text3, leaderboardToggleSettings);
-      this.engine.getDatabaseManager().f();
+      this.engine.getDatabaseManager().saveConfig();
       player.sendMessage("§aToggler added!");
    }
 }

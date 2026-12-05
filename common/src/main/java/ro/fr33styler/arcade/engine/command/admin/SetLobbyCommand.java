@@ -24,7 +24,7 @@ public class SetLobbyCommand extends BaseCommandExecutor {
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       Player player = (Player)sender;
       this.engine.getDatabaseManager().setLobby(player.getLocation());
-      this.engine.getDatabaseManager().f();
+      this.engine.getDatabaseManager().saveConfig();
       player.sendMessage("§aThe lobby has been set!");
    }
 }

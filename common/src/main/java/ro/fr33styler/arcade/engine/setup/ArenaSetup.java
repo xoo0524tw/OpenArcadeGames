@@ -20,18 +20,18 @@ import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class ArenaSetup {
    protected final DefaultUser user;
-   private final String e;
+   private final String title;
    protected SetupStep setupStep;
-   private int f;
-   private ItemStack[] g;
-   private ItemStack h;
+   private int cancelCountdown;
+   private ItemStack[] savedInventoryContents;
+   private ItemStack savedOffHandItem;
    private final PlayerHotbar hotbar;
-   private final Deque<SetupStep> j = new ArrayDeque<>();
-   private final Deque<SetupStep> k = new ArrayDeque<>();
+   private final Deque<SetupStep> redoStack = new ArrayDeque<>();
+   private final Deque<SetupStep> undoStack = new ArrayDeque<>();
 
    protected ArenaSetup(DefaultUser user2, String text) {
       this.user = user2;
-      this.e = text;
+      this.title = text;
       this.hotbar = new PlayerHotbar(user2.toPlayer());
    }
 
@@ -47,53 +47,53 @@ public class ArenaSetup {
       return this.setupStep;
    }
 
-   public void a(SetupStep setupStep2) {
+   public void advanceStep(SetupStep setupStep2) {
       if (setupStep2 == null) {
-         this.f();
+         this.finish();
       } else {
-         this.i();
-         this.k.addLast(this.setupStep);
+         this.clearRedoHistory();
+         this.undoStack.addLast(this.setupStep);
          this.setupStep = setupStep2;
-         this.e();
+         this.refreshStep();
       }
    }
 
-   public void d() {
+   public void start() {
       Player player = this.user.toPlayer();
-      this.g = player.getInventory().getContents();
-      this.h = VersionAdapters.get().getOffHandItem(this.user.getEngine().getPlatform(), player);
+      this.savedInventoryContents = player.getInventory().getContents();
+      this.savedOffHandItem = VersionAdapters.get().getOffHandItem(this.user.getEngine().getPlatform(), player);
       player.getInventory().clear();
-      this.e();
+      this.refreshStep();
    }
 
-   public void e() {
-      this.a(this.hotbar);
-      this.a((Runnable)this.setupStep::c);
+   public void refreshStep() {
+      this.rebuildHotbar(this.hotbar);
+      this.sendPanel((Runnable)this.setupStep::sendInstructions);
    }
 
-   public void f() {
-      this.a((Runnable)() -> this.user.sendMessage("§cThe setup has been finalized!"));
-      this.h();
+   public void finish() {
+      this.sendPanel((Runnable)() -> this.user.sendMessage("§cThe setup has been finalized!"));
+      this.cleanup();
    }
 
-   public int g() {
-      return this.f;
+   public int getCancelCountdown() {
+      return this.cancelCountdown;
    }
 
-   public void a(int index) {
-      this.f = index;
+   public void setCancelCountdown(int index) {
+      this.cancelCountdown = index;
    }
 
-   public void h() {
-      this.user.toPlayer().getInventory().setContents(this.g);
-      VersionAdapters.get().setOffHandItem(this.user.getEngine().getPlatform(), this.user.toPlayer(), this.h);
-      this.user.a((ro.fr33styler.arcade.engine.setup.ArenaSetup)null);
+   public void cleanup() {
+      this.user.toPlayer().getInventory().setContents(this.savedInventoryContents);
+      VersionAdapters.get().setOffHandItem(this.user.getEngine().getPlatform(), this.user.toPlayer(), this.savedOffHandItem);
+      this.user.setArenaSetup((ro.fr33styler.arcade.engine.setup.ArenaSetup)null);
       if (!VersionAdapters.get().isLatestVariant()) {
          this.user.toPlayer().updateInventory();
       }
    }
 
-   public void a(Block block, Player player, Action action) {
+   public void handleSelection(Block block, Player player, Action action) {
       if (block == null) {
          block = player.getLocation().getBlock();
       }
@@ -101,92 +101,92 @@ public class ArenaSetup {
       int index = block.getX();
       int index2 = block.getY();
       int index3 = block.getZ();
-      if (EngineUtils.a(action)) {
-         this.user.a(block);
+      if (EngineUtils.isLeftClick(action)) {
+         this.user.setSelectionPos1(block);
          player.sendMessage("§eFirst position set. §8(§b" + index + ", " + index2 + ", " + index3 + "§8)");
-      } else if (EngineUtils.b(action)) {
-         this.user.b(block);
+      } else if (EngineUtils.isRightClick(action)) {
+         this.user.setSelectionPos2(block);
          player.sendMessage("§eSecond position set. §8(§b" + index + ", " + index2 + ", " + index3 + "§8)");
       }
    }
 
-   private void a(PlayerHotbar playerHotbar) {
-      playerHotbar.a();
-      this.j();
-      this.k();
-      this.l();
-      this.m();
-      this.n();
+   private void rebuildHotbar(PlayerHotbar playerHotbar) {
+      playerHotbar.clear();
+      this.applyClickStepItems();
+      this.addCenterTool();
+      this.addPreviousStepButton();
+      this.addNextStepButton();
+      this.addCancelButton();
    }
 
-   private void i() {
-      while (!this.j.isEmpty() && this.j.removeLast() instanceof RepeatableSetupStep var1) {
-         var1.b();
+   private void clearRedoHistory() {
+      while (!this.redoStack.isEmpty() && this.redoStack.removeLast() instanceof RepeatableSetupStep var1) {
+         var1.onUndo();
       }
    }
 
-   private void j() {
+   private void applyClickStepItems() {
       if (this.setupStep instanceof ClickSetupStep var1) {
-         var1.a();
+         var1.configureHotbar();
       }
    }
 
-   private void b(SetupStep setupStep2) {
+   private void undoStepIfRepeatable(SetupStep setupStep2) {
       if (setupStep2 instanceof RepeatableSetupStep var2) {
-         var2.b();
-         this.i();
+         var2.onUndo();
+         this.clearRedoHistory();
       }
    }
 
-   public void a(Runnable runnable) {
+   public void sendPanel(Runnable runnable) {
       Player player = this.user.toPlayer();
-      Players.a(player);
-      player.sendMessage("§a" + Strings.a);
-      player.sendMessage("      §b§l" + this.e);
+      Players.clearChat(player);
+      player.sendMessage("§a" + Strings.SEPARATOR_LINE);
+      player.sendMessage("      §b§l" + this.title);
       player.sendMessage("");
       runnable.run();
-      player.sendMessage("§a" + Strings.a);
+      player.sendMessage("§a" + Strings.SEPARATOR_LINE);
       VersionAdapters.get().playSound(player, ArcadeSound.PLAYER_LEVELUP, 1.0F, 1.0F);
    }
 
-   private void k() {
-      this.hotbar.a(4, () -> {
+   private void addCenterTool() {
+      this.hotbar.setSlot(4, () -> {
          Player player = this.user.toPlayer();
          Location location = player.getLocation();
-         location.setYaw(EngineUtils.a(location.getYaw()));
+         location.setYaw(EngineUtils.snapYaw(location.getYaw()));
          location.setPitch(0.0F);
          player.teleport(location);
       }, new ItemBuilder(ArcadeMaterial.BLUE_DYE).setDisplayName("§9§lCenter position!").build());
    }
 
-   private void l() {
-      if (!this.k.isEmpty()) {
-         this.hotbar.a(6, () -> {
-            this.j.addLast(this.setupStep);
-            this.setupStep = this.k.removeLast();
-            this.b(this.setupStep);
-            this.e();
+   private void addPreviousStepButton() {
+      if (!this.undoStack.isEmpty()) {
+         this.hotbar.setSlot(6, () -> {
+            this.redoStack.addLast(this.setupStep);
+            this.setupStep = this.undoStack.removeLast();
+            this.undoStepIfRepeatable(this.setupStep);
+            this.refreshStep();
          }, new ItemBuilder(ArcadeMaterial.PLAYER_HEAD).setArrowSkullTexture(this.user.getEngine().getPlatform(), false).setDisplayName("§e§l⇦ Previous step").build());
       }
    }
 
-   private void m() {
-      if (!this.j.isEmpty()) {
-         this.hotbar.a(7, () -> {
-            this.k.addLast(this.setupStep);
-            this.setupStep = this.j.removeLast();
-            this.e();
+   private void addNextStepButton() {
+      if (!this.redoStack.isEmpty()) {
+         this.hotbar.setSlot(7, () -> {
+            this.undoStack.addLast(this.setupStep);
+            this.setupStep = this.redoStack.removeLast();
+            this.refreshStep();
          }, new ItemBuilder(ArcadeMaterial.PLAYER_HEAD).setArrowSkullTexture(this.user.getEngine().getPlatform(), true).setDisplayName("§e§lNext step ⇨").build());
       }
    }
 
-   private void n() {
-      this.hotbar.a(8, () -> {
-         if (this.f > 0) {
-            this.h();
+   private void addCancelButton() {
+      this.hotbar.setSlot(8, () -> {
+         if (this.cancelCountdown > 0) {
+            this.cleanup();
             this.user.sendMessage("§cThe setup has been cancelled!");
          } else {
-            this.f = 3;
+            this.cancelCountdown = 3;
             this.user.sendMessage("§aAre you sure that you want to cancel? Right-click again to confirm!");
          }
       }, new ItemBuilder(ArcadeMaterial.RED_BED).setDisplayName("§c§lCancel setup").build());

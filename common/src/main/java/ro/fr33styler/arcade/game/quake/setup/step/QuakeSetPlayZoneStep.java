@@ -17,29 +17,29 @@ public class QuakeSetPlayZoneStep implements ClickSetupStep {
         this.quakeSetup = quakeSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.quakeSetup.getUser();
         defaultUser.sendMessage("§e  Make a selection using the selection tool, then");
         defaultUser.sendMessage("§e  click the lime dye to set the play zone. If you");
         defaultUser.sendMessage("§e  can't click a block, your feet will be used.");
     }
 
-    public boolean d() {
+    public boolean usesSelectionTool() {
         return true;
     }
 
-    public void a() {
+    public void configureHotbar() {
         DefaultUser defaultUser = this.quakeSetup.getUser();
-        this.quakeSetup.getHotbar().a(0, () -> {
+        this.quakeSetup.getHotbar().setSlot(0, () -> {
         }, new ItemBuilder(Material.DIAMOND_SWORD).setDisplayName("§a§lSelection Tool").build());
-        this.quakeSetup.getHotbar().a(1, () -> {
-            Block block = defaultUser.k();
-            Block block2 = defaultUser.l();
+        this.quakeSetup.getHotbar().setSlot(1, () -> {
+            Block block = defaultUser.getSelectionPos1();
+            Block block2 = defaultUser.getSelectionPos2();
             if (block != null && block2 != null && block.getWorld() == block2.getWorld()) {
-                defaultUser.a((org.bukkit.block.Block) null);
-                defaultUser.b((org.bukkit.block.Block) null);
-                this.quakeSetup.getMap37().setPlayZone(new Cuboid(block, block2));
-                this.quakeSetup.a(new QuakeSetSpectatorSpawnStep(this.quakeSetup));
+                defaultUser.setSelectionPos1((org.bukkit.block.Block) null);
+                defaultUser.setSelectionPos2((org.bukkit.block.Block) null);
+                this.quakeSetup.getMap().setPlayZone(new Cuboid(block, block2));
+                this.quakeSetup.advanceStep(new QuakeSetSpectatorSpawnStep(this.quakeSetup));
             } else {
                 defaultUser.sendMessage("§cMust make a selection!");
             }

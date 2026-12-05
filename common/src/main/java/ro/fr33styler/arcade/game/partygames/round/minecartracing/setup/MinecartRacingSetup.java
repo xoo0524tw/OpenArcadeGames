@@ -16,18 +16,18 @@ public class MinecartRacingSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "Minecart Racing");
    }
 
-   public MinecartRacingMap i() {
+   public MinecartRacingMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new MinecartRacingSetBreakZoneStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesMinecartRacing(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesMinecartRacing(this.map);
+      super.finish();
    }
 }

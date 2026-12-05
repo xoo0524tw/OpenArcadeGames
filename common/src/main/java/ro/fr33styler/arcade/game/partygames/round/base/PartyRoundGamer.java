@@ -3,21 +3,21 @@ package ro.fr33styler.arcade.game.partygames.round.base;
 import ro.fr33styler.arcade.game.partygames.player.PartyGamesGamer;
 
 public class PartyRoundGamer {
-   private int a;
+   private int score;
 
-   public int a() {
-      return this.a;
+   public int getScore() {
+      return this.score;
    }
 
-   public void a(int index) {
-      this.a = index;
+   public void setScore(int index) {
+      this.score = index;
    }
 
-   public void a(PartyGamesGamer partyGamesGamer) {
-      if (!partyGamesGamer.f()) {
+   public void awardSurvivalPoints(PartyGamesGamer partyGamesGamer) {
+      if (!partyGamesGamer.isSpectator()) {
          for (PartyGamesGamer partyGamesGamer2 : partyGamesGamer.getGame().getGamers()) {
-            if (partyGamesGamer != partyGamesGamer2 && !partyGamesGamer2.f()) {
-               partyGamesGamer2.getGamer().a(partyGamesGamer2.getGamer().a() + 1);
+            if (partyGamesGamer != partyGamesGamer2 && !partyGamesGamer2.isSpectator()) {
+               partyGamesGamer2.getGamer().setScore(partyGamesGamer2.getGamer().getScore() + 1);
             }
          }
       }

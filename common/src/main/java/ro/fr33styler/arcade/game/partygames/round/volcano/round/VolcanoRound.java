@@ -29,83 +29,83 @@ public class VolcanoRound extends PartyRound {
       super(partyGamesGame);
    }
 
-   public List<Block> getList17() {
+   public List<Block> getIntactFloorBlocks() {
       return this.list;
    }
 
-   public Map<Block, Integer> getMap31() {
+   public Map<Block, Integer> getFallingFloorBlocks() {
       return this.map;
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getVolcanoName();
    }
 
    @Override
-   protected List<Text> e() {
+   protected List<Text> getSidebarLines() {
       return this.game.getMessages().getVolcanoSidebar();
    }
 
-   public VolcanoMap b() {
+   public VolcanoMap getRoundMap() {
       return this.game.getMap().getPartyGamesVolcano();
    }
 
    @Override
-   public PartyRoundGamer c() {
+   public PartyRoundGamer createRoundGamer() {
       return new PartyRoundGamer();
    }
 
    @Override
-   public void f() {
+   public void prepareRound() {
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
          } else {
-            partyGamesGamer.a(this.b().getSpawn());
+            partyGamesGamer.teleport(this.getRoundMap().getSpawn());
          }
 
-         partyGamesGamer.setGamer(this.c());
+         partyGamesGamer.setGamer(this.createRoundGamer());
          partyGamesGamer.sendMessages(this.game.getMessages().getVolcanoStart(), this.game);
       }
 
-      this.b().getFloorZone().a(block -> {
+      this.getRoundMap().getFloorZone().forEachBlock(block -> {
          if (!block.isEmpty()) {
             this.list.add(block);
             this.map.put(block, -1);
          }
       });
       Collections.shuffle(this.list);
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
+   public void startRound() {
+      super.startRound();
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (!partyGamesGamer.f()) {
+         if (!partyGamesGamer.isSpectator()) {
             Block block = partyGamesGamer.toPlayer().getLocation().getBlock().getRelative(BlockFace.DOWN);
-            if (this.b().getFloorZone().a(block) && this.list.remove(block)) {
+            if (this.getRoundMap().getFloorZone().contains(block) && this.list.remove(block)) {
                this.map.put(block, 13);
             }
          }
       }
 
-      if (this.game.getGamers().a() <= 1) {
-         this.h();
+      if (this.game.getGamers().getAliveCount() <= 1) {
+         this.finishRound();
       }
    }
 
    @Override
-   public void h() {
-      super.h();
+   public void finishRound() {
+      super.finishRound();
       this.list.clear();
       this.map.clear();
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 10L == 0L) {
          Iterator iterator = this.map.entrySet().iterator();
 
@@ -136,14 +136,14 @@ public class VolcanoRound extends PartyRound {
       }
 
       if (longVal % 20L == 0L) {
-         this.j();
+         this.sortStandings();
 
          for (int index2 = 0; index2 < Math.min(this.list.size(), this.game.getSettings().getVolcanoBlocksPerSecond()); index2++) {
             this.map.put(this.list.remove(0), 13);
          }
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 
    @Override

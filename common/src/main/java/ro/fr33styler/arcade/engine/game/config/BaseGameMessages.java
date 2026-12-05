@@ -11,113 +11,113 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public abstract class BaseGameMessages implements Configuration {
    @Setting("game-start-countdown")
-   private Text gameStartCountdown = TextParser.a("&eThe game starts in &c%countdown_formatted%&e seconds.");
+   private Text gameStartCountdown = TextParser.parse("&eThe game starts in &c%countdown_formatted%&e seconds.");
    @Setting("game-start-actionbar")
-   public Text gameStartActionbar = TextParser.a("%countdown_formatted%");
+   public Text gameStartActionbar = TextParser.parse("%countdown_formatted%");
    @Setting("game-start-cancelled")
-   private String gameStartCancelled = Strings.a("&cWe don't have enough players! Start cancelled.");
+   private String gameStartCancelled = Strings.colorize("&cWe don't have enough players! Start cancelled.");
    @Setting("game-player-prefix")
-   private String gamePlayerPrefix = Strings.a("");
+   private String gamePlayerPrefix = Strings.colorize("");
    @Setting("game-phase-waiting")
-   private String gamePhaseWaiting = Strings.a("WAITING");
+   private String gamePhaseWaiting = Strings.colorize("WAITING");
    @Setting("game-phase-playing")
-   private String gamePhasePlaying = Strings.a("PLAYING");
+   private String gamePhasePlaying = Strings.colorize("PLAYING");
    @Setting("game-phase-ending")
-   private String gamePhaseEnding = Strings.a("ENDING");
+   private String gamePhaseEnding = Strings.colorize("ENDING");
    @Setting("game-phase-resetting")
-   private String gamePhaseResetting = Strings.a("RESETTING");
+   private String gamePhaseResetting = Strings.colorize("RESETTING");
    @Setting("game-broadcast-join")
-   private Text gameBroadcastJoin = TextParser.a("&7%player%&e has joined. (&b%players%&e/&b%max_players%&e)");
+   private Text gameBroadcastJoin = TextParser.parse("&7%player%&e has joined. (&b%players%&e/&b%max_players%&e)");
    @Setting("game-broadcast-leave")
-   private Text gameBroadcastLeave = TextParser.a("&7%player%&e has quit.");
+   private Text gameBroadcastLeave = TextParser.parse("&7%player%&e has quit.");
    @Setting("auto-join-send-to-server")
-   private Text autoJoinSendToServer = TextParser.a("&aSending you to %id%@%server_name%");
+   private Text autoJoinSendToServer = TextParser.parse("&aSending you to %id%@%server_name%");
    @Setting("map-selector-no-permission")
-   private String mapSelectorNoPermission = Strings.a("&cYou do not have permission to view the map selector!");
+   private String mapSelectorNoPermission = Strings.colorize("&cYou do not have permission to view the map selector!");
    @Setting("join-arenas-name")
-   private String joinArenasName = Strings.a("Arenas");
+   private String joinArenasName = Strings.colorize("Arenas");
    @Setting("join-arenas-page-name")
-   private Text joinArenasPageName = TextParser.a("Arenas (Page %page%)");
+   private Text joinArenasPageName = TextParser.parse("Arenas (Page %page%)");
    @Setting("join-arenas-change-page-name")
-   private Text joinArenasChangePageName = TextParser.a("Arenas (Page %page%)");
+   private Text joinArenasChangePageName = TextParser.parse("Arenas (Page %page%)");
    @Setting("join-arenas-go-back")
-   private String joinArenasGoBack = Strings.a("&aGo back");
+   private String joinArenasGoBack = Strings.colorize("&aGo back");
    @Setting("join-arenas-arena-name")
-   private Text joinArenasArenaName = TextParser.a("&a%name%");
+   private Text joinArenasArenaName = TextParser.parse("&a%name%");
    @Setting("join-arenas-arena-lore")
-   private List<Text> joinArenasArenaLore = TextParser.a(new String[]{"&8%mode%", " ", "&e%players%&7/&e%maximum%", "&aClick to join!"});
+   private List<Text> joinArenasArenaLore = TextParser.parseAll(new String[]{"&8%mode%", " ", "&e%players%&7/&e%maximum%", "&aClick to join!"});
    @Setting("spectator-teleporter-name")
-   private String spectatorTeleporterName = Strings.a("Teleporter");
+   private String spectatorTeleporterName = Strings.colorize("Teleporter");
    @Setting("spectator-teleporter-page-name")
-   private Text spectatorTeleporterPageName = TextParser.a("Teleporter (Page %page%)");
+   private Text spectatorTeleporterPageName = TextParser.parse("Teleporter (Page %page%)");
    @Setting("spectator-teleporter-change-page-name")
-   private Text spectatorTeleporterChangePageName = TextParser.a("Teleporter (Page %page%)");
+   private Text spectatorTeleporterChangePageName = TextParser.parse("Teleporter (Page %page%)");
    @Setting("spectator-target-name")
-   private Text spectatorTargetName = TextParser.a("&7%player%");
+   private Text spectatorTargetName = TextParser.parse("&7%player%");
    @Setting("spectator-target-lore")
-   protected List<Text> spectatorTargetLore = new ArrayList<>(List.of(TextParser.a("&7Left-click to spectate")));
+   protected List<Text> spectatorTargetLore = new ArrayList<>(List.of(TextParser.parse("&7Left-click to spectate")));
    @Setting("spectator-target")
-   private Text spectatorTarget = TextParser.a("Target: &a&l%player% &aLEFT CLICK for menu  &cSNEAK to exit");
+   private Text spectatorTarget = TextParser.parse("Target: &a&l%player% &aLEFT CLICK for menu  &cSNEAK to exit");
    @Setting("spectator-target-first-person")
-   private Text spectatorTargetFirstPerson = TextParser.a("Target: &a&l%player% &fDistance: &a&l%distance%");
+   private Text spectatorTargetFirstPerson = TextParser.parse("Target: &a&l%player% &fDistance: &a&l%distance%");
    @Setting("spectator-spectate-exit-title")
-   private String spectatorSpectateExitTitle = Strings.a("&eExiting Spectator mode");
+   private String spectatorSpectateExitTitle = Strings.colorize("&eExiting Spectator mode");
    @Setting("spectator-spectate-title")
-   private Text spectatorSpectateTitle = TextParser.a("&aSpectating &b%player%");
+   private Text spectatorSpectateTitle = TextParser.parse("&aSpectating &b%player%");
    @Setting("spectator-spectate-subtitle")
-   private Text spectatorSpectateSubtitle = TextParser.a("&aLEFT CLICK for menu  &cSNEAK to exit");
+   private Text spectatorSpectateSubtitle = TextParser.parse("&aLEFT CLICK for menu  &cSNEAK to exit");
    @Setting("statistics-not-found")
-   private String statisticsNotFound = Strings.a("&cPlayer statistics not found!");
+   private String statisticsNotFound = Strings.colorize("&cPlayer statistics not found!");
    @Setting("statistics-view")
-   protected List<Text> statisticsView = TextParser.a(
+   protected List<Text> statisticsView = TextParser.parseAll(
       new String[]{"  ", "   &l%display_name% Statistics", "  ", " Wins&a: %wins%", " Loses&a: %loses%", " Played&a: %played%", " "}
    );
    @Setting("join-already-in-game")
-   private String joinAlreadyInGame = Strings.a("&cYou're already in a game!");
+   private String joinAlreadyInGame = Strings.colorize("&cYou're already in a game!");
    @Setting("join-game-is-private")
-   private String joinGameIsPrivate = Strings.a("&cThis game is private!");
+   private String joinGameIsPrivate = Strings.colorize("&cThis game is private!");
    @Setting("join-is-full")
-   private String joinIsFull = Strings.a("&cThe game is full!");
+   private String joinIsFull = Strings.colorize("&cThe game is full!");
    @Setting("join-is-started")
-   private String joinIsStarted = Strings.a("&cThe game is already started!");
+   private String joinIsStarted = Strings.colorize("&cThe game is already started!");
    @Setting("join-is-not-started")
-   private String joinIsNotStarted = Strings.a("&cThe game must be started!");
+   private String joinIsNotStarted = Strings.colorize("&cThe game must be started!");
    @Setting("join-not-found")
-   private String joinNotFound = Strings.a("&cGame not found!");
+   private String joinNotFound = Strings.colorize("&cGame not found!");
    @Setting("join-gui-name")
-   private Text joinGuiName = TextParser.a("Play %display_name%");
+   private Text joinGuiName = TextParser.parse("Play %display_name%");
    @Setting("join-gui-quick-join-name")
-   private Text joinGuiQuickJoinName = TextParser.a("&a%display_name%");
+   private Text joinGuiQuickJoinName = TextParser.parse("&a%display_name%");
    @Setting("join-gui-quick-join-lore")
-   private List<Text> joinGuiQuickJoinLore = TextParser.a(new String[]{"&7Play a game of %display_name%.", " ", "&eClick to play!"});
+   private List<Text> joinGuiQuickJoinLore = TextParser.parseAll(new String[]{"&7Play a game of %display_name%.", " ", "&eClick to play!"});
    @Setting("join-gui-map-selector-name")
-   private Text joinGuiMapSelectorName = TextParser.a("&aMap Selector (%display_name%)");
+   private Text joinGuiMapSelectorName = TextParser.parse("&aMap Selector (%display_name%)");
    @Setting("join-gui-map-selector-lore")
-   private List<Text> joinGuiMapSelectorLore = TextParser.a(new String[]{"&7Pick which map you want to play from", "&7a list of available games.", " ", "&eClick to browse!"});
+   private List<Text> joinGuiMapSelectorLore = TextParser.parseAll(new String[]{"&7Pick which map you want to play from", "&7a list of available games.", " ", "&eClick to browse!"});
    @Setting("join-gui-close")
-   private String joinGuiClose = Strings.a("&cClose");
+   private String joinGuiClose = Strings.colorize("&cClose");
    @Setting("join-gui-rejoin-name")
-   private String joinGuiRejoinName = Strings.a("&cClick here to rejoin!");
+   private String joinGuiRejoinName = Strings.colorize("&cClick here to rejoin!");
    @Setting("join-gui-rejoin-lore")
-   private List<String> joinGuiRejoinLore = Strings.a(new String[]{"&7Click here to rejoin your game if", "&7you have been disconnected from it."});
+   private List<String> joinGuiRejoinLore = Strings.colorizeLines(new String[]{"&7Click here to rejoin your game if", "&7you have been disconnected from it."});
    @Setting("item-settings")
-   private String itemSettings = Strings.a("&a&lTeleporter &7(Right Click)");
+   private String itemSettings = Strings.colorize("&a&lTeleporter &7(Right Click)");
    @Setting("item-spectator-settings")
-   private String itemSpectatorSettings = Strings.a("&b&lSpectator Settings &7(Right Click)");
+   private String itemSpectatorSettings = Strings.colorize("&b&lSpectator Settings &7(Right Click)");
    @Setting("item-play-again")
-   private String itemPlayAgain = Strings.a("&b&lPlay Again &7(Right Click)");
+   private String itemPlayAgain = Strings.colorize("&b&lPlay Again &7(Right Click)");
    @Setting("item-leave")
-   private String itemLeave = Strings.a("&c&lReturn to Lobby &7(Right Click)");
+   private String itemLeave = Strings.colorize("&c&lReturn to Lobby &7(Right Click)");
    @Setting("rejoin")
-   private String rejoin = Strings.a("&cNo game to rejoin. This usually happens when the last game you played has already ended and is nothing to worry about.");
+   private String rejoin = Strings.colorize("&cNo game to rejoin. This usually happens when the last game you played has already ended and is nothing to worry about.");
    @Setting("chat-in-game")
-   protected Text chatInGame = TextParser.a("&7%player%&f: %message%");
+   protected Text chatInGame = TextParser.parse("&7%player%&f: %message%");
    @Setting("chat-in-game-spectator")
-   private Text chatInGameSpectator = TextParser.a("&6[SPECTATOR] &7%player%&f: %message%");
+   private Text chatInGameSpectator = TextParser.parse("&6[SPECTATOR] &7%player%&f: %message%");
    @Setting("sidebar-waiting-title")
-   private Text sidebarWaitingTitle = TextParser.a("&e&l%display_name%");
+   private Text sidebarWaitingTitle = TextParser.parse("&e&l%display_name%");
    @Setting("sidebar-waiting")
-   protected List<Text> sidebarWaiting = TextParser.a(
+   protected List<Text> sidebarWaiting = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year% &8%id%",
          " ",
@@ -132,11 +132,11 @@ public abstract class BaseGameMessages implements Configuration {
       }
    );
    @Setting("npc")
-   private List<Text> npc = TextParser.a(new String[]{"&e&lCLICK TO PLAY", "&b%display_name%", "&e&l%players% Players"});
+   private List<Text> npc = TextParser.parseAll(new String[]{"&e&lCLICK TO PLAY", "&b%display_name%", "&e&l%players% Players"});
    @Setting("join-signs")
-   private List<Text> joinSigns = TextParser.a(new String[]{"&2&l%display_name%", "%name%", "&5• &f&l%phase% &5•", "&c»&e&l%players%/%maximum%&c«"});
+   private List<Text> joinSigns = TextParser.parseAll(new String[]{"&2&l%display_name%", "%name%", "&5• &f&l%phase% &5•", "&c»&e&l%players%/%maximum%&c«"});
    @Setting("quick-join-signs")
-   private List<Text> quickJoinSigns = TextParser.a(new String[]{"&2&l%display_name%", "Quick Join", "&e&l%players% Players"});
+   private List<Text> quickJoinSigns = TextParser.parseAll(new String[]{"&2&l%display_name%", "Quick Join", "&e&l%players% Players"});
 
    public abstract String getDisplayName();
 

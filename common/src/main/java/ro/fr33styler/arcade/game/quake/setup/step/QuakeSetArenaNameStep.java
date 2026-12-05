@@ -10,12 +10,12 @@ public class QuakeSetArenaNameStep implements ChatSetupStep {
       this.quakeSetup = quakeSetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.quakeSetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
-      this.quakeSetup.getMap37().setName(text);
-      this.quakeSetup.a(new QuakeSetLobbySpawnStep(this.quakeSetup));
+   public void onChatInput(String text) {
+      this.quakeSetup.getMap().setName(text);
+      this.quakeSetup.advanceStep(new QuakeSetLobbySpawnStep(this.quakeSetup));
    }
 }

@@ -10,66 +10,66 @@ import ro.fr33styler.arcade.game.miniwalls.team.MiniWallsTeamMember;
 import java.util.UUID;
 
 public class MiniWallsStatistics extends BaseGameStatistics {
-   private int b;
-   private int c;
-   private int d;
-   private int e;
-   private int f;
-   private int g;
+   private int deaths;
+   private int kills;
+   private int finalKills;
+   private int arrowsShot;
+   private int withersKilled;
+   private int witherDamage;
 
    public MiniWallsStatistics(MiniWallsManager miniWallsManager, UUID uuid, String text) {
       super(miniWallsManager, uuid, text);
    }
 
-   public int d() {
-      return this.b;
+   public int getDeaths() {
+      return this.deaths;
    }
 
-   public void e(int index) {
-      this.b = index;
+   public void setDeaths(int index) {
+      this.deaths = index;
    }
 
-   public int e() {
-      return this.c;
+   public int getKills() {
+      return this.kills;
    }
 
-   public void f(int index) {
-      this.c = index;
+   public void setKills(int index) {
+      this.kills = index;
    }
 
-   public int f() {
-      return this.d;
+   public int getFinalKills() {
+      return this.finalKills;
    }
 
-   public void g(int index) {
-      this.d = index;
+   public void setFinalKills(int index) {
+      this.finalKills = index;
    }
 
-   public int g() {
-      return this.e;
+   public int getArrowsShot() {
+      return this.arrowsShot;
    }
 
-   public void h(int index) {
-      this.e = index;
+   public void setArrowsShot(int index) {
+      this.arrowsShot = index;
    }
 
-   public int h() {
-      return this.f;
+   public int getWithersKilled() {
+      return this.withersKilled;
    }
 
-   public void i(int index) {
-      this.f = index;
+   public void setWithersKilled(int index) {
+      this.withersKilled = index;
    }
 
-   public int i() {
-      return this.g;
+   public int getWitherDamage() {
+      return this.witherDamage;
    }
 
-   public void j(int index) {
-      this.g = index;
+   public void setWitherDamage(int index) {
+      this.witherDamage = index;
    }
 
-   private MiniWallsTeamContext j() {
+   private MiniWallsTeamContext getCurrentTeamContext() {
       DefaultUser defaultUser = (DefaultUser)this.manager.getEngine().getUsers().a(this.getUUID());
       if (defaultUser == null) {
          return null;
@@ -79,56 +79,56 @@ public class MiniWallsStatistics extends BaseGameStatistics {
    }
 
    @Override
-   public String a(String text) {
+   public String resolvePlaceholder(String text) {
       return switch (text) {
          case "team" -> {
-            MiniWallsTeamContext miniWallsTeamContext = this.j();
+            MiniWallsTeamContext miniWallsTeamContext = this.getCurrentTeamContext();
             yield miniWallsTeamContext == null ? "" : miniWallsTeamContext.getDisplayName();
          }
          case "team_color" -> {
-            MiniWallsTeamContext miniWallsTeamContext2 = this.j();
+            MiniWallsTeamContext miniWallsTeamContext2 = this.getCurrentTeamContext();
             yield miniWallsTeamContext2 == null ? "" : miniWallsTeamContext2.getChatColor().toString();
          }
-         case "stats_kills" -> String.valueOf(this.c);
-         case "stats_final_kills" -> String.valueOf(this.d);
-         case "stats_deaths" -> String.valueOf(this.b);
-         case "stats_arrows_shot" -> String.valueOf(this.e);
-         case "stats_withers_killed" -> String.valueOf(this.f);
-         case "stats_withers_damage" -> String.valueOf(this.g);
-         default -> super.a(text);
+         case "stats_kills" -> String.valueOf(this.kills);
+         case "stats_final_kills" -> String.valueOf(this.finalKills);
+         case "stats_deaths" -> String.valueOf(this.deaths);
+         case "stats_arrows_shot" -> String.valueOf(this.arrowsShot);
+         case "stats_withers_killed" -> String.valueOf(this.withersKilled);
+         case "stats_withers_damage" -> String.valueOf(this.witherDamage);
+         default -> super.resolvePlaceholder(text);
       };
    }
 
    @Override
    public String getVariable(String text) {
       return switch (text) {
-         case "kills" -> String.valueOf(this.c);
-         case "final_kills" -> String.valueOf(this.d);
-         case "deaths" -> String.valueOf(this.b);
-         case "arrows_shot" -> String.valueOf(this.e);
-         case "withers_killed" -> String.valueOf(this.f);
-         case "withers_damage" -> String.valueOf(this.g);
+         case "kills" -> String.valueOf(this.kills);
+         case "final_kills" -> String.valueOf(this.finalKills);
+         case "deaths" -> String.valueOf(this.deaths);
+         case "arrows_shot" -> String.valueOf(this.arrowsShot);
+         case "withers_killed" -> String.valueOf(this.withersKilled);
+         case "withers_damage" -> String.valueOf(this.witherDamage);
          default -> super.getVariable(text);
       };
    }
 
-   public void a(MiniWallsTeamMember miniWallsTeamMember) {
-      this.a(this.getWins() + miniWallsTeamMember.getWins());
+   public void recordMatchStats(MiniWallsTeamMember miniWallsTeamMember) {
+      this.setWins(this.getWins() + miniWallsTeamMember.getWins());
       if (miniWallsTeamMember.getWins() > 0) {
-         this.d(this.getCurrentWinStreak() + 1);
+         this.setCurrentWinStreak(this.getCurrentWinStreak() + 1);
          if (this.getWinStreak() < this.getCurrentWinStreak()) {
-            this.c(this.getCurrentWinStreak());
+            this.setWinStreak(this.getCurrentWinStreak());
          }
       } else if (miniWallsTeamMember.getLoses() > 0) {
-         this.d(0);
+         this.setCurrentWinStreak(0);
       }
 
-      this.b(this.getLoses() + miniWallsTeamMember.getLoses());
-      this.b = this.b + miniWallsTeamMember.r();
-      this.c = this.c + miniWallsTeamMember.s();
-      this.d = this.d + miniWallsTeamMember.t();
-      this.e = this.e + miniWallsTeamMember.u();
-      this.f = this.f + miniWallsTeamMember.w();
-      this.g = this.g + miniWallsTeamMember.v();
+      this.setLoses(this.getLoses() + miniWallsTeamMember.getLoses());
+      this.deaths = this.deaths + miniWallsTeamMember.getDeaths();
+      this.kills = this.kills + miniWallsTeamMember.getKills();
+      this.finalKills = this.finalKills + miniWallsTeamMember.getFinalKills();
+      this.arrowsShot = this.arrowsShot + miniWallsTeamMember.getArrowsShot();
+      this.withersKilled = this.withersKilled + miniWallsTeamMember.getWithersKilled();
+      this.witherDamage = this.witherDamage + miniWallsTeamMember.getWitherDamage();
    }
 }

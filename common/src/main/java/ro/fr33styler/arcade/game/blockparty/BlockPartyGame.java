@@ -66,7 +66,7 @@ public class BlockPartyGame extends AbstractGame implements GameEventHandler {
       this.floorPatterns.addAll(map2.getFloors());
 
       for (BlockPartyFloorPattern blockPartyFloorPattern : manager2.getList()) {
-         if (blockPartyFloorPattern.a() == map2.getFloorZone().d() && blockPartyFloorPattern.b() == map2.getFloorZone().f()) {
+         if (blockPartyFloorPattern.getWidth() == map2.getFloorZone().getSizeX() && blockPartyFloorPattern.getLength() == map2.getFloorZone().getSizeZ()) {
             this.floorPatterns.add(blockPartyFloorPattern);
          }
       }
@@ -93,7 +93,7 @@ public class BlockPartyGame extends AbstractGame implements GameEventHandler {
    }
 
    private BlockPartyConfiguration getActiveConfiguration() {
-      BlockPartyConfiguration blockPartyConfiguration = (BlockPartyConfiguration)this.getManager().I().get(this.getMap().getId());
+      BlockPartyConfiguration blockPartyConfiguration = (BlockPartyConfiguration)this.getManager().getPerGameConfigurations().get(this.getMap().getId());
       return blockPartyConfiguration == null ? this.getManager().getConfiguration() : blockPartyConfiguration;
    }
 
@@ -196,18 +196,18 @@ public class BlockPartyGame extends AbstractGame implements GameEventHandler {
 
    @Override
    public String getVariable(String text) {
-      return text.equals("alive") ? String.valueOf(this.gamers.a()) : super.getVariable(text);
+      return text.equals("alive") ? String.valueOf(this.gamers.getAliveCount()) : super.getVariable(text);
    }
 
    public void checkEndCondition() {
-      if (!this.getSettings().isNoRoundLimit() && this.round == this.getTotalRounds() || this.gamers.a() <= 1) {
-         this.getMap().getEndFloor().a(this.getManager().getEngine().getPlatform(), this.getMap().getFloorZone(), BlockPartyDyeColor.q, this.getSettings().getFloorType());
+      if (!this.getSettings().isNoRoundLimit() && this.round == this.getTotalRounds() || this.gamers.getAliveCount() <= 1) {
+         this.getMap().getEndFloor().applyToFloor(this.getManager().getEngine().getPlatform(), this.getMap().getFloorZone(), BlockPartyDyeColor.VALUES, this.getSettings().getFloorType());
          int index = 1;
-         this.standings[0].a(1);
+         this.standings[0].setWins(1);
 
          for (int index2 = 1; index2 < this.standings.length; index2++) {
-            if (this.standings[index2].m() == this.standings[0].m()) {
-               this.standings[index2].a(1);
+            if (this.standings[index2].getPoints() == this.standings[0].getPoints()) {
+               this.standings[index2].setWins(1);
                index++;
             }
          }
@@ -215,7 +215,7 @@ public class BlockPartyGame extends AbstractGame implements GameEventHandler {
          String text;
          if (index > 3) {
             int index3 = index;
-            text = this.getManager().getMessages().getEndingSubtitleTie().a(Contexts.a((VariableProvider) text2 -> text2.equals("winners") ? String.valueOf(index3) : null));
+            text = this.getManager().getMessages().getEndingSubtitleTie().render(Contexts.ofVariables((VariableProvider) text2 -> text2.equals("winners") ? String.valueOf(index3) : null));
          } else {
             StringJoiner stringJoiner = new StringJoiner(" §8& ");
 
@@ -223,7 +223,7 @@ public class BlockPartyGame extends AbstractGame implements GameEventHandler {
                stringJoiner.add(this.standings[index4].getName());
             }
 
-            text = this.getManager().getMessages().getEndingSubtitle().a(Contexts.a((VariableProvider) text3 -> text3.equals("players") ? stringJoiner.toString() : null));
+            text = this.getManager().getMessages().getEndingSubtitle().render(Contexts.ofVariables((VariableProvider) text3 -> text3.equals("players") ? stringJoiner.toString() : null));
          }
 
          for (BlockPartyGamer blockPartyGamer : this.gamers) {
@@ -236,24 +236,24 @@ public class BlockPartyGame extends AbstractGame implements GameEventHandler {
    }
 
    public void finishGame() {
-      Context context = Contexts.a(this.manager, this.standings);
-      Arrays.sort(this.standings, Comparator.comparingInt(BlockPartyGamer::m).reversed());
+      Context context = Contexts.withPodium(this.manager, this.standings);
+      Arrays.sort(this.standings, Comparator.comparingInt(BlockPartyGamer::getPoints).reversed());
 
       for (BlockPartyGamer blockPartyGamer : this.gamers) {
          blockPartyGamer.sendMessages(this.getMessages().getEndingTop(), context);
-         blockPartyGamer.a(this.getMessages().getSidebarPlaying(), blockPartyGamer);
-         if (!blockPartyGamer.getSpectatorOptions().g()) {
+         blockPartyGamer.updateSidebar(this.getMessages().getSidebarPlaying(), blockPartyGamer);
+         if (!blockPartyGamer.getSpectatorOptions().isExternal()) {
             if (this.standings[0] == blockPartyGamer) {
-               blockPartyGamer.a(1);
+               blockPartyGamer.setWins(1);
                blockPartyGamer.sendTitle(this.getMessages().getEndingTitle(), "", 0, 80, 0);
                if (this.getRewards().isEnabled()) {
-                  blockPartyGamer.b(this.getRewards().getWinner());
+                  blockPartyGamer.setRewardCommands(this.getRewards().getWinner());
                }
             } else {
-               blockPartyGamer.b(1);
+               blockPartyGamer.setLoses(1);
                blockPartyGamer.sendTitle(this.getMessages().getEndingTitle(), "", 0, 80, 0);
                if (this.getRewards().isEnabled()) {
-                  blockPartyGamer.b(this.getRewards().getLosers());
+                  blockPartyGamer.setRewardCommands(this.getRewards().getLosers());
                }
             }
          }

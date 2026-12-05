@@ -17,7 +17,7 @@ public class MiniWallsSetLobbyRemovalRegionStep implements ClickSetupStep {
         this.miniWallsSetup = miniWallsSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.miniWallsSetup.getUser();
         defaultUser.sendMessage("§e  Make a selection using the selection tool, then");
         defaultUser.sendMessage("§e  click the lime dye to set the lobby for removal");
@@ -25,29 +25,29 @@ public class MiniWallsSetLobbyRemovalRegionStep implements ClickSetupStep {
         defaultUser.sendMessage("§e  click a block, your feet will be used.");
     }
 
-    public boolean d() {
+    public boolean usesSelectionTool() {
         return true;
     }
 
-    public void a() {
+    public void configureHotbar() {
         DefaultUser defaultUser = this.miniWallsSetup.getUser();
-        this.miniWallsSetup.getHotbar().a(0, () -> {
+        this.miniWallsSetup.getHotbar().setSlot(0, () -> {
         }, new ItemBuilder(Material.DIAMOND_SWORD).setDisplayName("§a§lSelection Tool").build());
-        this.miniWallsSetup.getHotbar().a(1, () -> {
-            Block block = defaultUser.k();
-            Block block2 = defaultUser.l();
+        this.miniWallsSetup.getHotbar().setSlot(1, () -> {
+            Block block = defaultUser.getSelectionPos1();
+            Block block2 = defaultUser.getSelectionPos2();
             if (block != null && block2 != null && block.getWorld() == block2.getWorld()) {
-                this.miniWallsSetup.getMap17().setLobbyZone(new Cuboid(block, block2));
-                defaultUser.a((org.bukkit.block.Block) null);
-                defaultUser.b((org.bukkit.block.Block) null);
-                this.miniWallsSetup.a(new MiniWallsSetPlayZoneStep(this.miniWallsSetup));
+                this.miniWallsSetup.getMap().setLobbyZone(new Cuboid(block, block2));
+                defaultUser.setSelectionPos1((org.bukkit.block.Block) null);
+                defaultUser.setSelectionPos2((org.bukkit.block.Block) null);
+                this.miniWallsSetup.advanceStep(new MiniWallsSetPlayZoneStep(this.miniWallsSetup));
             } else {
                 defaultUser.sendMessage("§cMust make a selection!");
             }
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby zone").build());
-        this.miniWallsSetup.getHotbar().a(2, () -> {
-            this.miniWallsSetup.getMap17().setLobbyZone((ro.fr33styler.arcade.engine.world.region.Cuboid) null);
-            this.miniWallsSetup.a(new MiniWallsSetPlayZoneStep(this.miniWallsSetup));
+        this.miniWallsSetup.getHotbar().setSlot(2, () -> {
+            this.miniWallsSetup.getMap().setLobbyZone((ro.fr33styler.arcade.engine.world.region.Cuboid) null);
+            this.miniWallsSetup.advanceStep(new MiniWallsSetPlayZoneStep(this.miniWallsSetup));
         }, new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§a§lSkip step").build());
     }
 }

@@ -9,35 +9,35 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 
 public class ScoreboardObjective {
-   private final Objective a;
-   private final DisplaySlot b;
+   private final Objective objective;
+   private final DisplaySlot displaySlot;
    private final Set<String> set = new HashSet<>();
 
    ScoreboardObjective(Objective objective, DisplaySlot displaySlot) {
-      this.a = objective;
-      this.b = displaySlot;
+      this.objective = objective;
+      this.displaySlot = displaySlot;
    }
 
-   public void a(boolean flag) {
-      this.a();
+   public void setVisible(boolean flag) {
+      this.clear();
       if (flag) {
-         this.a.setDisplaySlot(this.b);
+         this.objective.setDisplaySlot(this.displaySlot);
       } else {
-         this.a.setDisplaySlot(null);
+         this.objective.setDisplaySlot(null);
       }
    }
 
-   public void a(String text) {
-      this.a.setDisplayName(text);
+   public void setDisplayName(String text) {
+      this.objective.setDisplayName(text);
    }
 
-   public void a(String text, double doubleVal) {
-      this.a.getScore(text).setScore(DoubleMath.roundToInt(doubleVal, RoundingMode.HALF_UP));
+   public void setScore(String text, double doubleVal) {
+      this.objective.getScore(text).setScore(DoubleMath.roundToInt(doubleVal, RoundingMode.HALF_UP));
       this.set.add(text);
    }
 
-   public void a() {
-      Scoreboard scoreboard = this.a.getScoreboard();
+   public void clear() {
+      Scoreboard scoreboard = this.objective.getScoreboard();
       if (scoreboard != null) {
          this.set.forEach(scoreboard::resetScores);
       }

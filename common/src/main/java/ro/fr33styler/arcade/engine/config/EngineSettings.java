@@ -47,7 +47,7 @@ public class EngineSettings implements Configuration {
    @Setting("disabled")
    private Set<String> disabled = new HashSet<>(List.of("Game1", "Game2"));
    @Setting("text-settings")
-   private TextSyntaxSettings textSettings = TextSyntaxSettings.a;
+   private TextSyntaxSettings textSettings = TextSyntaxSettings.INSTANCE;
 
    public boolean isHideCredits() {
       return this.hideCredits;

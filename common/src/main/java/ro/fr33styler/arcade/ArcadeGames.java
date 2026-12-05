@@ -65,16 +65,16 @@ public abstract class ArcadeGames extends JavaPlugin {
          this.command = new DefaultCommand(this.engine, "Arcade", "arcade", new String[]{"arc"});
          this.registerCommands();
          VersionAdapters.get().registerCommand(this, serverPlatform, this.command, this.engine.getSettings().isUseBrigadierCommands());
-         this.engine.getGameManagerRegistry().a(new BlockPartyManager(this.engine));
-         this.engine.getGameManagerRegistry().a(new BombLobbersManager(this.engine));
-         this.engine.getGameManagerRegistry().a(new MiniWallsManager(this.engine));
-         this.engine.getGameManagerRegistry().a(new PartyGamesManager(this.engine));
-         this.engine.getGameManagerRegistry().a(new PropHuntManager(this.engine));
-         this.engine.getGameManagerRegistry().a(new QuakeManager(this.engine));
-         this.engine.getGameManagerRegistry().a(new SpleggManager(this.engine));
-         this.engine.getGameManagerRegistry().a(new TempleRunManager(this.engine));
-         this.engine.getGameManagerRegistry().a(new TNTTagManager(this.engine));
-         this.engine.getGameManagerRegistry().a(new TNTRunManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new BlockPartyManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new BombLobbersManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new MiniWallsManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new PartyGamesManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new PropHuntManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new QuakeManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new SpleggManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new TempleRunManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new TNTTagManager(this.engine));
+         this.engine.getGameManagerRegistry().register(new TNTRunManager(this.engine));
          this.engine.start();
          this.registerMetricsCharts(this.engine);
          basicLogger.sendInfo(this.getName() + " has been loaded!");
@@ -137,7 +137,7 @@ public abstract class ArcadeGames extends JavaPlugin {
          int count = 0;
 
          for (AbstractGameManager abstractGameManager : defaultEngine.getGameManagerRegistry()) {
-            count += abstractGameManager.getSessions().i();
+            count += abstractGameManager.getSessions().getTotalPlayers();
          }
 
          return count;
@@ -146,7 +146,7 @@ public abstract class ArcadeGames extends JavaPlugin {
          HashMap<String, Integer> map = new HashMap<>();
 
          for (AbstractGameManager abstractGameManager : defaultEngine.getGameManagerRegistry()) {
-            map.put(abstractGameManager.getName(), abstractGameManager.getSessions().d().size());
+            map.put(abstractGameManager.getName(), abstractGameManager.getSessions().getGames().size());
          }
 
          return map;
@@ -155,7 +155,7 @@ public abstract class ArcadeGames extends JavaPlugin {
          HashMap<String, Integer> map = new HashMap<>();
 
          for (AbstractGameManager abstractGameManager : defaultEngine.getGameManagerRegistry()) {
-            map.put(abstractGameManager.getName(), abstractGameManager.getSessions().i());
+            map.put(abstractGameManager.getName(), abstractGameManager.getSessions().getTotalPlayers());
          }
 
          return map;

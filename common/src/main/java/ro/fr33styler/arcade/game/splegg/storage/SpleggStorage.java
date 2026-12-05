@@ -12,20 +12,20 @@ import ro.fr33styler.arcade.game.splegg.statistics.storage.SpleggStatisticsRepos
 
 public class SpleggStorage extends GameStorage {
    private final GameMapStorage<SpleggMap> storage;
-   private final NpcStorage storage2;
-   private final SignStorage storage3;
+   private final NpcStorage npcStorage;
+   private final SignStorage signStorage;
    private final SpleggStatisticsRepository spleggStatisticsRepository;
-   private final LeaderboardStorage storage4;
-   private final GameTemplateStorage<SpleggMap> storage5;
+   private final LeaderboardStorage leaderboardStorage;
+   private final GameTemplateStorage<SpleggMap> templateStorage;
 
    public SpleggStorage(SpleggManager spleggManager) {
       super(spleggManager);
       this.storage = new GameMapStorage(spleggManager.getConfigManager(), this.file, SpleggMap::new);
-      this.storage2 = new NpcStorage(spleggManager.getConfigManager(), this.file);
-      this.storage3 = new SignStorage(spleggManager.getConfigManager(), this.file);
+      this.npcStorage = new NpcStorage(spleggManager.getConfigManager(), this.file);
+      this.signStorage = new SignStorage(spleggManager.getConfigManager(), this.file);
       this.spleggStatisticsRepository = new SpleggStatisticsRepository(spleggManager.getEngine());
-      this.storage4 = new LeaderboardStorage(spleggManager.getConfigManager(), this.file);
-      this.storage5 = new GameTemplateStorage(spleggManager.getConfigManager(), this.file, SpleggMap::new);
+      this.leaderboardStorage = new LeaderboardStorage(spleggManager.getConfigManager(), this.file);
+      this.templateStorage = new GameTemplateStorage(spleggManager.getConfigManager(), this.file, SpleggMap::new);
    }
 
    @Override
@@ -34,26 +34,26 @@ public class SpleggStorage extends GameStorage {
    }
 
    @Override
-   public NpcStorage getStorage2() {
-      return this.storage2;
+   public NpcStorage getNpcStorage() {
+      return this.npcStorage;
    }
 
    @Override
-   public SignStorage getStorage3() {
-      return this.storage3;
+   public SignStorage getSignStorage() {
+      return this.signStorage;
    }
 
-   public SpleggStatisticsRepository e() {
+   public SpleggStatisticsRepository getStatisticsRepository() {
       return this.spleggStatisticsRepository;
    }
 
    @Override
-   public LeaderboardStorage getStorage4() {
-      return this.storage4;
+   public LeaderboardStorage getLeaderboardStorage() {
+      return this.leaderboardStorage;
    }
 
    @Override
-   public GameTemplateStorage<SpleggMap> getStorage5() {
-      return this.storage5;
+   public GameTemplateStorage<SpleggMap> getTemplateStorage() {
+      return this.templateStorage;
    }
 }

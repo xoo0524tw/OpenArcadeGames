@@ -1,9 +1,9 @@
 package ro.fr33styler.arcade.engine.setup;
 
 public interface ChatSetupStep extends SetupStep {
-   void a(String var1);
+   void onChatInput(String var1);
 
-   default boolean b(String text) {
+   default boolean onCommandInput(String text) {
       return false;
    }
 }

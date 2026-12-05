@@ -51,7 +51,7 @@ public class ItemBuilder {
    }
 
    public ItemBuilder setDisplayName(Text text, Context context) {
-      this.meta.setDisplayName(text.a(context));
+      this.meta.setDisplayName(text.render(context));
       return this;
    }
 

@@ -20,12 +20,12 @@ import ro.fr33styler.arcade.api.engine.game.session.Result;
 import ro.fr33styler.arcade.api.engine.game.session.Session;
 
 public class HubConnection {
-   private int a;
-   private boolean b;
-   private Thread c;
-   private Socket d;
-   private DataInputStream e;
-   private DataOutputStream f;
+   private int missedKeepAlives;
+   private boolean connected;
+   private Thread connectionThread;
+   private Socket socket;
+   private DataInputStream inputStream;
+   private DataOutputStream outputStream;
    private final RemoteAddress remoteAddress;
    private final RemoteJoinController remoteJoinController;
 
@@ -34,144 +34,144 @@ public class HubConnection {
       this.remoteAddress = remoteAddress2;
    }
 
-   public boolean a() {
-      return this.b;
+   public boolean isConnected() {
+      return this.connected;
    }
 
-   public void b() {
-      this.c = this.remoteJoinController.d().getJdkFeatures().newThread(this::e);
-      this.c.start();
+   public void connect() {
+      this.connectionThread = this.remoteJoinController.getEngine().getJdkFeatures().newThread(this::runConnectionLoop);
+      this.connectionThread.start();
    }
 
-   public void c() {
-      this.a = 0;
-      this.b = false;
-      this.c.interrupt();
-      EngineUtils.a(this.d);
+   public void disconnect() {
+      this.missedKeepAlives = 0;
+      this.connected = false;
+      this.connectionThread.interrupt();
+      EngineUtils.closeQuietly(this.socket);
    }
 
-   public void d() {
-      if (this.a > 5) {
-         this.c();
-         this.b();
+   public void tickKeepAlive() {
+      if (this.missedKeepAlives > 5) {
+         this.disconnect();
+         this.connect();
       } else {
-         this.a++;
+         this.missedKeepAlives++;
       }
 
-      this.h();
+      this.sendKeepAlive();
    }
 
-   private void e() {
-      while (!this.c.isInterrupted()) {
+   private void runConnectionLoop() {
+      while (!this.connectionThread.isInterrupted()) {
          try {
-            this.f();
+            this.openSocket();
          } catch (IOException ex) {
-            EngineUtils.a(1000L);
+            EngineUtils.sleepQuietly(1000L);
             continue;
          }
 
          try {
-            this.b = true;
-            this.g();
+            this.connected = true;
+            this.readPackets();
          } catch (IOException ex2) {
-            this.b = false;
-            EngineUtils.a(this.d);
+            this.connected = false;
+            EngineUtils.closeQuietly(this.socket);
          }
       }
    }
 
-   private void f() throws IOException {
-      this.d = new Socket(this.remoteAddress.getHost(), this.remoteAddress.getPort());
-      this.e = new DataInputStream(this.d.getInputStream());
-      this.f = new DataOutputStream(this.d.getOutputStream());
-      this.f.writeUTF(this.remoteJoinController.getSettings7().getServer().getServerName());
-      this.f.flush();
+   private void openSocket() throws IOException {
+      this.socket = new Socket(this.remoteAddress.getHost(), this.remoteAddress.getPort());
+      this.inputStream = new DataInputStream(this.socket.getInputStream());
+      this.outputStream = new DataOutputStream(this.socket.getOutputStream());
+      this.outputStream.writeUTF(this.remoteJoinController.getSettings().getServer().getServerName());
+      this.outputStream.flush();
    }
 
-   private void g() throws IOException {
-      while (!this.d.isClosed()) {
-         String text = this.e.readUTF();
+   private void readPackets() throws IOException {
+      while (!this.socket.isClosed()) {
+         String text = this.inputStream.readUTF();
          if (text.equals("keep-alive")) {
-            this.a = 0;
+            this.missedKeepAlives = 0;
          } else if (text.equals("reservation-request")) {
-            int index = this.e.readInt();
-            byte[] byteVals = this.e.readNBytes(index);
-            NetworkJoinRequest networkJoinRequest = (NetworkJoinRequest)Compression.a(this.remoteJoinController.getGson(), byteVals, NetworkJoinRequest.class);
+            int index = this.inputStream.readInt();
+            byte[] byteVals = this.inputStream.readNBytes(index);
+            NetworkJoinRequest networkJoinRequest = (NetworkJoinRequest)Compression.decompressJson(this.remoteJoinController.getGson(), byteVals, NetworkJoinRequest.class);
             if (networkJoinRequest != null) {
-               this.remoteJoinController.a(() -> this.a(networkJoinRequest));
+               this.remoteJoinController.runSync(() -> this.handleJoinRequest(networkJoinRequest));
             }
          }
       }
    }
 
-   private void a(NetworkJoinRequest networkJoinRequest) {
-      AbstractGameManager abstractGameManager = this.remoteJoinController.d().getGameManagerRegistry().a(networkJoinRequest.d());
+   private void handleJoinRequest(NetworkJoinRequest networkJoinRequest) {
+      AbstractGameManager abstractGameManager = this.remoteJoinController.getEngine().getGameManagerRegistry().a(networkJoinRequest.getManagerId());
       if (abstractGameManager != null) {
-         Session session = abstractGameManager.getSessions().getSession(networkJoinRequest.a());
-         UUID uuid = networkJoinRequest.b();
-         List<UUID> list = networkJoinRequest.e();
-         Result result = networkJoinRequest.getSessionRequestType().a(session, uuid, list);
+         Session session = abstractGameManager.getSessions().getSession(networkJoinRequest.getSessionId());
+         UUID uuid = networkJoinRequest.getPlayerId();
+         List<UUID> list = networkJoinRequest.getPartyMembers();
+         Result result = networkJoinRequest.getSessionRequestType().canJoinParty(session, uuid, list);
          if (!result.successful()) {
-            this.a(uuid, result.errorMessage());
+            this.sendReservationFailed(uuid, result.errorMessage());
          } else {
             SessionRequest sessionRequest = new SessionRequest(abstractGameManager, session, networkJoinRequest.getSessionRequestType());
-            this.remoteJoinController.d().getGameManagerRegistry().getMap().put(uuid, sessionRequest);
+            this.remoteJoinController.getEngine().getGameManagerRegistry().getMap().put(uuid, sessionRequest);
             if (!list.isEmpty()) {
                for (UUID uuid2 : list) {
-                  this.remoteJoinController.d().getGameManagerRegistry().getMap().put(uuid2, sessionRequest);
+                  this.remoteJoinController.getEngine().getGameManagerRegistry().getMap().put(uuid2, sessionRequest);
                }
 
                sessionRequest.setParty(new RemoteParty(uuid, list));
             }
 
-            this.a(uuid, list);
+            this.sendReservationSuccess(uuid, list);
          }
       }
    }
 
-   private void a(UUID uuid, List<UUID> list) {
-      this.remoteJoinController.a(() -> {
-         this.f.writeUTF("reservation-success");
-         this.f.writeInt(list.size() + 1);
-         this.f.writeLong(uuid.getMostSignificantBits());
-         this.f.writeLong(uuid.getLeastSignificantBits());
+   private void sendReservationSuccess(UUID uuid, List<UUID> list) {
+      this.remoteJoinController.submitAsync(() -> {
+         this.outputStream.writeUTF("reservation-success");
+         this.outputStream.writeInt(list.size() + 1);
+         this.outputStream.writeLong(uuid.getMostSignificantBits());
+         this.outputStream.writeLong(uuid.getLeastSignificantBits());
 
          for (UUID uuid2 : list) {
-            this.f.writeLong(uuid2.getMostSignificantBits());
-            this.f.writeLong(uuid2.getLeastSignificantBits());
+            this.outputStream.writeLong(uuid2.getMostSignificantBits());
+            this.outputStream.writeLong(uuid2.getLeastSignificantBits());
          }
 
-         this.f.flush();
+         this.outputStream.flush();
          return null;
       });
    }
 
-   private void a(UUID uuid, String text) {
-      this.remoteJoinController.a(() -> {
-         this.f.writeUTF("reservation-failed");
-         this.f.writeLong(uuid.getMostSignificantBits());
-         this.f.writeLong(uuid.getLeastSignificantBits());
-         this.f.writeUTF(text);
-         this.f.flush();
+   private void sendReservationFailed(UUID uuid, String text) {
+      this.remoteJoinController.submitAsync(() -> {
+         this.outputStream.writeUTF("reservation-failed");
+         this.outputStream.writeLong(uuid.getMostSignificantBits());
+         this.outputStream.writeLong(uuid.getLeastSignificantBits());
+         this.outputStream.writeUTF(text);
+         this.outputStream.flush();
          return null;
       });
    }
 
-   private void h() {
-      this.remoteJoinController.a(() -> {
-         this.f.writeUTF("keep-alive");
-         this.f.flush();
+   private void sendKeepAlive() {
+      this.remoteJoinController.submitAsync(() -> {
+         this.outputStream.writeUTF("keep-alive");
+         this.outputStream.flush();
          return null;
       });
    }
 
-   public void a(NetworkSnapshot networkSnapshot) {
-      this.remoteJoinController.a(() -> {
-         this.f.writeUTF("game-manager-data");
-         byte[] byteVals = Compression.a(this.remoteJoinController.getGson(), networkSnapshot);
-         this.f.writeInt(byteVals.length);
-         this.f.write(byteVals);
-         this.f.flush();
+   public void sendSnapshot(NetworkSnapshot networkSnapshot) {
+      this.remoteJoinController.submitAsync(() -> {
+         this.outputStream.writeUTF("game-manager-data");
+         byte[] byteVals = Compression.compressJson(this.remoteJoinController.getGson(), networkSnapshot);
+         this.outputStream.writeInt(byteVals.length);
+         this.outputStream.write(byteVals);
+         this.outputStream.flush();
          return null;
       });
    }

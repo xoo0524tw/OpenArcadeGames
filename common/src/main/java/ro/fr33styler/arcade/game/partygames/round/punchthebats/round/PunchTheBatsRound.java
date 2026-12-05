@@ -18,60 +18,60 @@ import org.bukkit.util.Vector;
 
 public class PunchTheBatsRound extends PartyRound {
    private final Vector vector = new Vector(0, 0, 0);
-   private int e;
+   private int remainingSeconds;
    private final Set<Entity> set = new HashSet<>();
 
    public PunchTheBatsRound(PartyGamesGame partyGamesGame) {
       super(partyGamesGame);
    }
 
-   public Set<Entity> getSet11() {
+   public Set<Entity> getBats() {
       return this.set;
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getPunchTheBatsName();
    }
 
-   public PunchTheBatsMap b() {
+   public PunchTheBatsMap getRoundMap() {
       return this.game.getMap().getPartyGamesPunchTheBats();
    }
 
    @Override
-   public PartyRoundGamer c() {
+   public PartyRoundGamer createRoundGamer() {
       return new PartyRoundGamer();
    }
 
    @Override
-   public void f() {
-      this.e = this.game.getSettings().getPunchTheBatsPlayTime();
+   public void prepareRound() {
+      this.remainingSeconds = this.game.getSettings().getPunchTheBatsPlayTime();
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
          } else {
-            partyGamesGamer.a(this.b().getSpawn());
+            partyGamesGamer.teleport(this.getRoundMap().getSpawn());
          }
 
-         partyGamesGamer.setGamer(this.c());
+         partyGamesGamer.setGamer(this.createRoundGamer());
          partyGamesGamer.sendMessages(this.game.getMessages().getPunchTheBatsStart(), this.game);
       }
 
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
+   public void startRound() {
+      super.startRound();
       this.game.getBossBar().setVisible(true);
       this.game.getBlockedActions().remove(GameAction.ATTACK);
-      this.m();
+      this.spawnBats();
    }
 
    @Override
-   public void h() {
-      super.h();
+   public void finishRound() {
+      super.finishRound();
       this.game.getBossBar().setVisible(false);
       this.set.forEach(Entity::remove);
       this.set.clear();
@@ -79,37 +79,37 @@ public class PunchTheBatsRound extends PartyRound {
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.e <= 0) {
-            this.h();
+         if (this.remainingSeconds <= 0) {
+            this.finishRound();
             return;
          }
 
-         this.e--;
-         this.j();
-         this.game.getBossBar().setTitle(this.game.getMessages().getPunchTheBatsTimeLeft().a(this));
+         this.remainingSeconds--;
+         this.sortStandings();
+         this.game.getBossBar().setTitle(this.game.getMessages().getPunchTheBatsTimeLeft().render(this));
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 
-   public void m() {
+   public void spawnBats() {
       for (int index = 0; index < 60; index++) {
-         Cuboid cuboid = this.b().getBatZone();
-         int index2 = cuboid.b().getBlockX();
-         int index3 = cuboid.b().getBlockY();
-         int index4 = cuboid.b().getBlockZ();
-         int index5 = cuboid.c().getBlockX();
-         int index6 = cuboid.c().getBlockY();
-         int index7 = cuboid.c().getBlockZ();
-         int index8 = index5 > index2 ? Randoms.a().nextInt(index2, index5) : index2;
-         int index9 = index6 > index3 ? Randoms.a().nextInt(index3, index6) : index3;
-         int index10 = index7 > index4 ? Randoms.a().nextInt(index4, index7) : index4;
-         Bat bat = (Bat)cuboid.a().spawn(new Location(cuboid.a(), index8, index9, index10), Bat.class);
+         Cuboid cuboid = this.getRoundMap().getBatZone();
+         int index2 = cuboid.getMin().getBlockX();
+         int index3 = cuboid.getMin().getBlockY();
+         int index4 = cuboid.getMin().getBlockZ();
+         int index5 = cuboid.getMax().getBlockX();
+         int index6 = cuboid.getMax().getBlockY();
+         int index7 = cuboid.getMax().getBlockZ();
+         int index8 = index5 > index2 ? Randoms.current().nextInt(index2, index5) : index2;
+         int index9 = index6 > index3 ? Randoms.current().nextInt(index3, index6) : index3;
+         int index10 = index7 > index4 ? Randoms.current().nextInt(index4, index7) : index4;
+         Bat bat = (Bat)cuboid.getWorld().spawn(new Location(cuboid.getWorld(), index8, index9, index10), Bat.class);
          bat.setVelocity(this.vector);
          bat.setCustomNameVisible(true);
-         if (Randoms.a().nextFloat() > 0.1) {
+         if (Randoms.current().nextFloat() > 0.1) {
             bat.setCustomName(this.game.getMessages().getPunchTheBatsBat());
          } else {
             bat.setCustomName(this.game.getMessages().getPunchTheBatsBonusBat());
@@ -121,7 +121,7 @@ public class PunchTheBatsRound extends PartyRound {
    @Override
    public String getVariable(String text) {
       if (text.equals("countdown")) {
-         return this.game.isRoundEnding() ? String.valueOf(this.e) : null;
+         return this.game.isRoundEnding() ? String.valueOf(this.remainingSeconds) : null;
       } else {
          return super.getVariable(text);
       }

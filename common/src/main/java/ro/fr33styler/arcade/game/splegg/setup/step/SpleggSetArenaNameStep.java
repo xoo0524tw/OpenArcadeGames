@@ -10,12 +10,12 @@ public class SpleggSetArenaNameStep implements ChatSetupStep {
       this.spleggSetup = spleggSetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.spleggSetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
-      this.spleggSetup.getMap38().setName(text);
-      this.spleggSetup.a(new SpleggSetLobbySpawnStep(this.spleggSetup));
+   public void onChatInput(String text) {
+      this.spleggSetup.getMap().setName(text);
+      this.spleggSetup.advanceStep(new SpleggSetLobbySpawnStep(this.spleggSetup));
    }
 }

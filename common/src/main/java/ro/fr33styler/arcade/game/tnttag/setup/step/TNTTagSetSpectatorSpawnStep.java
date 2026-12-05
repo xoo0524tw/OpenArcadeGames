@@ -16,19 +16,19 @@ public class TNTTagSetSpectatorSpawnStep implements ClickSetupStep {
         this.tNTTagSetup = tNTTagSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.tNTTagSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the spectators");
         defaultUser.sendMessage("§e  are teleported to.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.tNTTagSetup.getUser().toPlayer();
-        this.tNTTagSetup.getHotbar().a(0, () -> {
+        this.tNTTagSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.tNTTagSetup.getMap42().getPlayZone().a(location)) {
-                this.tNTTagSetup.getMap42().setSpectator(location);
-                this.tNTTagSetup.a(new TNTTagSetPlayerSpawnStep(this.tNTTagSetup));
+            if (this.tNTTagSetup.getMap().getPlayZone().contains(location)) {
+                this.tNTTagSetup.getMap().setSpectator(location);
+                this.tNTTagSetup.advanceStep(new TNTTagSetPlayerSpawnStep(this.tNTTagSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

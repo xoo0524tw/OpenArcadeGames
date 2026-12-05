@@ -38,30 +38,30 @@ import ro.fr33styler.arcade.api.engine.game.phase.Lifecycle;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class MiniWallsGame extends AbstractGame implements GameEventHandler {
-   private int c;
+   private int stageTimer;
    private MiniWallsGamer[] gamers;
-   private final MiniWallsMap e;
-   private double f;
-   private int g;
+   private final MiniWallsMap map;
+   private double decayProgress;
+   private int fallingBlockCooldown;
    private MiniWallsStage miniWallsStage = MiniWallsStage.WALLS_FALL;
    private final MiniWallsManager manager;
    private final BlockDistanceIndex blockDistanceIndex;
    private final ViewerManager viewers = new DefaultViewerManager();
-   private final Set<Entity> l = new HashSet<>();
-   private final Map<UUID, MiniWallsTeam> m = new HashMap<>();
+   private final Set<Entity> trackedEntities = new HashSet<>();
+   private final Map<UUID, MiniWallsTeam> disconnectedPlayers = new HashMap<>();
    private final MiniWallsTeamContext[] teamContexts = new MiniWallsTeamContext[4];
    private final Lifecycle lifecycle = new MiniWallsLifecycle(this);
-   private final DefaultGamerSet<MiniWallsGamer> gamers2 = new DefaultGamerSet();
-   private final Map<Block, Integer> q = new LinkedHashMap<>();
-   private final Set<GameAction> r = EnumSet.of(GameAction.HUNGER, GameAction.ENTITY_INTERACT);
+   private final DefaultGamerSet<MiniWallsGamer> gamerSet = new DefaultGamerSet();
+   private final Map<Block, Integer> placedWoolBlocks = new LinkedHashMap<>();
+   private final Set<GameAction> blockedActions = EnumSet.of(GameAction.HUNGER, GameAction.ENTITY_INTERACT);
 
    public MiniWallsGame(MiniWallsManager manager2, MiniWallsMap miniWallsMap) {
-      this.e = miniWallsMap;
+      this.map = miniWallsMap;
       this.manager = manager2;
       MiniWallsTeamColor[] miniWallsTeamColors = MiniWallsTeamColor.values();
 
       for (int index = 0; index < 4; index++) {
-         this.teamContexts[index] = new MiniWallsTeamContext(this, miniWallsMap.a(miniWallsTeamColors[index]));
+         this.teamContexts[index] = new MiniWallsTeamContext(this, miniWallsMap.getTeamSettings(miniWallsTeamColors[index]));
       }
 
       this.blockDistanceIndex = new BlockDistanceIndex(miniWallsMap.getSpectator());
@@ -72,32 +72,32 @@ public class MiniWallsGame extends AbstractGame implements GameEventHandler {
       return this.viewers;
    }
 
-   public double p() {
-      return this.f;
+   public double getDecayProgress() {
+      return this.decayProgress;
    }
 
-   public void a(double doubleVal) {
-      this.f = doubleVal;
+   public void setDecayProgress(double doubleVal) {
+      this.decayProgress = doubleVal;
    }
 
-   public int q() {
-      return this.g;
+   public int getFallingBlockCooldown() {
+      return this.fallingBlockCooldown;
    }
 
-   public void a(int index) {
-      this.g = index;
+   public void setFallingBlockCooldown(int index) {
+      this.fallingBlockCooldown = index;
    }
 
    public BlockDistanceIndex getBlockDistanceIndex() {
       return this.blockDistanceIndex;
    }
 
-   public Map<Block, Integer> s() {
-      return this.q;
+   public Map<Block, Integer> getPlacedWoolBlocks() {
+      return this.placedWoolBlocks;
    }
 
    public MiniWallsMap getMap() {
-      return this.e;
+      return this.map;
    }
 
    public MiniWallsStage getMiniWallsStage() {
@@ -116,44 +116,44 @@ public class MiniWallsGame extends AbstractGame implements GameEventHandler {
       return this.manager.getMessages();
    }
 
-   private MiniWallsConfiguration F() {
-      MiniWallsConfiguration miniWallsConfiguration = (MiniWallsConfiguration)this.getManager().H().get(this.getMap().getId());
+   private MiniWallsConfiguration getActiveConfiguration() {
+      MiniWallsConfiguration miniWallsConfiguration = (MiniWallsConfiguration)this.getManager().getPerGameConfigurations().get(this.getMap().getId());
       return miniWallsConfiguration == null ? this.getManager().getConfiguration() : miniWallsConfiguration;
    }
 
    public MiniWallsSettings getSettings() {
-      return this.F().getSettings();
+      return this.getActiveConfiguration().getSettings();
    }
 
-   public MiniWallsRewards x() {
-      return this.F().getRewards();
+   public MiniWallsRewards getRewards() {
+      return this.getActiveConfiguration().getRewards();
    }
 
    public MiniWallsManager getManager() {
       return this.manager;
    }
 
-   public Set<Entity> z() {
-      return this.l;
+   public Set<Entity> getTrackedEntities() {
+      return this.trackedEntities;
    }
 
-   public Map<UUID, MiniWallsTeam> A() {
-      return this.m;
+   public Map<UUID, MiniWallsTeam> getDisconnectedPlayers() {
+      return this.disconnectedPlayers;
    }
 
    public Set<GameAction> getBlockedActions() {
-      return this.r;
+      return this.blockedActions;
    }
 
-   public int B() {
-      return this.c;
+   public int getStageTimer() {
+      return this.stageTimer;
    }
 
-   public void b(int index) {
-      this.c = index;
+   public void setStageTimer(int index) {
+      this.stageTimer = index;
    }
 
-   public MiniWallsGamer[] getGamers4() {
+   public MiniWallsGamer[] getStandings() {
       return this.gamers;
    }
 
@@ -167,18 +167,18 @@ public class MiniWallsGame extends AbstractGame implements GameEventHandler {
 
    @Override
    public DefaultGamerSet<MiniWallsGamer> getGamers() {
-      return this.gamers2;
+      return this.gamerSet;
    }
 
    @Override
    public String getVariable(String text) {
       switch (text) {
          case "duration":
-            return String.valueOf(this.c);
+            return String.valueOf(this.stageTimer);
          case "duration_formatted":
-            return Strings.a(this.c);
+            return Strings.formatDuration(this.stageTimer);
          case "stage":
-            return String.valueOf(this.miniWallsStage.a(this.getMessages()));
+            return String.valueOf(this.miniWallsStage.getDisplayName(this.getMessages()));
          default:
             for (MiniWallsTeamContext miniWallsTeamContext : this.teamContexts) {
                if (text.equals(miniWallsTeamContext.getTeamSettings().getColor().name().toLowerCase(Locale.ROOT) + "_alive")) {
@@ -205,9 +205,9 @@ public class MiniWallsGame extends AbstractGame implements GameEventHandler {
       return super.getCondition(text);
    }
 
-   public boolean a(Block block, int index, boolean flag) {
-      for (Cuboid cuboid : this.e.getWalls()) {
-         if (flag ? cuboid.b(block, index) : cuboid.a(block, index)) {
+   public boolean isWallBlock(Block block, int index, boolean flag) {
+      for (Cuboid cuboid : this.map.getWalls()) {
+         if (flag ? cuboid.containsXZ(block, index) : cuboid.contains(block, index)) {
             return true;
          }
       }
@@ -215,7 +215,7 @@ public class MiniWallsGame extends AbstractGame implements GameEventHandler {
       return false;
    }
 
-   public void E() {
+   public void checkWinCondition() {
       int index = 0;
       MiniWallsTeamContext miniWallsTeamContext = null;
 
@@ -227,36 +227,36 @@ public class MiniWallsGame extends AbstractGame implements GameEventHandler {
       }
 
       if (index <= 1) {
-         this.a(miniWallsTeamContext);
+         this.finishGame(miniWallsTeamContext);
       }
    }
 
-   public void a(MiniWallsTeamContext miniWallsTeamContext) {
-      Arrays.sort(this.gamers, Comparator.comparingInt(MiniWallsGamer::s).reversed());
-      Context context = Contexts.a(this.manager, this.gamers);
+   public void finishGame(MiniWallsTeamContext miniWallsTeamContext) {
+      Arrays.sort(this.gamers, Comparator.comparingInt(MiniWallsGamer::getKills).reversed());
+      Context context = Contexts.withPodium(this.manager, this.gamers);
 
-      for (MiniWallsTeam miniWallsTeam : this.m.values()) {
+      for (MiniWallsTeam miniWallsTeam : this.disconnectedPlayers.values()) {
          if (miniWallsTeam.getTeamContext() == miniWallsTeamContext) {
-            miniWallsTeam.a(1);
+            miniWallsTeam.setWins(1);
          } else {
-            miniWallsTeam.b(1);
+            miniWallsTeam.setLoses(1);
          }
       }
 
-      for (MiniWallsGamer miniWallsGamer : this.gamers2) {
+      for (MiniWallsGamer miniWallsGamer : this.gamerSet) {
          miniWallsGamer.sendMessages(this.getMessages().getEndingTop(), context);
-         miniWallsGamer.a(this.getMessages().getSidebarPlaying(), miniWallsGamer);
-         if (!miniWallsGamer.getSpectatorOptions().g()) {
+         miniWallsGamer.updateSidebar(this.getMessages().getSidebarPlaying(), miniWallsGamer);
+         if (!miniWallsGamer.getSpectatorOptions().isExternal()) {
             if (miniWallsGamer.getTeamContext() == miniWallsTeamContext) {
-               miniWallsGamer.a(1);
+               miniWallsGamer.setWins(1);
                miniWallsGamer.sendActionBar(this.getMessages().getEndWin());
             } else {
-               miniWallsGamer.b(1);
+               miniWallsGamer.setLoses(1);
                miniWallsGamer.sendActionBar(this.getMessages().getEndLose());
             }
 
-            if (this.x().isEnabled()) {
-               miniWallsGamer.a(miniWallsGamer.getTeamContext() == miniWallsTeamContext ? this.x().getWinner() : this.x().getLosers(), text -> text.replace("%team%", miniWallsGamer.getTeamContext().getDisplayName()));
+            if (this.getRewards().isEnabled()) {
+               miniWallsGamer.setRewardCommands(miniWallsGamer.getTeamContext() == miniWallsTeamContext ? this.getRewards().getWinner() : this.getRewards().getLosers(), text -> text.replace("%team%", miniWallsGamer.getTeamContext().getDisplayName()));
             }
          }
       }

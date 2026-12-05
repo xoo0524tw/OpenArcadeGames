@@ -10,26 +10,26 @@ import ro.fr33styler.arcade.api.engine.text.Context;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class CommandSign {
-   private final Block a;
-   private final String b;
+   private final Block block;
+   private final String command;
    private final List<Text> list;
    private final Context context;
 
    public CommandSign(Block block, String text, List<Text> list2, Context context2) {
-      this.a = block;
-      this.b = text;
+      this.block = block;
+      this.command = text;
       this.list = list2;
       this.context = context2;
    }
 
-   public void a(Player player) {
-      player.performCommand(this.b);
+   public void executeCommand(Player player) {
+      player.performCommand(this.command);
    }
 
-   public void a() {
-      if (VersionAdapters.get().isWallSign(this.a) && this.a.getState() instanceof Sign var1) {
+   public void update() {
+      if (VersionAdapters.get().isWallSign(this.block) && this.block.getState() instanceof Sign var1) {
          for (int index = 0; index < 4; index++) {
-            var1.setLine(index, index < this.list.size() ? this.list.get(index).a(this.context) : "");
+            var1.setLine(index, index < this.list.size() ? this.list.get(index).render(this.context) : "");
          }
 
          var1.update();

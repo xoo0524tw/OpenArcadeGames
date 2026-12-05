@@ -47,30 +47,30 @@ public class AddLeaderboardModeCommand implements CommandExecutor {
       Location location = player.getEyeLocation();
       String text2 = texts[index];
       String text3 = this.manager.getLeaderboardTitles().isEmpty() ? this.manager.getName() : texts[index + 1];
-      Collection collection = this.manager.getEngine().getDisplayManager().b().values();
-      LeaderboardGroup leaderboardGroup = (LeaderboardGroup)ViewDistance.a(location, collection, LeaderboardGroup::getLocation);
+      Collection collection = this.manager.getEngine().getDisplayManager().getLeaderboardGroups().values();
+      LeaderboardGroup leaderboardGroup = (LeaderboardGroup)ViewDistance.findTarget(location, collection, LeaderboardGroup::getLocation);
       if (leaderboardGroup == null) {
          player.sendMessage("§cYou must look at the leaderboard!");
       } else if (leaderboardGroup.getMap().containsKey(text3)) {
          player.sendMessage("§cThe leaderboard already has this mode!");
       } else {
          GameLeaderboardSettings gameLeaderboardSettings = new GameLeaderboardSettings();
-         gameLeaderboardSettings.setId(leaderboardGroup.a());
+         gameLeaderboardSettings.setId(leaderboardGroup.getId());
          gameLeaderboardSettings.setMode(text3);
          gameLeaderboardSettings.setColumn(text2);
          gameLeaderboardSettings.setLocation(leaderboardGroup.getLocation());
          LeaderboardSource leaderboardSource = this.manager.createLeaderboardSource(gameLeaderboardSettings);
          leaderboardGroup.getMap().put(text3, leaderboardSource);
-         leaderboardSource.d();
+         leaderboardSource.refreshCache();
          int index2 = 0;
 
-         while (this.manager.getStorage().getStorage4().getLeaderboards().containsKey(String.valueOf(index2))) {
+         while (this.manager.getStorage().getLeaderboardStorage().getLeaderboards().containsKey(String.valueOf(index2))) {
             index2++;
          }
 
-         this.manager.getStorage().getStorage4().getLeaderboards().put(String.valueOf(index2), gameLeaderboardSettings);
-         this.manager.getStorage().getStorage4().c();
-         this.manager.getEngine().getDisplayManager().a(leaderboardGroup);
+         this.manager.getStorage().getLeaderboardStorage().getLeaderboards().put(String.valueOf(index2), gameLeaderboardSettings);
+         this.manager.getStorage().getLeaderboardStorage().save();
+         this.manager.getEngine().getDisplayManager().updateLeaderboardGroup(leaderboardGroup);
          sender.sendMessage("§aThe mode has been added!");
       }
    }

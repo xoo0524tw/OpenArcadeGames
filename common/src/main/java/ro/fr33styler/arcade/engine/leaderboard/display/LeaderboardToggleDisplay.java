@@ -18,12 +18,12 @@ import org.bukkit.entity.Player;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class LeaderboardToggleDisplay implements Context, Viewable {
-   private int a;
+   private int selectedIndex;
    private final LeaderboardToggle leaderboardToggle;
    private final Hologram hologram;
 
    public LeaderboardToggleDisplay(LeaderboardToggle leaderboardToggle2) {
-      this.hologram = new Hologram(leaderboardToggle2.b());
+      this.hologram = new Hologram(leaderboardToggle2.getLocation());
       this.leaderboardToggle = leaderboardToggle2;
    }
 
@@ -31,16 +31,16 @@ public class LeaderboardToggleDisplay implements Context, Viewable {
       return this.leaderboardToggle;
    }
 
-   public int b() {
-      return this.a;
+   public int getSelectedIndex() {
+      return this.selectedIndex;
    }
 
-   public void a(int index) {
-      this.a = index;
+   public void setSelectedIndex(int index) {
+      this.selectedIndex = index;
    }
 
-   public boolean b(int index) {
-      return this.hologram.a(index);
+   public boolean hasEntityId(int index) {
+      return this.hologram.hasEntityId(index);
    }
 
    public Location getLocation() {
@@ -51,13 +51,13 @@ public class LeaderboardToggleDisplay implements Context, Viewable {
       return this.hologram.getSet();
    }
 
-   public LeaderboardSource c(int index) {
+   public LeaderboardSource getSourceAt(int index) {
       if (this.leaderboardToggle.getList().isEmpty()) {
          return null;
       }
 
       for (String text : this.leaderboardToggle.getSettings().getLeaderboardIds()) {
-         LeaderboardGroup leaderboardGroup = (LeaderboardGroup)this.leaderboardToggle.getEngine().getDisplayManager().b().get(text);
+         LeaderboardGroup leaderboardGroup = (LeaderboardGroup)this.leaderboardToggle.getEngine().getDisplayManager().getLeaderboardGroups().get(text);
          if (leaderboardGroup != null) {
             int index2 = index % this.leaderboardToggle.getList().size();
             return (LeaderboardSource)leaderboardGroup.getMap().get(this.leaderboardToggle.getList().get(index2));
@@ -67,24 +67,24 @@ public class LeaderboardToggleDisplay implements Context, Viewable {
       return null;
    }
 
-   public void a(Player player, boolean flag) {
-      this.hologram.a(player, flag);
+   public void setVisible(Player player, boolean flag) {
+      this.hologram.setVisible(player, flag);
    }
 
    public String getVariable(String text) {
       return switch (text) {
-         case "mode_1" -> this.c(this.b()).c();
-         case "mode_2" -> this.c(this.b() + 1).c();
-         case "mode_3" -> this.c(this.b() + 2).c();
+         case "mode_1" -> this.getSourceAt(this.getSelectedIndex()).getModeTitle();
+         case "mode_2" -> this.getSourceAt(this.getSelectedIndex() + 1).getModeTitle();
+         case "mode_3" -> this.getSourceAt(this.getSelectedIndex() + 2).getModeTitle();
          default -> null;
       };
    }
 
-   public void a(ServerPlatform serverPlatform, List<Text> list) {
+   public void render(ServerPlatform serverPlatform, List<Text> list) {
       if (this.leaderboardToggle.getList().isEmpty()) {
-         this.hologram.a(serverPlatform, new String[]{ChatColor.RED + "No modes found!"});
+         this.hologram.setLines(serverPlatform, new String[]{ChatColor.RED + "No modes found!"});
       } else {
-         this.hologram.a(serverPlatform, TextRenderer.a(list, this));
+         this.hologram.setLines(serverPlatform, TextRenderer.render(list, this));
       }
    }
 }

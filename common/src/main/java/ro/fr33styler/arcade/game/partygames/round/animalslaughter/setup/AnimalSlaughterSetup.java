@@ -16,18 +16,18 @@ public class AnimalSlaughterSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "Animal Slaughter");
    }
 
-   public AnimalSlaughterMap i() {
+   public AnimalSlaughterMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new AnimalSlaughterSetPlayerSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesAnimalSlaughter(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesAnimalSlaughter(this.map);
+      super.finish();
    }
 }

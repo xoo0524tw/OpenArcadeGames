@@ -4,17 +4,17 @@ import java.util.Collection;
 import ro.fr33styler.arcade.api.engine.command.argument.Argument;
 
 public abstract class BaseArgument implements Argument {
-   private final String a;
+   private final String name;
 
    public BaseArgument(String text) {
-      this.a = text;
+      this.name = text;
    }
 
    public String getName() {
-      return this.a;
+      return this.name;
    }
 
    public void getSuggestions(String text, Collection<String> collection) {
-      collection.add("<" + this.a + ">");
+      collection.add("<" + this.name + ">");
    }
 }

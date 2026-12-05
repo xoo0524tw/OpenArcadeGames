@@ -149,7 +149,7 @@ public abstract class AbstractGame implements Game, Context {
          case "players" -> String.valueOf(this.getGamers().size());
          case "min_players" -> String.valueOf(this.getMap().getMinimumPlayers());
          case "max_players" -> String.valueOf(this.getMap().getMaximumPlayers());
-         default -> (String)EngineUtils.a((Object)this.phase.getVariable(text), this.getManager().getVariable(text));
+         default -> (String)EngineUtils.orElse((Object)this.phase.getVariable(text), this.getManager().getVariable(text));
       };
    }
 

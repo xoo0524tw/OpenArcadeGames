@@ -25,7 +25,7 @@ public class QuickJoinCommand extends BaseCommandExecutor {
     public void execute(CommandSender sender, String text, String[] texts, int index) {
         DefaultUser defaultUser = (DefaultUser) this.engine.getUsers().c((Player) sender);
         if (defaultUser != null) {
-            defaultUser.a(this.engine.getGameManagerRegistry().newGameSearcher());
+            defaultUser.quickJoin(this.engine.getGameManagerRegistry().newGameSearcher());
         }
     }
 }

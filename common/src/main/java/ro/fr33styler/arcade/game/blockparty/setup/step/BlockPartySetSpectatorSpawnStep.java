@@ -16,19 +16,19 @@ public class BlockPartySetSpectatorSpawnStep implements ClickSetupStep {
         this.blockPartySetup = blockPartySetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.blockPartySetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the spectators");
         defaultUser.sendMessage("§e  are teleported to.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.blockPartySetup.getUser().toPlayer();
-        this.blockPartySetup.getHotbar().a(0, () -> {
+        this.blockPartySetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.blockPartySetup.getMap().getPlayZone().a(location)) {
+            if (this.blockPartySetup.getMap().getPlayZone().contains(location)) {
                 this.blockPartySetup.getMap().setSpectator(location);
-                this.blockPartySetup.a(new BlockPartyAddPlayerSpawnStep(this.blockPartySetup));
+                this.blockPartySetup.advanceStep(new BlockPartyAddPlayerSpawnStep(this.blockPartySetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

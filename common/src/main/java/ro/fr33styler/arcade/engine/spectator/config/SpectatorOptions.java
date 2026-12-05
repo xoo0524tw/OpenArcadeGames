@@ -4,12 +4,12 @@ import org.bukkit.entity.Player;
 
 public class SpectatorOptions {
    private Player player;
-   private float b = 0.2F;
-   private boolean c;
-   private boolean d;
-   private boolean e;
-   private boolean f;
-   private boolean g;
+   private float speed = 0.2F;
+   private boolean autoTeleport;
+   private boolean nightVision;
+   private boolean firstPersonMode;
+   private boolean temporary;
+   private boolean external;
 
    public Player getPlayer() {
       return this.player;
@@ -19,51 +19,51 @@ public class SpectatorOptions {
       this.player = player2;
    }
 
-   public float b() {
-      return this.b;
+   public float getSpeed() {
+      return this.speed;
    }
 
-   public void a(float floatVal) {
-      this.b = floatVal;
+   public void setSpeed(float floatVal) {
+      this.speed = floatVal;
    }
 
-   public boolean c() {
-      return this.e;
+   public boolean isFirstPersonMode() {
+      return this.firstPersonMode;
    }
 
-   public void a(boolean flag) {
-      this.e = flag;
+   public void setFirstPersonMode(boolean flag) {
+      this.firstPersonMode = flag;
    }
 
-   public boolean d() {
-      return this.c;
+   public boolean isAutoTeleport() {
+      return this.autoTeleport;
    }
 
-   public void b(boolean flag) {
-      this.c = flag;
+   public void setAutoTeleport(boolean flag) {
+      this.autoTeleport = flag;
    }
 
-   public boolean e() {
-      return this.d;
+   public boolean isNightVision() {
+      return this.nightVision;
    }
 
-   public void c(boolean flag) {
-      this.d = flag;
+   public void setNightVision(boolean flag) {
+      this.nightVision = flag;
    }
 
-   public boolean f() {
-      return this.f;
+   public boolean isTemporary() {
+      return this.temporary;
    }
 
-   public void d(boolean flag) {
-      this.f = flag;
+   public void setTemporary(boolean flag) {
+      this.temporary = flag;
    }
 
-   public boolean g() {
-      return this.g;
+   public boolean isExternal() {
+      return this.external;
    }
 
-   public void e(boolean flag) {
-      this.g = flag;
+   public void setExternal(boolean flag) {
+      this.external = flag;
    }
 }

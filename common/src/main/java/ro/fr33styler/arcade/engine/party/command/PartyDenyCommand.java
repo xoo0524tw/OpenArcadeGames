@@ -40,18 +40,18 @@ public class PartyDenyCommand implements CommandExecutor {
             Player player2 = (Player)sender;
 
             for (PartyInvitation partyInvitation : internalParty.getList()) {
-               if (partyInvitation.a().equals(player2.getUniqueId())) {
+               if (partyInvitation.getTarget().equals(player2.getUniqueId())) {
                   internalParty.getList().remove(partyInvitation);
-                  sender.sendMessage(this.manager.a().getPartyInvitationDenied());
-                  Context context = Contexts.a((VariableProvider) text2 -> text2.equals("player") ? player2.getName() : null);
-                  player.sendMessage(this.manager.a().getPartyInvitationDeniedByPlayer().a(context));
+                  sender.sendMessage(this.manager.getMessages().getPartyInvitationDenied());
+                  Context context = Contexts.ofVariables((VariableProvider) text2 -> text2.equals("player") ? player2.getName() : null);
+                  player.sendMessage(this.manager.getMessages().getPartyInvitationDeniedByPlayer().render(context));
                   return;
                }
             }
 
-            sender.sendMessage(this.manager.a().getPartyInvitationNotFound());
+            sender.sendMessage(this.manager.getMessages().getPartyInvitationNotFound());
          } else {
-            sender.sendMessage(this.manager.a().getPartyNotAvailable());
+            sender.sendMessage(this.manager.getMessages().getPartyNotAvailable());
          }
       }
    }

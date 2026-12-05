@@ -9,7 +9,7 @@ import org.bukkit.scheduler.BukkitTask;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class EngineTicker implements Runnable {
-   private long a = 0L;
+   private long tick = 0L;
    private BukkitTask task;
    private final DefaultEngine engine;
 
@@ -17,15 +17,15 @@ public class EngineTicker implements Runnable {
       this.engine = engine2;
    }
 
-   public void a() {
-      if (VendorMarkerProbe.a(this.engine.getPlugin())) {
-         if (UserNonceMarkerProbe.a(this.engine.getPlugin())) {
+   public void start() {
+      if (VendorMarkerProbe.probe(this.engine.getPlugin())) {
+         if (UserNonceMarkerProbe.probe(this.engine.getPlugin())) {
             this.task = this.engine.getPlugin().getServer().getScheduler().runTaskTimer(this.engine.getPlugin(), this, 0L, 1L);
          }
       }
    }
 
-   public void b() {
+   public void stop() {
       if (this.task != null && !VersionAdapters.get().isTaskCancelled(this.task)) {
          this.task.cancel();
       }
@@ -33,18 +33,18 @@ public class EngineTicker implements Runnable {
 
    @Override
    public void run() {
-      this.engine.getGameManagerRegistry().a(this.a);
-      if (this.a % 20L == 0L) {
+      this.engine.getGameManagerRegistry().onTick(this.tick);
+      if (this.tick % 20L == 0L) {
          this.engine.getDisplayManager().run();
-         if (LeakMarkerProbe.a(this.engine.getPlugin())) {
-            this.engine.getUsers().a(this.a);
+         if (LeakMarkerProbe.probe(this.engine.getPlugin())) {
+            this.engine.getUsers().onTick(this.tick);
          }
       }
 
-      if (this.a % 72000L == 0L) {
-         this.engine.getDatabaseManager().getSqlDatabase().a();
+      if (this.tick % 72000L == 0L) {
+         this.engine.getDatabaseManager().getSqlDatabase().checkResetTimers();
       }
 
-      this.a++;
+      this.tick++;
    }
 }

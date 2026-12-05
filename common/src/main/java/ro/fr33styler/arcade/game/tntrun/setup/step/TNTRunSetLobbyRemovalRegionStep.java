@@ -17,7 +17,7 @@ public class TNTRunSetLobbyRemovalRegionStep implements ClickSetupStep {
         this.tNTRunSetup = tNTRunSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.tNTRunSetup.getUser();
         defaultUser.sendMessage("§e  Make a selection using the selection tool, then");
         defaultUser.sendMessage("§e  click the lime dye to set the lobby for removal");
@@ -25,29 +25,29 @@ public class TNTRunSetLobbyRemovalRegionStep implements ClickSetupStep {
         defaultUser.sendMessage("§e  click a block, your feet will be used.");
     }
 
-    public boolean d() {
+    public boolean usesSelectionTool() {
         return true;
     }
 
-    public void a() {
+    public void configureHotbar() {
         DefaultUser defaultUser = this.tNTRunSetup.getUser();
-        this.tNTRunSetup.getHotbar().a(0, () -> {
+        this.tNTRunSetup.getHotbar().setSlot(0, () -> {
         }, new ItemBuilder(Material.DIAMOND_SWORD).setDisplayName("§a§lSelection Tool").build());
-        this.tNTRunSetup.getHotbar().a(1, () -> {
-            Block block = defaultUser.k();
-            Block block2 = defaultUser.l();
+        this.tNTRunSetup.getHotbar().setSlot(1, () -> {
+            Block block = defaultUser.getSelectionPos1();
+            Block block2 = defaultUser.getSelectionPos2();
             if (block != null && block2 != null && block.getWorld() == block2.getWorld()) {
-                this.tNTRunSetup.getMap40().setLobbyZone(new Cuboid(block, block2));
-                defaultUser.a((org.bukkit.block.Block) null);
-                defaultUser.b((org.bukkit.block.Block) null);
-                this.tNTRunSetup.a(new TNTRunSetPlayZoneStep(this.tNTRunSetup));
+                this.tNTRunSetup.getMap().setLobbyZone(new Cuboid(block, block2));
+                defaultUser.setSelectionPos1((org.bukkit.block.Block) null);
+                defaultUser.setSelectionPos2((org.bukkit.block.Block) null);
+                this.tNTRunSetup.advanceStep(new TNTRunSetPlayZoneStep(this.tNTRunSetup));
             } else {
                 defaultUser.sendMessage("§cMust make a selection!");
             }
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby zone").build());
-        this.tNTRunSetup.getHotbar().a(2, () -> {
-            this.tNTRunSetup.getMap40().setLobbyZone((ro.fr33styler.arcade.engine.world.region.Cuboid) null);
-            this.tNTRunSetup.a(new TNTRunSetPlayZoneStep(this.tNTRunSetup));
+        this.tNTRunSetup.getHotbar().setSlot(2, () -> {
+            this.tNTRunSetup.getMap().setLobbyZone((ro.fr33styler.arcade.engine.world.region.Cuboid) null);
+            this.tNTRunSetup.advanceStep(new TNTRunSetPlayZoneStep(this.tNTRunSetup));
         }, new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§a§lSkip step").build());
     }
 }

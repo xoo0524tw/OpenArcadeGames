@@ -17,19 +17,19 @@ public class TNTTagSetPlayerSpawnStep implements ClickSetupStep {
         this.tNTTagSetup = tNTTagSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.tNTTagSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  spawn at.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.tNTTagSetup.getUser().toPlayer();
-        this.tNTTagSetup.getHotbar().a(0, () -> {
+        this.tNTTagSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.tNTTagSetup.getMap42().getPlayZone().a(location)) {
-                this.tNTTagSetup.getMap42().setSpawn(location);
-                this.tNTTagSetup.a((ro.fr33styler.arcade.engine.setup.SetupStep) null);
+            if (this.tNTTagSetup.getMap().getPlayZone().contains(location)) {
+                this.tNTTagSetup.getMap().setSpawn(location);
+                this.tNTTagSetup.advanceStep((ro.fr33styler.arcade.engine.setup.SetupStep) null);
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

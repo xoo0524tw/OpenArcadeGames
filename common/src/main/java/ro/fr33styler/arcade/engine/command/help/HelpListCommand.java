@@ -18,6 +18,6 @@ public class HelpListCommand extends HelpCommand {
    }
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
-      this.a(sender, this.commandNode, text, 1);
+      this.sendHelpPage(sender, this.commandNode, text, 1);
    }
 }

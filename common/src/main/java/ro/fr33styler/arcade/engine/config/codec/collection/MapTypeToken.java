@@ -13,7 +13,7 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class MapTypeToken implements TypeToken {
    public Object serialize(TypeContext typeContext, Object obj) {
-      TypeToken typeToken = this.a(typeContext);
+      TypeToken typeToken = this.resolveValueToken(typeContext);
       typeContext.setSection(typeContext.getSection().createSection(typeContext.getField().getId()));
       LinkedHashMap linkedHashMap = new LinkedHashMap();
 
@@ -26,9 +26,9 @@ public class MapTypeToken implements TypeToken {
    }
 
    public Object deserialize(TypeContext typeContext, Object obj) {
-      Map map = ConfigurationReflection.d(typeContext.getField());
+      Map map = ConfigurationReflection.getOrCreateMap(typeContext.getField());
       if (obj instanceof ConfigurationSection var4) {
-         TypeToken typeToken = this.a(typeContext);
+         TypeToken typeToken = this.resolveValueToken(typeContext);
          typeContext.setSection(var4);
          map.clear();
 
@@ -43,10 +43,10 @@ public class MapTypeToken implements TypeToken {
       return map;
    }
 
-   private TypeToken a(TypeContext typeContext) {
+   private TypeToken resolveValueToken(TypeContext typeContext) {
       Type[] types = typeContext.getField().getGenericParameters();
-      GenericTypeValidation.b(types);
-      Class clazz = ConfigurationReflection.a(types[1]);
+      GenericTypeValidation.validateMapGenericTypes(types);
+      Class clazz = ConfigurationReflection.resolveRawClass(types[1]);
       TypeToken typeToken = typeContext.getRegistry().get(clazz, typeContext.getField().getId());
       typeContext.setField(typeContext.getField().modifiedClone(types[1]));
       return typeToken;

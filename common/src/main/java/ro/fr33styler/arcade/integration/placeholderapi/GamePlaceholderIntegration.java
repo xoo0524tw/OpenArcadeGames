@@ -7,25 +7,25 @@ import org.bukkit.Bukkit;
 
 public class GamePlaceholderIntegration extends PluginIntegration {
    private GamePlaceholderExpansion gamePlaceholderExpansion;
-   private final AbstractGameManager b;
+   private final AbstractGameManager manager;
 
    public GamePlaceholderIntegration(AbstractGameManager abstractGameManager) {
-      this.b = abstractGameManager;
+      this.manager = abstractGameManager;
    }
 
    @Override
-   public boolean a() {
+   public boolean canEnable() {
       return Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null;
    }
 
    @Override
-   public void b() {
-      this.gamePlaceholderExpansion = new GamePlaceholderExpansion(this.b);
+   public void onEnable() {
+      this.gamePlaceholderExpansion = new GamePlaceholderExpansion(this.manager);
       this.gamePlaceholderExpansion.register();
    }
 
    @Override
-   public void c() {
+   public void onDisable() {
       this.gamePlaceholderExpansion.unregister();
    }
 }

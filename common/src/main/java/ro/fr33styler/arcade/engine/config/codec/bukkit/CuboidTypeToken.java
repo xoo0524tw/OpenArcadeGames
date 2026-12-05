@@ -13,8 +13,8 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 public class CuboidTypeToken implements TypeToken {
    public Object serialize(TypeContext typeContext, Object obj) {
       Cuboid cuboid = (Cuboid)obj;
-      Location location = cuboid.b();
-      Location location2 = cuboid.c();
+      Location location = cuboid.getMin();
+      Location location2 = cuboid.getMax();
       String text = location.getWorld().getName();
       int index = location.getBlockX();
       int index2 = location.getBlockY();

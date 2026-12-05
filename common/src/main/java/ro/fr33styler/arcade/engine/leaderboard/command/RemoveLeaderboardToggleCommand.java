@@ -30,26 +30,26 @@ public class RemoveLeaderboardToggleCommand extends BaseCommandExecutor {
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       Player player = (Player)sender;
       Location location = player.getEyeLocation();
-      List list = this.engine.getDisplayManager().c();
-      LeaderboardToggle leaderboardToggle = (LeaderboardToggle)ViewDistance.a(location, list, LeaderboardToggle::b);
+      List list = this.engine.getDisplayManager().getLeaderboardToggles();
+      LeaderboardToggle leaderboardToggle = (LeaderboardToggle)ViewDistance.findTarget(location, list, LeaderboardToggle::getLocation);
       if (leaderboardToggle == null) {
          player.sendMessage("§cYou must look at the toggler!");
       } else {
          list.remove(leaderboardToggle);
 
          for (DefaultUser defaultUser : this.engine.getUsers()) {
-            defaultUser.b(leaderboardToggle);
+            defaultUser.removeLeaderboardToggle(leaderboardToggle);
          }
 
          for (String text2 : leaderboardToggle.getSettings().getLeaderboardIds()) {
-            LeaderboardGroup leaderboardGroup = (LeaderboardGroup)this.engine.getDisplayManager().b().get(text2);
+            LeaderboardGroup leaderboardGroup = (LeaderboardGroup)this.engine.getDisplayManager().getLeaderboardGroups().get(text2);
             if (leaderboardGroup != null) {
-               this.engine.getUsers().c(leaderboardGroup);
+               this.engine.getUsers().refreshLeaderboardGroup(leaderboardGroup);
             }
          }
 
-         this.engine.getDatabaseManager().getTogglersData().remove(leaderboardToggle.a());
-         this.engine.getDatabaseManager().f();
+         this.engine.getDatabaseManager().getTogglersData().remove(leaderboardToggle.getId());
+         this.engine.getDatabaseManager().saveConfig();
          player.sendMessage("§aThe toggler has been removed!");
       }
    }

@@ -20,19 +20,19 @@ public class MinecartRacingSetPlayerSpawnStep implements ClickSetupStep {
         this.minecartRacingSetup = minecartRacingSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.minecartRacingSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the player");
         defaultUser.sendMessage("§e  is teleported to on game start.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.minecartRacingSetup.getUser().toPlayer();
-        this.minecartRacingSetup.getHotbar().a(0, () -> {
+        this.minecartRacingSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.minecartRacingSetup.i().getPlayZone().a(location)) {
+            if (this.minecartRacingSetup.getRoundMap().getPlayZone().contains(location)) {
                 this.minecartRacingLane.setSpawn(location);
-                this.minecartRacingSetup.a(new MinecartRacingSetMinecartSpawnStep(this.minecartRacingLane, this.minecartRacingSetup));
+                this.minecartRacingSetup.advanceStep(new MinecartRacingSetMinecartSpawnStep(this.minecartRacingLane, this.minecartRacingSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

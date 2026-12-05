@@ -16,19 +16,19 @@ public class BombLobbersSetSpectatorSpawnStep implements ClickSetupStep {
         this.bombLobbersSetup = bombLobbersSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.bombLobbersSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the spectators");
         defaultUser.sendMessage("§e  are teleported to.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.bombLobbersSetup.getUser().toPlayer();
-        this.bombLobbersSetup.getHotbar().a(0, () -> {
+        this.bombLobbersSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.bombLobbersSetup.getMap16().getPlayZone().a(location)) {
-                this.bombLobbersSetup.getMap16().setSpectator(location);
-                this.bombLobbersSetup.a(new BombLobbersSetRedTeamZoneStep(this.bombLobbersSetup));
+            if (this.bombLobbersSetup.getMap().getPlayZone().contains(location)) {
+                this.bombLobbersSetup.getMap().setSpectator(location);
+                this.bombLobbersSetup.advanceStep(new BombLobbersSetRedTeamZoneStep(this.bombLobbersSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

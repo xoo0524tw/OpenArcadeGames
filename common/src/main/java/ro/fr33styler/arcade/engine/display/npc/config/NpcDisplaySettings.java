@@ -12,7 +12,7 @@ public class NpcDisplaySettings {
    private List<Text> list;
    private Context context;
    private Location location;
-   private String d;
+   private String command;
    private SkinTexture skinTexture;
    private NpcEquipment npcEquipment;
 
@@ -40,12 +40,12 @@ public class NpcDisplaySettings {
       this.location = location2;
    }
 
-   public String d() {
-      return this.d;
+   public String getCommand() {
+      return this.command;
    }
 
-   public void a(String text) {
-      this.d = text;
+   public void setCommand(String text) {
+      this.command = text;
    }
 
    public SkinTexture getSkinTexture() {

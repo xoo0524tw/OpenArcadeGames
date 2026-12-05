@@ -5,32 +5,32 @@ import org.bukkit.inventory.ItemStack;
 
 public final class PlayerHotbar {
    private final Player player;
-   private final Runnable[] b = new Runnable[9];
+   private final Runnable[] actions = new Runnable[9];
 
    public PlayerHotbar(Player player2) {
       this.player = player2;
    }
 
-   public boolean a(int index) {
-      return index < 9 && this.b[index] != null;
+   public boolean hasAction(int index) {
+      return index < 9 && this.actions[index] != null;
    }
 
-   public void b(int index) {
-      Runnable runnable = this.b[index];
+   public void trigger(int index) {
+      Runnable runnable = this.actions[index];
       if (runnable != null) {
          runnable.run();
       }
    }
 
-   public void a(int index, Runnable runnable, ItemStack item) {
-      this.b[index] = runnable;
+   public void setSlot(int index, Runnable runnable, ItemStack item) {
+      this.actions[index] = runnable;
       this.player.getInventory().setItem(index, item);
    }
 
-   public void a() {
+   public void clear() {
       for (int index = 0; index < 9; index++) {
-         if (this.b[index] != null) {
-            this.b[index] = null;
+         if (this.actions[index] != null) {
+            this.actions[index] = null;
             this.player.getInventory().setItem(index, null);
          }
       }

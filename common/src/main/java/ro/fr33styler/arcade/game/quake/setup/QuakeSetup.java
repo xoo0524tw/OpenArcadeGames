@@ -13,24 +13,24 @@ import org.bukkit.World;
 
 public class QuakeSetup extends ArenaSetup {
    private final QuakeMap map;
-   private final QuakeManager d;
+   private final QuakeManager manager;
    private final SetupTarget setupTarget;
 
    public QuakeSetup(DefaultUser defaultUser, QuakeMap map2, QuakeManager quakeManager, SetupTarget setupTarget2) {
       super(defaultUser, quakeManager.getName());
-      this.d = quakeManager;
+      this.manager = quakeManager;
       this.map = map2;
       this.setupTarget = setupTarget2;
       this.setupStep = new QuakeSetArenaNameStep(this);
    }
 
-   public QuakeMap getMap37() {
+   public QuakeMap getMap() {
       return this.map;
    }
 
    @Override
-   public void f() {
-      super.f();
+   public void finish() {
+      super.finish();
       if (this.setupTarget == SetupTarget.TEMPLATE) {
          World world = this.map.getLobby().getWorld();
          if (world == null) {
@@ -38,11 +38,11 @@ public class QuakeSetup extends ArenaSetup {
          }
 
          GameTemplate gameTemplate = new GameTemplate(this.map.getId(), this.map);
-         this.d.getSessions().b(gameTemplate);
-         this.d.getWorldProvider().a(gameTemplate);
+         this.manager.getSessions().registerTemplate(gameTemplate);
+         this.manager.getWorldProvider().saveTemplate(gameTemplate);
       } else if (this.setupTarget == SetupTarget.MAP) {
-         this.d.getSessions().registerGame(new QuakeGame(this.d, this.map));
-         this.d.getStorage().getStorage().a(this.map);
+         this.manager.getSessions().registerGame(new QuakeGame(this.manager, this.map));
+         this.manager.getStorage().getStorage().save(this.map);
       }
    }
 }

@@ -10,35 +10,35 @@ import ro.fr33styler.arcade.platform.api.npc.Npc;
 import org.bukkit.Color;
 
 public class BlockPartyEndingPhase extends EndingPhase {
-   private int b;
-   private final BlockPartyGame game2;
+   private int tabRemovalTicks;
+   private final BlockPartyGame blockPartyGame;
 
    public BlockPartyEndingPhase(BlockPartyGame game22) {
       super(game22);
-      this.game2 = game22;
+      this.blockPartyGame = game22;
    }
 
    @Override
    public void start() {
       super.start();
-      this.game2.setPodiumNpcs(new Npc[Math.min(3, this.game2.getStandings().length)]);
-      ServerPlatform serverPlatform = this.game2.getManager().getEngine().getPlatform();
-      if (this.game2.getStandings().length > 0) {
-         this.game2.getPodiumNpcs()[0] = serverPlatform.getNpcFactory().createPlayerNpc(this.game2.getMap().getTopFirst(), this.game2.getStandings()[0].toPlayer());
+      this.blockPartyGame.setPodiumNpcs(new Npc[Math.min(3, this.blockPartyGame.getStandings().length)]);
+      ServerPlatform serverPlatform = this.blockPartyGame.getManager().getEngine().getPlatform();
+      if (this.blockPartyGame.getStandings().length > 0) {
+         this.blockPartyGame.getPodiumNpcs()[0] = serverPlatform.getNpcFactory().createPlayerNpc(this.blockPartyGame.getMap().getTopFirst(), this.blockPartyGame.getStandings()[0].toPlayer());
       }
 
-      if (this.game2.getStandings().length > 1) {
-         this.game2.getPodiumNpcs()[1] = serverPlatform.getNpcFactory().createPlayerNpc(this.game2.getMap().getTopSecond(), this.game2.getStandings()[1].toPlayer());
+      if (this.blockPartyGame.getStandings().length > 1) {
+         this.blockPartyGame.getPodiumNpcs()[1] = serverPlatform.getNpcFactory().createPlayerNpc(this.blockPartyGame.getMap().getTopSecond(), this.blockPartyGame.getStandings()[1].toPlayer());
       }
 
-      if (this.game2.getStandings().length > 2) {
-         this.game2.getPodiumNpcs()[2] = serverPlatform.getNpcFactory().createPlayerNpc(this.game2.getMap().getTopThird(), this.game2.getStandings()[2].toPlayer());
+      if (this.blockPartyGame.getStandings().length > 2) {
+         this.blockPartyGame.getPodiumNpcs()[2] = serverPlatform.getNpcFactory().createPlayerNpc(this.blockPartyGame.getMap().getTopThird(), this.blockPartyGame.getStandings()[2].toPlayer());
       }
 
-      for (BlockPartyGamer blockPartyGamer : this.game2.getGamers()) {
-         blockPartyGamer.a(this.game2.getMap().getTopLobby());
+      for (BlockPartyGamer blockPartyGamer : this.blockPartyGame.getGamers()) {
+         blockPartyGamer.teleport(this.blockPartyGame.getMap().getTopLobby());
 
-         for (Npc npc : this.game2.getPodiumNpcs()) {
+         for (Npc npc : this.blockPartyGame.getPodiumNpcs()) {
             npc.setVisible(blockPartyGamer.toPlayer(), true);
          }
       }
@@ -47,32 +47,32 @@ public class BlockPartyEndingPhase extends EndingPhase {
    @Override
    public void stop() {
       super.stop();
-      this.game2.setPodiumNpcs((ro.fr33styler.arcade.platform.api.npc.Npc[])null);
-      this.game2.setStandings((ro.fr33styler.arcade.game.blockparty.player.BlockPartyGamer[])null);
-      this.b = 0;
+      this.blockPartyGame.setPodiumNpcs((ro.fr33styler.arcade.platform.api.npc.Npc[])null);
+      this.blockPartyGame.setStandings((ro.fr33styler.arcade.game.blockparty.player.BlockPartyGamer[])null);
+      this.tabRemovalTicks = 0;
    }
 
    @Override
    public void onTick(long longVal) {
-      if (longVal % 20L == 0L && this.b++ == 3) {
-         this.b();
+      if (longVal % 20L == 0L && this.tabRemovalTicks++ == 3) {
+         this.removePodiumFromTabList();
       }
 
       super.onTick(longVal);
    }
 
-   protected void b() {
-      for (BlockPartyGamer blockPartyGamer : this.game2.getGamers()) {
-         for (Npc npc : this.game2.getPodiumNpcs()) {
+   protected void removePodiumFromTabList() {
+      for (BlockPartyGamer blockPartyGamer : this.blockPartyGame.getGamers()) {
+         for (Npc npc : this.blockPartyGame.getPodiumNpcs()) {
             npc.removeFromTabList(blockPartyGamer.toPlayer());
          }
       }
    }
 
    @Override
-   protected void a() {
-      for (Npc npc : this.game2.getPodiumNpcs()) {
-         Fireworks.a(this.game2.getEngine().getPlatform(), npc.getLocation(), Color.YELLOW);
+   protected void spawnFireworks() {
+      for (Npc npc : this.blockPartyGame.getPodiumNpcs()) {
+         Fireworks.detonateColored(this.blockPartyGame.getEngine().getPlatform(), npc.getLocation(), Color.YELLOW);
       }
    }
 }

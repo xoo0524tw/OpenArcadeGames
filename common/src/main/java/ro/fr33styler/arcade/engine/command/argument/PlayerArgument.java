@@ -14,7 +14,7 @@ public class PlayerArgument extends StringArgument {
    @Override
    public void getSuggestions(String text, Collection<String> collection) {
       for (Player player : Bukkit.getOnlinePlayers()) {
-         if (Strings.a(player.getName(), text, true)) {
+         if (Strings.startsWith(player.getName(), text, true)) {
             collection.add(player.getName());
          }
       }

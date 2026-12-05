@@ -17,29 +17,29 @@ public class TNTTagSetPlayZoneStep implements ClickSetupStep {
         this.tNTTagSetup = tNTTagSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.tNTTagSetup.getUser();
         defaultUser.sendMessage("§e  Make a selection using the selection tool, then");
         defaultUser.sendMessage("§e  click the lime dye to set the play zone. If you");
         defaultUser.sendMessage("§e  can't click a block, your feet will be used.");
     }
 
-    public boolean d() {
+    public boolean usesSelectionTool() {
         return true;
     }
 
-    public void a() {
+    public void configureHotbar() {
         DefaultUser defaultUser = this.tNTTagSetup.getUser();
-        this.tNTTagSetup.getHotbar().a(0, () -> {
+        this.tNTTagSetup.getHotbar().setSlot(0, () -> {
         }, new ItemBuilder(Material.DIAMOND_SWORD).setDisplayName("§a§lSelection Tool").build());
-        this.tNTTagSetup.getHotbar().a(1, () -> {
-            Block block = defaultUser.k();
-            Block block2 = defaultUser.l();
+        this.tNTTagSetup.getHotbar().setSlot(1, () -> {
+            Block block = defaultUser.getSelectionPos1();
+            Block block2 = defaultUser.getSelectionPos2();
             if (block != null && block2 != null && block.getWorld() == block2.getWorld()) {
-                defaultUser.a((org.bukkit.block.Block) null);
-                defaultUser.b((org.bukkit.block.Block) null);
-                this.tNTTagSetup.getMap42().setPlayZone(new Cuboid(block, block2));
-                this.tNTTagSetup.a(new TNTTagSetSpectatorSpawnStep(this.tNTTagSetup));
+                defaultUser.setSelectionPos1((org.bukkit.block.Block) null);
+                defaultUser.setSelectionPos2((org.bukkit.block.Block) null);
+                this.tNTTagSetup.getMap().setPlayZone(new Cuboid(block, block2));
+                this.tNTTagSetup.advanceStep(new TNTTagSetSpectatorSpawnStep(this.tNTTagSetup));
             } else {
                 defaultUser.sendMessage("§cMust make a selection!");
             }

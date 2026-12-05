@@ -16,119 +16,119 @@ import java.util.UUID;
 import java.util.Map.Entry;
 
 public class ServerConnection implements Closeable {
-   private int a;
-   private final String b;
-   private final Socket c;
+   private int missedKeepAlives;
+   private final String serverName;
+   private final Socket socket;
    private final RemoteJoinController remoteJoinController;
-   private final DataInputStream e;
-   private final DataOutputStream f;
+   private final DataInputStream inputStream;
+   private final DataOutputStream outputStream;
    private NetworkSnapshot networkSnapshot;
 
    public ServerConnection(RemoteJoinController remoteJoinController2, Socket socket) throws java.io.IOException {
       this.remoteJoinController = remoteJoinController2;
-      this.c = socket;
-      this.e = new DataInputStream(socket.getInputStream());
-      this.f = new DataOutputStream(socket.getOutputStream());
-      this.b = this.e.readUTF();
+      this.socket = socket;
+      this.inputStream = new DataInputStream(socket.getInputStream());
+      this.outputStream = new DataOutputStream(socket.getOutputStream());
+      this.serverName = this.inputStream.readUTF();
    }
 
-   public String a() {
-      return this.b;
+   public String getServerName() {
+      return this.serverName;
    }
 
-   public int b() {
-      return this.a;
+   public int getMissedKeepAlives() {
+      return this.missedKeepAlives;
    }
 
-   public void a(int index) {
-      this.a = index;
+   public void setMissedKeepAlives(int index) {
+      this.missedKeepAlives = index;
    }
 
-   public DataInputStream c() {
-      return this.e;
+   public DataInputStream getInputStream() {
+      return this.inputStream;
    }
 
-   public DataOutputStream d() {
-      return this.f;
+   public DataOutputStream getOutputStream() {
+      return this.outputStream;
    }
 
    public RemoteJoinController getRemoteJoinController() {
       return this.remoteJoinController;
    }
 
-   public void f() {
-      this.remoteJoinController.a(() -> {
-         this.f.writeUTF("keep-alive");
-         this.f.flush();
+   public void sendKeepAlive() {
+      this.remoteJoinController.submitAsync(() -> {
+         this.outputStream.writeUTF("keep-alive");
+         this.outputStream.flush();
          return null;
       });
    }
 
-   public void a(DefaultGameManagerRegistry defaultGameManagerRegistry) {
+   public void clearRemoteState(DefaultGameManagerRegistry defaultGameManagerRegistry) {
       for (AbstractGameManager abstractGameManager : defaultGameManagerRegistry) {
-         this.a(abstractGameManager);
-         this.b(abstractGameManager);
+         this.removeRemoteSessions(abstractGameManager);
+         this.removeRejoinEntries(abstractGameManager);
       }
    }
 
-   private void a(AbstractGameManager abstractGameManager) {
+   private void removeRemoteSessions(AbstractGameManager abstractGameManager) {
       if (this.networkSnapshot != null) {
          ManagerSnapshot managerSnapshot = (ManagerSnapshot)this.networkSnapshot.getMap().get(abstractGameManager.getId());
          if (managerSnapshot != null) {
-            for (String text : managerSnapshot.a().keySet()) {
-               abstractGameManager.getSessions().g(text + "@" + this.b);
+            for (String text : managerSnapshot.getSessions().keySet()) {
+               abstractGameManager.getSessions().unregisterSession(text + "@" + this.serverName);
             }
          }
       }
    }
 
-   private void a(AbstractGameManager abstractGameManager, ManagerSnapshot managerSnapshot) {
-      this.a(abstractGameManager);
+   private void updateRemoteSessions(AbstractGameManager abstractGameManager, ManagerSnapshot managerSnapshot) {
+      this.removeRemoteSessions(abstractGameManager);
 
-      for (Entry entry : managerSnapshot.a().entrySet()) {
+      for (Entry entry : managerSnapshot.getSessions().entrySet()) {
          if (entry.getValue() instanceof RemoteSession var5) {
-            var5.a(this, abstractGameManager);
-            abstractGameManager.getSessions().a((String)entry.getKey() + "@" + this.b, var5);
+            var5.attach(this, abstractGameManager);
+            abstractGameManager.getSessions().registerSession((String)entry.getKey() + "@" + this.serverName, var5);
          }
       }
    }
 
-   private void b(AbstractGameManager abstractGameManager) {
+   private void removeRejoinEntries(AbstractGameManager abstractGameManager) {
       if (this.networkSnapshot != null) {
          ManagerSnapshot managerSnapshot = (ManagerSnapshot)this.networkSnapshot.getMap().get(abstractGameManager.getId());
          if (managerSnapshot != null) {
-            abstractGameManager.getSessions().e().values().removeAll(managerSnapshot.b().values());
+            abstractGameManager.getSessions().getRejoinGames().values().removeAll(managerSnapshot.getRejoins().values());
          }
       }
    }
 
-   private void b(AbstractGameManager abstractGameManager, ManagerSnapshot managerSnapshot) {
-      this.b(abstractGameManager);
+   private void updateRejoinEntries(AbstractGameManager abstractGameManager, ManagerSnapshot managerSnapshot) {
+      this.removeRejoinEntries(abstractGameManager);
 
-      for (Entry entry : managerSnapshot.b().entrySet()) {
-         String text = (String)entry.getValue() + "@" + this.b;
-         abstractGameManager.getSessions().e().put((UUID)entry.getKey(), text);
+      for (Entry entry : managerSnapshot.getRejoins().entrySet()) {
+         String text = (String)entry.getValue() + "@" + this.serverName;
+         abstractGameManager.getSessions().getRejoinGames().put((UUID)entry.getKey(), text);
       }
    }
 
-   public void a(NetworkSnapshot networkSnapshot2) {
-      for (AbstractGameManager abstractGameManager : this.remoteJoinController.getManager25().getEngine().getGameManagerRegistry()) {
+   public void applySnapshot(NetworkSnapshot networkSnapshot2) {
+      for (AbstractGameManager abstractGameManager : this.remoteJoinController.getManager().getEngine().getGameManagerRegistry()) {
          ManagerSnapshot managerSnapshot = (ManagerSnapshot)networkSnapshot2.getMap().get(abstractGameManager.getId());
          if (managerSnapshot != null) {
-            this.a(abstractGameManager, managerSnapshot);
-            this.b(abstractGameManager, managerSnapshot);
+            this.updateRemoteSessions(abstractGameManager, managerSnapshot);
+            this.updateRejoinEntries(abstractGameManager, managerSnapshot);
          }
       }
 
       this.networkSnapshot = networkSnapshot2;
    }
 
-   public boolean g() {
-      return this.c.isClosed();
+   public boolean isClosed() {
+      return this.socket.isClosed();
    }
 
    @Override
    public void close() {
-      EngineUtils.a(this.c);
+      EngineUtils.closeQuietly(this.socket);
    }
 }

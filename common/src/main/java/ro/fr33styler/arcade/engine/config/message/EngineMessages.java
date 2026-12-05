@@ -10,107 +10,107 @@ import ro.fr33styler.arcade.api.engine.config.serialize.Configuration;
 
 public class EngineMessages implements Configuration {
    @Setting("command-no-permission")
-   private String commandNoPermission = Strings.a("&cYou're not allowed to use this command!");
+   private String commandNoPermission = Strings.colorize("&cYou're not allowed to use this command!");
    @Setting("restricted-command")
-   private String restrictedCommand = Strings.a("&cYou can't use commands while in game!");
+   private String restrictedCommand = Strings.colorize("&cYou can't use commands while in game!");
    @Setting("quickjoin-not-found")
-   private String quickjoinNotFound = Strings.a("&cNo game found!");
+   private String quickjoinNotFound = Strings.colorize("&cNo game found!");
    @Setting("quickjoin-started-not-found")
-   private String quickjoinStartedNotFound = Strings.a("&cThere are no in-progress games with room! Try joining a new game!");
+   private String quickjoinStartedNotFound = Strings.colorize("&cThere are no in-progress games with room! Try joining a new game!");
    @Setting("chat-waiting")
-   private Text chatWaiting = TextParser.a("&7%player%&f: %message%");
+   private Text chatWaiting = TextParser.parse("&7%player%&f: %message%");
    @Setting("game-you-left")
-   private String gameYouLeft = Strings.a("&cYou left the game!");
+   private String gameYouLeft = Strings.colorize("&cYou left the game!");
    @Setting("game-no-reservation")
-   private String gameNoReservation = Strings.a("&cNo reservation found!");
+   private String gameNoReservation = Strings.colorize("&cNo reservation found!");
    @Setting("spectator-title")
-   private String spectatorTitle = Strings.a("Spectator settings");
+   private String spectatorTitle = Strings.colorize("Spectator settings");
    @Setting("spectator-item-no-speed")
-   private String spectatorItemNoSpeed = Strings.a("&aNo speed");
+   private String spectatorItemNoSpeed = Strings.colorize("&aNo speed");
    @Setting("spectator-item-speed-1")
-   private String spectatorItemSpeed1 = Strings.a("&aSpeed 1");
+   private String spectatorItemSpeed1 = Strings.colorize("&aSpeed 1");
    @Setting("spectator-item-speed-2")
-   private String spectatorItemSpeed2 = Strings.a("&aSpeed 2");
+   private String spectatorItemSpeed2 = Strings.colorize("&aSpeed 2");
    @Setting("spectator-item-speed-3")
-   private String spectatorItemSpeed3 = Strings.a("&aSpeed 3");
+   private String spectatorItemSpeed3 = Strings.colorize("&aSpeed 3");
    @Setting("spectator-item-speed-4")
-   private String spectatorItemSpeed4 = Strings.a("&aSpeed 4");
+   private String spectatorItemSpeed4 = Strings.colorize("&aSpeed 4");
    @Setting("spectator-item-teleport-on")
-   private String spectatorItemTeleportOn = Strings.a("&aEnable Auto Teleport");
+   private String spectatorItemTeleportOn = Strings.colorize("&aEnable Auto Teleport");
    @Setting("spectator-item-teleport-off")
-   private String spectatorItemTeleportOff = Strings.a("&cDisable Auto Teleport");
+   private String spectatorItemTeleportOff = Strings.colorize("&cDisable Auto Teleport");
    @Setting("spectator-item-night-vision-on")
-   private String spectatorItemNightVisionOn = Strings.a("&aEnable Night Vision");
+   private String spectatorItemNightVisionOn = Strings.colorize("&aEnable Night Vision");
    @Setting("spectator-item-night-vision-off")
-   private String spectatorItemNightVisionOff = Strings.a("&cDisable Night Vision");
+   private String spectatorItemNightVisionOff = Strings.colorize("&cDisable Night Vision");
    @Setting("spectator-item-first-person-on")
-   private String spectatorItemFirstPersonOn = Strings.a("&aEnable First Person");
+   private String spectatorItemFirstPersonOn = Strings.colorize("&aEnable First Person");
    @Setting("spectator-item-first-person-off")
-   private String spectatorItemFirstPersonOff = Strings.a("&cDisable First Person");
+   private String spectatorItemFirstPersonOff = Strings.colorize("&cDisable First Person");
    @Setting("spectator-no-speed")
-   private String spectatorNoSpeed = Strings.a("&cYou no longer have any speed effects!");
+   private String spectatorNoSpeed = Strings.colorize("&cYou no longer have any speed effects!");
    @Setting("spectator-speed-1")
-   private String spectatorSpeed1 = Strings.a("&aYou now have Speed 1");
+   private String spectatorSpeed1 = Strings.colorize("&aYou now have Speed 1");
    @Setting("spectator-speed-2")
-   private String spectatorSpeed2 = Strings.a("&aYou now have Speed 2");
+   private String spectatorSpeed2 = Strings.colorize("&aYou now have Speed 2");
    @Setting("spectator-speed-3")
-   private String spectatorSpeed3 = Strings.a("&aYou now have Speed 3");
+   private String spectatorSpeed3 = Strings.colorize("&aYou now have Speed 3");
    @Setting("spectator-speed-4")
-   private String spectatorSpeed4 = Strings.a("&aYou now have Speed 4");
+   private String spectatorSpeed4 = Strings.colorize("&aYou now have Speed 4");
    @Setting("spectator-teleport-on")
-   private String spectatorTeleportOn = Strings.a("&aOnce you select a player using your compass, it will auto teleport you to them!");
+   private String spectatorTeleportOn = Strings.colorize("&aOnce you select a player using your compass, it will auto teleport you to them!");
    @Setting("spectator-teleport-off")
-   private String spectatorTeleportOff = Strings.a("&cYou will no longer auto teleport to targets!");
+   private String spectatorTeleportOff = Strings.colorize("&cYou will no longer auto teleport to targets!");
    @Setting("spectator-night-vision-on")
-   private String spectatorNightVisionOn = Strings.a("&aYou now have night vision!");
+   private String spectatorNightVisionOn = Strings.colorize("&aYou now have night vision!");
    @Setting("spectator-night-vision-off")
-   private String spectatorNightVisionOff = Strings.a("&cYou no longer have night vision!");
+   private String spectatorNightVisionOff = Strings.colorize("&cYou no longer have night vision!");
    @Setting("spectator-first-person-on")
-   private String spectatorFirstPersonOn = Strings.a("&aYou will now by default use First Person spectating!");
+   private String spectatorFirstPersonOn = Strings.colorize("&aYou will now by default use First Person spectating!");
    @Setting("spectator-first-person-off")
-   private String spectatorFirstPersonOff = Strings.a("&cYou will now by default use Third Person spectating!");
+   private String spectatorFirstPersonOff = Strings.colorize("&cYou will now by default use Third Person spectating!");
    @Setting("party-not-available")
-   private String partyNotAvailable = Strings.a("&cThe party is not available!");
+   private String partyNotAvailable = Strings.colorize("&cThe party is not available!");
    @Setting("party-already-in-a-party")
-   private String partyAlreadyInAParty = Strings.a("&cPlayer is already in a party!");
+   private String partyAlreadyInAParty = Strings.colorize("&cPlayer is already in a party!");
    @Setting("party-not-in-a-party")
-   private String partyNotInAParty = Strings.a("&cPlayer is not in a party!");
+   private String partyNotInAParty = Strings.colorize("&cPlayer is not in a party!");
    @Setting("party-not-in-your-party")
-   private String partyNotInYourParty = Strings.a("&cThe player is not in your party!");
+   private String partyNotInYourParty = Strings.colorize("&cThe player is not in your party!");
    @Setting("party-not-a-leader")
-   private String partyNotALeader = Strings.a("&cYou are not the leader of this party!");
+   private String partyNotALeader = Strings.colorize("&cYou are not the leader of this party!");
    @Setting("party-kick-leader-denied")
-   private String partyKickLeaderDenied = Strings.a("&cThe party leader cannot be kicked.");
+   private String partyKickLeaderDenied = Strings.colorize("&cThe party leader cannot be kicked.");
    @Setting("party-disbanded")
-   private String partyDisbanded = Strings.a("&aThe party has been disbanded!");
+   private String partyDisbanded = Strings.colorize("&aThe party has been disbanded!");
    @Setting("party-left")
-   private String partyLeft = Strings.a("&aYou left the party!");
+   private String partyLeft = Strings.colorize("&aYou left the party!");
    @Setting("party-player-left")
-   private Text partyPlayerLeft = TextParser.a("&a%player% &eleft the party!");
+   private Text partyPlayerLeft = TextParser.parse("&a%player% &eleft the party!");
    @Setting("party-only-leader")
-   private String partyOnlyLeader = Strings.a("&cOnly the party leader can join games!");
+   private String partyOnlyLeader = Strings.colorize("&cOnly the party leader can join games!");
    @Setting("party-kick-by-you")
-   private String partyKickByYou = Strings.a("&aThe player has been kicked from your party!");
+   private String partyKickByYou = Strings.colorize("&aThe player has been kicked from your party!");
    @Setting("party-kick-received")
-   private String partyKickReceived = Strings.a("&aYou have been kicked from this party!");
+   private String partyKickReceived = Strings.colorize("&aYou have been kicked from this party!");
    @Setting("party-invited-sent")
-   private Text partyInvitedSent = TextParser.a("&eYou've invited &a%player% &eto the party!");
+   private Text partyInvitedSent = TextParser.parse("&eYou've invited &a%player% &eto the party!");
    @Setting("party-invited-received")
-   private Text partyInvitedReceived = TextParser.a("&eYou've been invited to &a%player%&e's party!");
+   private Text partyInvitedReceived = TextParser.parse("&eYou've been invited to &a%player%&e's party!");
    @Setting("party-invitation-not-found")
-   private String partyInvitationNotFound = Strings.a("&cYou have not been invited by this party!");
+   private String partyInvitationNotFound = Strings.colorize("&cYou have not been invited by this party!");
    @Setting("party-invitation-yourself")
-   private String partyInvitationYourself = Strings.a("&cYou can't invite yourself!");
+   private String partyInvitationYourself = Strings.colorize("&cYou can't invite yourself!");
    @Setting("party-invitation-accepted")
-   private String partyInvitationAccepted = Strings.a("&aYou've accepted the party invitation!");
+   private String partyInvitationAccepted = Strings.colorize("&aYou've accepted the party invitation!");
    @Setting("party-invitation-accepted-by-player")
-   private Text partyInvitationAcceptedByPlayer = TextParser.a("&a%player% &ehas joined the party!");
+   private Text partyInvitationAcceptedByPlayer = TextParser.parse("&a%player% &ehas joined the party!");
    @Setting("party-invitation-denied")
-   private String partyInvitationDenied = Strings.a("&aYou've denied the party invitation!");
+   private String partyInvitationDenied = Strings.colorize("&aYou've denied the party invitation!");
    @Setting("party-invitation-denied-by-player")
-   private Text partyInvitationDeniedByPlayer = TextParser.a("&a%player% &chas denied the party invitation!");
+   private Text partyInvitationDeniedByPlayer = TextParser.parse("&a%player% &chas denied the party invitation!");
    @Setting("party-info")
-   private List<Text> partyInfo = TextParser.a(new String[]{"&eParty Info: ", "&cOwner: &a%owner%", "&3Members (&f%amount%&3): &a%members%"});
+   private List<Text> partyInfo = TextParser.parseAll(new String[]{"&eParty Info: ", "&cOwner: &a%owner%", "&3Members (&f%amount%&3): &a%members%"});
    @Setting("leaderboard-none")
    private String leaderboardNone = "None";
    @Setting("leaderboard-time-lifetime")
@@ -120,11 +120,11 @@ public class EngineMessages implements Configuration {
    @Setting("leaderboard-time-weekly")
    private String leaderboardTimeWeekly = "Weekly";
    @Setting("leaderboard-position")
-   private Text leaderboardPosition = TextParser.a("&aShowing &b&l%position%&a positions!");
+   private Text leaderboardPosition = TextParser.parse("&aShowing &b&l%position%&a positions!");
    @Setting("leaderboard-name-papi-format")
-   private String leaderboardNamePapiFormat = Strings.a("%name%");
+   private String leaderboardNamePapiFormat = Strings.colorize("%name%");
    @Setting("leaderboard")
-   private List<Text> leaderboard = TextParser.a(
+   private List<Text> leaderboard = TextParser.parseAll(
       new String[]{
          "&b&l%time% %type%",
          "&7%mode%",
@@ -144,7 +144,7 @@ public class EngineMessages implements Configuration {
       }
    );
    @Setting("toggler")
-   private List<Text> toggler = TextParser.a(new String[]{"&b&l&nClick to toggle!", "&a&l%mode_1%", "&7%mode_2%", "&7%mode_3%"});
+   private List<Text> toggler = TextParser.parseAll(new String[]{"&b&l&nClick to toggle!", "&a&l%mode_1%", "&7%mode_2%", "&7%mode_3%"});
 
    public String getCommandNoPermission() {
       return this.commandNoPermission;

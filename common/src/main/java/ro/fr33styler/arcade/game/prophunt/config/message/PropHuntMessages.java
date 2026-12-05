@@ -12,115 +12,115 @@ import ro.fr33styler.arcade.api.engine.config.annotation.Setting;
 
 public class PropHuntMessages extends BaseGameMessages {
    @Setting("display-name")
-   private String displayName = Strings.a("Prop Hunt");
+   private String displayName = Strings.colorize("Prop Hunt");
    @Setting("title-seekers-won")
-   private String titleSeekersWon = Strings.a("&cSeekers WIN!");
+   private String titleSeekersWon = Strings.colorize("&cSeekers WIN!");
    @Setting("subtitle-seekers-won")
-   private String subtitleSeekersWon = Strings.a("&eAll Hiders have been found!");
+   private String subtitleSeekersWon = Strings.colorize("&eAll Hiders have been found!");
    @Setting("title-hiders-won")
-   private String titleHidersWon = Strings.a("&bHiders WIN!");
+   private String titleHidersWon = Strings.colorize("&bHiders WIN!");
    @Setting("title-hiders-won-on-time")
-   private String titleHidersWonOnTime = Strings.a("&eThe Seekers ran out of time!");
+   private String titleHidersWonOnTime = Strings.colorize("&eThe Seekers ran out of time!");
    @Setting("title-hiders-won-on-quit")
-   private String titleHidersWonOnQuit = Strings.a("&eAll Seekers have left!");
+   private String titleHidersWonOnQuit = Strings.colorize("&eAll Seekers have left!");
    @Setting("title-seeker-start")
-   private String titleSeekerStart = Strings.a("&aYou are the Seeker!");
+   private String titleSeekerStart = Strings.colorize("&aYou are the Seeker!");
    @Setting("subtitle-seeker-start")
-   private Text subtitleSeekerStart = TextParser.a("&aYou will be teleported in &e%grace_period%s&a!");
+   private Text subtitleSeekerStart = TextParser.parse("&aYou will be teleported in &e%grace_period%s&a!");
    @Setting("subtitle-seeker-grace-period-expired")
-   private String subtitleSeekerGracePeriodExpired = Strings.a("&aYou can now kill the Hiders!");
+   private String subtitleSeekerGracePeriodExpired = Strings.colorize("&aYou can now kill the Hiders!");
    @Setting("ability-stun")
-   private String abilityStun = Strings.a("Stun");
+   private String abilityStun = Strings.colorize("Stun");
    @Setting("ability-camouflage")
-   private String abilityCamouflage = Strings.a("Camouflage");
+   private String abilityCamouflage = Strings.colorize("Camouflage");
    @Setting("ability-explode")
-   private String abilityExplode = Strings.a("Explode");
+   private String abilityExplode = Strings.colorize("Explode");
    @Setting("title-hider-start")
-   private String titleHiderStart = Strings.a("&bROLE: HIDER");
+   private String titleHiderStart = Strings.colorize("&bROLE: HIDER");
    @Setting("subtitle-hider-start")
-   private String subtitleHiderStart = Strings.a("&6Don't get caught by the Seeker!");
+   private String subtitleHiderStart = Strings.colorize("&6Don't get caught by the Seeker!");
    @Setting("title-hider-killed")
-   private String titleHiderKilled = Strings.a("&cYou are now a Seeker!");
+   private String titleHiderKilled = Strings.colorize("&cYou are now a Seeker!");
    @Setting("subtitle-hider-killed")
-   private Text subtitleHiderKilled = TextParser.a("&a%killer% &7discovered you!");
+   private Text subtitleHiderKilled = TextParser.parse("&a%killer% &7discovered you!");
    @Setting("subtitle-hider-grace-period-expired")
-   private String subtitleHiderGracePeriodExpired = Strings.a("&cThe Seeker is on the loose!");
+   private String subtitleHiderGracePeriodExpired = Strings.colorize("&cThe Seeker is on the loose!");
    @Setting("statistic-wins")
-   private String statisticWins = Strings.a("Wins");
+   private String statisticWins = Strings.colorize("Wins");
    @Setting("statistic-win-streak")
-   private String statisticWinStreak = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.colorize("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.colorize("Current Win Streak");
    @Setting("statistic-loses")
-   private String statisticLoses = Strings.a("Loses");
+   private String statisticLoses = Strings.colorize("Loses");
    @Setting("statistic-hider-wins")
-   private String statisticHiderWins = Strings.a("Hider Wins");
+   private String statisticHiderWins = Strings.colorize("Hider Wins");
    @Setting("statistic-seeker-wins")
-   private String statisticSeekerWins = Strings.a("Seeker Wins");
+   private String statisticSeekerWins = Strings.colorize("Seeker Wins");
    @Setting("team-hider")
-   private String teamHider = Strings.a("Hider");
+   private String teamHider = Strings.colorize("Hider");
    @Setting("team-seeker")
-   private String teamSeeker = Strings.a("Seeker");
+   private String teamSeeker = Strings.colorize("Seeker");
    @Setting("team-spectator")
-   private String teamSpectator = Strings.a("Spectator");
+   private String teamSpectator = Strings.colorize("Spectator");
    @Setting("actionBarAbility")
-   private Text actionbarability = TextParser.a("&e&lLEFT CLICK&e to use &a%ability%   &e&lRIGHT CLICK a prop to swap!");
+   private Text actionbarability = TextParser.parse("&e&lLEFT CLICK&e to use &a%ability%   &e&lRIGHT CLICK a prop to swap!");
    @Setting("actionBarAbilityCooldown")
-   private Text actionbarabilitycooldown = TextParser.a("&7LEFT CLICK to use %ability% (&c%ability_cooldown%&7) &e&lRIGHT CLICK a prop to swap!");
+   private Text actionbarabilitycooldown = TextParser.parse("&7LEFT CLICK to use %ability% (&c%ability_cooldown%&7) &e&lRIGHT CLICK a prop to swap!");
    @Setting("hider-discovered-by-killer")
-   private Text hiderDiscoveredByKiller = TextParser.a("&7%player% was discovered by %killer%");
+   private Text hiderDiscoveredByKiller = TextParser.parse("&7%player% was discovered by %killer%");
    @Setting("item-prop-stick")
-   private String itemPropStick = Strings.a("&6Prop Stick");
+   private String itemPropStick = Strings.colorize("&6Prop Stick");
    @Setting("item-seeker-sword")
-   private String itemSeekerSword = Strings.a("&cSeeker's Sword");
+   private String itemSeekerSword = Strings.colorize("&cSeeker's Sword");
    @Setting("item-seeker-bow")
-   private String itemSeekerBow = Strings.a("&cSeeker's Bow");
+   private String itemSeekerBow = Strings.colorize("&cSeeker's Bow");
    @Setting("item-seeker-marking-tool")
-   private String itemSeekerMarkingTool = Strings.a("&6Marking Tool");
+   private String itemSeekerMarkingTool = Strings.colorize("&6Marking Tool");
    @Setting("item-seeker-marking-tool-lore")
-   private List<String> itemSeekerMarkingToolLore = Strings.a(new String[]{"&7Click to cycle marking a", "&7prop as &achecked&7,", "&csuspicious&7 or unmarked."});
+   private List<String> itemSeekerMarkingToolLore = Strings.colorizeLines(new String[]{"&7Click to cycle marking a", "&7prop as &achecked&7,", "&csuspicious&7 or unmarked."});
    @Setting("heartbeat-1st")
-   private String heartbeat1st = Strings.a("&c(❤)");
+   private String heartbeat1st = Strings.colorize("&c(❤)");
    @Setting("heartbeat-2nd")
-   private String heartbeat2nd = Strings.a("&c( ❤ )");
+   private String heartbeat2nd = Strings.colorize("&c( ❤ )");
    @Setting("mark-prop-checked")
-   private String markPropChecked = Strings.a("&a◆ CHECKED");
+   private String markPropChecked = Strings.colorize("&a◆ CHECKED");
    @Setting("mark-prop-suspicious")
-   private String markPropSuspicious = Strings.a("&c◆ SUSPICIOUS");
+   private String markPropSuspicious = Strings.colorize("&c◆ SUSPICIOUS");
    @Setting("marked-as-checked")
-   private Text markedAsChecked = TextParser.a("&eYou marked &a%disguise% &eas &achecked&e. Remember, Hiders can swap what they are disguised as!");
+   private Text markedAsChecked = TextParser.parse("&eYou marked &a%disguise% &eas &achecked&e. Remember, Hiders can swap what they are disguised as!");
    @Setting("marked-as-suspicious")
-   private Text markedAsSuspicious = TextParser.a("&eYou marked &a%disguise% &eas &csuspicious&e. Remember, Hiders can swap what they are disguised as!");
+   private Text markedAsSuspicious = TextParser.parse("&eYou marked &a%disguise% &eas &csuspicious&e. Remember, Hiders can swap what they are disguised as!");
    @Setting("marked-as-node")
-   private Text markedAsNode = TextParser.a("&eYou unmarked &a%disguise%");
+   private Text markedAsNode = TextParser.parse("&eYou unmarked &a%disguise%");
    @Setting("prop-already-owned")
-   private Text propAlreadyOwned = TextParser.a("&cThat prop is already controlled by %owner%&c!");
+   private Text propAlreadyOwned = TextParser.parse("&cThat prop is already controlled by %owner%&c!");
    @Setting("prop-disguised-as")
-   private Text propDisguisedAs = TextParser.a("&aYou have disguised yourself as &e%disguise%&a!");
+   private Text propDisguisedAs = TextParser.parse("&aYou have disguised yourself as &e%disguise%&a!");
    @Setting("ability-exploded-used-on-you")
-   private Text abilityExplodedUsedOnYou = TextParser.a("&7%player% &cused &eExplode&c on you!");
+   private Text abilityExplodedUsedOnYou = TextParser.parse("&7%player% &cused &eExplode&c on you!");
    @Setting("ability-exploded-used-by-you")
-   private String abilityExplodedUsedByYou = Strings.a("&aYou used &eExplode&a!");
+   private String abilityExplodedUsedByYou = Strings.colorize("&aYou used &eExplode&a!");
    @Setting("ability-exploded-no-hit")
-   private String abilityExplodedNoHit = Strings.a("&cYou did not hit any Seekers with Explode!");
+   private String abilityExplodedNoHit = Strings.colorize("&cYou did not hit any Seekers with Explode!");
    @Setting("ability-exploded-you-hit")
-   private Text abilityExplodedYouHit = TextParser.a("&aYou hit &c%hit%&a with &eExplode&a!");
+   private Text abilityExplodedYouHit = TextParser.parse("&aYou hit &c%hit%&a with &eExplode&a!");
    @Setting("ability-stun-used-on-you")
-   private Text abilityStunUsedOnYou = TextParser.a("&7%player% &cused &eStun&c on you!");
+   private Text abilityStunUsedOnYou = TextParser.parse("&7%player% &cused &eStun&c on you!");
    @Setting("ability-stunned-for")
-   private String abilityStunnedFor = Strings.a("&cYou have been stunned for &e3s&c!");
+   private String abilityStunnedFor = Strings.colorize("&cYou have been stunned for &e3s&c!");
    @Setting("ability-stun-used-by-you")
-   private String abilityStunUsedByYou = Strings.a("&aYou used &eStun&a!");
+   private String abilityStunUsedByYou = Strings.colorize("&aYou used &eStun&a!");
    @Setting("ability-stun-no-hit")
-   private String abilityStunNoHit = Strings.a("&cYou did not hit any Seekers with Stun!");
+   private String abilityStunNoHit = Strings.colorize("&cYou did not hit any Seekers with Stun!");
    @Setting("ability-stun-you-hit")
-   private Text abilityStunYouHit = TextParser.a("&aYou hit &c%hit%&a with &eStun&a!");
+   private Text abilityStunYouHit = TextParser.parse("&aYou hit &c%hit%&a with &eStun&a!");
    @Setting("ability-cooldown")
-   private Text abilityCooldown = TextParser.a("&cPlease wait &e%ability_cooldown%s&c before using &e%ability%&c!");
+   private Text abilityCooldown = TextParser.parse("&cPlease wait &e%ability_cooldown%s&c before using &e%ability%&c!");
    @Setting("hider-grace-period-timer")
-   private Text hiderGracePeriodTimer = TextParser.a("&cThe Seeker will be released in &e%grace_period%s&c!");
+   private Text hiderGracePeriodTimer = TextParser.parse("&cThe Seeker will be released in &e%grace_period%s&c!");
    @Setting("hider-ability-explode-lore")
-   private List<String> hiderAbilityExplodeLore = Strings.a(
+   private List<String> hiderAbilityExplodeLore = Strings.colorizeLines(
       new String[]{
          "&7Ability: &aExplode",
          "  &8▪ &7Knockback nearby Seekers by",
@@ -131,7 +131,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("hider-ability-camouflage-lore")
-   private List<String> hiderAbilityCamouflageLore = Strings.a(
+   private List<String> hiderAbilityCamouflageLore = Strings.colorizeLines(
       new String[]{
          "&7Ability: &aCamouflage",
          "  &8▪ &7Blend in with the map by",
@@ -144,7 +144,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("hider-ability-stun-lore")
-   private List<String> hiderAbilityStunLore = Strings.a(
+   private List<String> hiderAbilityStunLore = Strings.colorizeLines(
       new String[]{
          "&7Ability: &aStun",
          "  &8▪ &7Stun nearby Seekers, temporarily",
@@ -157,7 +157,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("hider-start")
-   private List<Text> hiderStart = TextParser.a(
+   private List<Text> hiderStart = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "     &lProp Hunt",
@@ -175,7 +175,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("seeker-start")
-   private List<Text> seekerStart = TextParser.a(
+   private List<Text> seekerStart = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "     &lProp Hunt",
@@ -191,7 +191,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("ending-top")
-   private List<Text> endingTop = TextParser.a(
+   private List<Text> endingTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "    &lProp Hunt",
@@ -206,7 +206,7 @@ public class PropHuntMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> sidebarPlaying = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year%",
          " ",
@@ -254,8 +254,8 @@ public class PropHuntMessages extends BaseGameMessages {
    );
 
    public PropHuntMessages() {
-      this.chatInGame = TextParser.a("%team_color%[%team%] &7%player%&f: %message%");
-      this.statisticsView = TextParser.a(
+      this.chatInGame = TextParser.parse("%team_color%[%team%] &7%player%&f: %message%");
+      this.statisticsView = TextParser.parseAll(
          new String[]{
             "  ",
             "   &l%display_name% Statistics",

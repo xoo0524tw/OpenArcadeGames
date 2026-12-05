@@ -9,7 +9,7 @@ public class BombLobbersConfiguration {
    private final BombLobbersRewards rewards = new BombLobbersRewards();
    private final BombLobbersSettings settings = new BombLobbersSettings();
 
-   public void a(ConfigManager configManager, File file) {
+   public void load(ConfigManager configManager, File file) {
       configManager.tryLoad(this.rewards, new File(file, "reward.yml"));
       configManager.tryLoad(this.settings, new File(file, "settings.yml"));
    }

@@ -27,8 +27,8 @@ public class SignStorage implements Configuration {
       return this.signs;
    }
 
-   public void a(Block block, String text) {
-      this.a(block);
+   public void addSign(Block block, String text) {
+      this.removeSign(block);
       int index = 0;
 
       while (this.signs.containsKey(String.valueOf(index))) {
@@ -41,7 +41,7 @@ public class SignStorage implements Configuration {
       this.signs.put(String.valueOf(index), gameSignSettings);
    }
 
-   public boolean a(Block block) {
+   public boolean removeSign(Block block) {
       return this.signs.values().removeIf(gameSignSettings -> gameSignSettings.getBlock().equals(block));
    }
 
@@ -49,11 +49,11 @@ public class SignStorage implements Configuration {
       return this.quickJoinSigns;
    }
 
-   public void c() {
+   public void load() {
       this.configManager.tryLoad(this, this.file);
    }
 
-   public void d() {
+   public void save() {
       this.configManager.trySave(this, this.file);
    }
 }

@@ -19,11 +19,11 @@ public class TNTRunPlayingPhase implements Phase {
     }
 
     public void start() {
-        this.game.a(0);
-        this.game.setGamers((TNTRunGamer[]) this.game.getGamers().a(new TNTRunGamer[this.game.getGamers().size()]));
+        this.game.setElapsedSeconds(0);
+        this.game.setGamers((TNTRunGamer[]) this.game.getGamers().toArray(new TNTRunGamer[this.game.getGamers().size()]));
         for (TNTRunGamer tNTRunGamer : this.game.getGamers()) {
-            this.game.getList19().add(tNTRunGamer);
-            tNTRunGamer.d(this.game.getSettings().getDoubleJumps());
+            this.game.getAliveGamers().add(tNTRunGamer);
+            tNTRunGamer.setDoubleJumpsRemaining(this.game.getSettings().getDoubleJumps());
             Player player = tNTRunGamer.toPlayer();
             player.setGameMode(GameMode.ADVENTURE);
             player.teleport(this.game.getMap().getSpawn());
@@ -32,9 +32,9 @@ public class TNTRunPlayingPhase implements Phase {
     }
 
     public void stop() {
-        this.game.getGamers().a(this.game.getMessages().getSidebarPlaying());
-        this.game.getList19().clear();
-        this.game.v().clear();
+        this.game.getGamers().updateSidebars(this.game.getMessages().getSidebarPlaying());
+        this.game.getAliveGamers().clear();
+        this.game.getCrumblingBlocks().clear();
         this.game.setPhase(this.game.getPhaseLifecycle().getEnding());
     }
 
@@ -47,8 +47,8 @@ public class TNTRunPlayingPhase implements Phase {
     }
 
     public void onTick(long longVal) {
-        if (!this.game.v().isEmpty()) {
-            this.game.v().entrySet().removeIf(entry -> {
+        if (!this.game.getCrumblingBlocks().isEmpty()) {
+            this.game.getCrumblingBlocks().entrySet().removeIf(entry -> {
                 if ((Integer) entry.getValue() > 0) {
                     entry.setValue((Integer) entry.getValue() - 1);
                     return false;
@@ -64,9 +64,9 @@ public class TNTRunPlayingPhase implements Phase {
             });
         }
         if (longVal % 20L == 0L) {
-            this.game.a(this.game.u() + 1);
+            this.game.setElapsedSeconds(this.game.getElapsedSeconds() + 1);
             for (TNTRunGamer tNTRunGamer : this.game.getGamers()) {
-                tNTRunGamer.q();
+                tNTRunGamer.tickPlaying();
             }
         }
     }

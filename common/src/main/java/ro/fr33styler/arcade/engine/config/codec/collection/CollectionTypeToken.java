@@ -12,7 +12,7 @@ import ro.fr33styler.arcade.api.engine.config.serialize.type.TypeToken;
 
 public class CollectionTypeToken implements TypeToken {
    public Object serialize(TypeContext typeContext, Object obj) {
-      TypeToken typeToken = this.a(typeContext);
+      TypeToken typeToken = this.resolveElementToken(typeContext);
       ArrayList list = new ArrayList();
 
       for (Object obj2 : (Collection)obj) {
@@ -23,9 +23,9 @@ public class CollectionTypeToken implements TypeToken {
    }
 
    public Object deserialize(TypeContext typeContext, Object obj) {
-      Collection collection = ConfigurationReflection.c(typeContext.getField());
+      Collection collection = ConfigurationReflection.getOrCreateCollection(typeContext.getField());
       if (obj instanceof List var4) {
-         TypeToken typeToken = this.a(typeContext);
+         TypeToken typeToken = this.resolveElementToken(typeContext);
          collection.clear();
 
          for (Object obj2 : var4) {
@@ -39,10 +39,10 @@ public class CollectionTypeToken implements TypeToken {
       return collection;
    }
 
-   private TypeToken a(TypeContext typeContext) {
+   private TypeToken resolveElementToken(TypeContext typeContext) {
       Type[] types = typeContext.getField().getGenericParameters();
-      GenericTypeValidation.a(types);
-      Class clazz = ConfigurationReflection.a(types[0]);
+      GenericTypeValidation.validateListGenericTypes(types);
+      Class clazz = ConfigurationReflection.resolveRawClass(types[0]);
       typeContext.setField(typeContext.getField().modifiedClone(types[0]));
       return typeContext.getRegistry().get(clazz, typeContext.getField().getId());
    }

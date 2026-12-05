@@ -24,11 +24,11 @@ public class PartyGamesSession extends BaseSession {
 
    @Override
    public void addPlayer(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          PartyGamesGamer partyGamesGamer = new PartyGamesGamer(this.game, defaultUser);
-         this.game.getGamers().a(partyGamesGamer);
-         partyGamesGamer.a(this.game.getMessages().getStart());
-         partyGamesGamer.a(this.game.getMap().getLobby());
+         this.game.getGamers().add(partyGamesGamer);
+         partyGamesGamer.sendMessages(this.game.getMessages().getStart());
+         partyGamesGamer.teleport(this.game.getMap().getLobby());
          return partyGamesGamer;
       });
    }
@@ -47,7 +47,7 @@ public class PartyGamesSession extends BaseSession {
    public Result canSpectate(User user) {
       if (user.getGamer() instanceof PartyGamesGamer var2) {
          PartyGamesGame partyGamesGame = var2.getGame();
-         if (partyGamesGame.getPhase() != partyGamesGame.getPhaseLifecycle().getEnding() || !var2.g()) {
+         if (partyGamesGame.getPhase() != partyGamesGame.getPhaseLifecycle().getEnding() || !var2.isActiveSpectator()) {
             return new Result(false, partyGamesGame.getMessages().getJoinAlreadyInGame());
          }
       }
@@ -57,13 +57,13 @@ public class PartyGamesSession extends BaseSession {
 
    @Override
    public void addSpectator(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          PartyGamesGamer partyGamesGamer = new PartyGamesGamer(this.game, defaultUser);
-         this.game.getGamers().a(partyGamesGamer);
-         partyGamesGamer.a(this.game.getCurrentRound().b().getSpectator());
-         partyGamesGamer.setGamer(this.game.getCurrentRound().c());
-         partyGamesGamer.b(true);
-         partyGamesGamer.getSpectatorOptions().e(true);
+         this.game.getGamers().add(partyGamesGamer);
+         partyGamesGamer.teleport(this.game.getCurrentRound().getRoundMap().getSpectator());
+         partyGamesGamer.setGamer(this.game.getCurrentRound().createRoundGamer());
+         partyGamesGamer.setSpectator(true);
+         partyGamesGamer.getSpectatorOptions().setExternal(true);
          this.game.getSpectatorTeam().addEntry(partyGamesGamer.getName());
          this.game.getBossBar().addPlayer(defaultUser.toPlayer());
          return partyGamesGamer;
@@ -82,15 +82,15 @@ public class PartyGamesSession extends BaseSession {
 
    @Override
    public void addRejoin(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          PartyGamesGamer partyGamesGamer = new PartyGamesGamer(this.game, defaultUser);
-         this.game.getGamers().a(partyGamesGamer);
-         partyGamesGamer.a(this.game.getCurrentRound().b().getSpectator());
-         partyGamesGamer.setGamer(this.game.getCurrentRound().c());
-         partyGamesGamer.a(true);
+         this.game.getGamers().add(partyGamesGamer);
+         partyGamesGamer.teleport(this.game.getCurrentRound().getRoundMap().getSpectator());
+         partyGamesGamer.setGamer(this.game.getCurrentRound().createRoundGamer());
+         partyGamesGamer.setTemporarySpectator(true);
          this.game.getStandings().add(partyGamesGamer);
-         this.game.getManager().getSessions().e().remove(defaultUser.getUUID());
-         ((PartyGamesTeam)this.game.getPlayerTeams().remove(defaultUser.getUUID())).a(partyGamesGamer);
+         this.game.getManager().getSessions().getRejoinGames().remove(defaultUser.getUUID());
+         ((PartyGamesTeam)this.game.getPlayerTeams().remove(defaultUser.getUUID())).restoreTo(partyGamesGamer);
          this.game.getBossBar().addPlayer(user.toPlayer());
          return partyGamesGamer;
       });

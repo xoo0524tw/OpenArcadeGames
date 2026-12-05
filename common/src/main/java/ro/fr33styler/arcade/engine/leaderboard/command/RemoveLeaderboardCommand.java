@@ -29,21 +29,21 @@ public class RemoveLeaderboardCommand extends BaseCommandExecutor {
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       Player player = (Player)sender;
       Location location = player.getEyeLocation();
-      Collection collection = this.engine.getDisplayManager().b().values();
-      LeaderboardGroup leaderboardGroup = (LeaderboardGroup)ViewDistance.a(location, collection, LeaderboardGroup::getLocation);
+      Collection collection = this.engine.getDisplayManager().getLeaderboardGroups().values();
+      LeaderboardGroup leaderboardGroup = (LeaderboardGroup)ViewDistance.findTarget(location, collection, LeaderboardGroup::getLocation);
       if (leaderboardGroup == null) {
          player.sendMessage("§cYou must look at the leaderboard!");
       } else {
          collection.remove(leaderboardGroup);
 
          for (DefaultUser defaultUser : this.engine.getUsers()) {
-            defaultUser.b(leaderboardGroup);
+            defaultUser.removeLeaderboardDisplay(leaderboardGroup);
          }
 
-         this.engine.getDatabaseManager().getLeaderboards().remove(leaderboardGroup.a());
-         this.engine.getDatabaseManager().f();
-         this.engine.getDisplayManager().g();
-         this.engine.getUsers().c(leaderboardGroup);
+         this.engine.getDatabaseManager().getLeaderboards().remove(leaderboardGroup.getId());
+         this.engine.getDatabaseManager().saveConfig();
+         this.engine.getDisplayManager().refreshLeaderboardToggles();
+         this.engine.getUsers().refreshLeaderboardGroup(leaderboardGroup);
          player.sendMessage("§aThe leaderboard has been removed!");
       }
    }

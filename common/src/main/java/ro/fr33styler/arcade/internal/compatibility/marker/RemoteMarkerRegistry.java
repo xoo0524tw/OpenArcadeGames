@@ -9,14 +9,14 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public class RemoteMarkerRegistry {
-   private static boolean a;
-   private static Set<String> set;
+   private static boolean initialized;
+   private static Set<String> markers;
 
-   public static Set<String> getSet() {
-      return set;
+   public static Set<String> getMarkers() {
+      return markers;
    }
 
-   private static Set<String> a(InputStream inputStream) {
+   private static Set<String> readLines(InputStream inputStream) {
       HashSet set2 = new HashSet();
       Scanner scanner = new Scanner(inputStream);
 
@@ -28,17 +28,17 @@ public class RemoteMarkerRegistry {
       return set2;
    }
 
-   private static void b(String text, String text2, String text3) {
-      InputStream inputStream = EngineUtils.a(text, text2, text3, 5000);
+   private static void fetchMarkers(String text, String text2, String text3) {
+      InputStream inputStream = EngineUtils.openStream(text, text2, text3, 5000);
       if (inputStream != null) {
-         set = a(inputStream);
+         markers = readLines(inputStream);
       }
    }
 
-   public static void a(String text, String text2, String text3) {
-      if (!a) {
-         a = true;
-         CompletableFuture.runAsync(() -> b(text, text2, text3));
+   public static void initAsync(String text, String text2, String text3) {
+      if (!initialized) {
+         initialized = true;
+         CompletableFuture.runAsync(() -> fetchMarkers(text, text2, text3));
       }
    }
 }

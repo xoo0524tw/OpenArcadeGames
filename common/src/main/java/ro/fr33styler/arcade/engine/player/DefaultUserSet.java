@@ -17,74 +17,74 @@ public class DefaultUserSet extends PlayerRegistry<DefaultUser> implements UserS
       this.engine = engine2;
    }
 
-   public void a() {
-      Bukkit.getOnlinePlayers().forEach(this::a);
+   public void loadOnlineUsers() {
+      Bukkit.getOnlinePlayers().forEach(this::addUser);
    }
 
-   public void b() {
-      Bukkit.getOnlinePlayers().forEach(this::b);
+   public void unloadOnlineUsers() {
+      Bukkit.getOnlinePlayers().forEach(this::removeUser);
       this.map.clear();
    }
 
-   public DefaultUser a(Player player) {
+   public DefaultUser addUser(Player player) {
       DefaultUser defaultUser = new DefaultUser(this.engine, player);
       this.map.put(player.getUniqueId(), defaultUser);
-      defaultUser.n();
+      defaultUser.injectPacketInterceptor();
       return defaultUser;
    }
 
-   public DefaultUser b(Player player) {
-      DefaultUser defaultUser = (DefaultUser)super.b(player.getUniqueId());
+   public DefaultUser removeUser(Player player) {
+      DefaultUser defaultUser = (DefaultUser)super.remove(player.getUniqueId());
       if (defaultUser != null) {
-         defaultUser.o();
-         if (defaultUser.b()) {
+         defaultUser.ejectPacketInterceptor();
+         if (defaultUser.hasOpenMenu()) {
             player.closeInventory();
          }
 
-         if (defaultUser.g()) {
-            defaultUser.getArenaSetup().h();
+         if (defaultUser.isInSetup()) {
+            defaultUser.getArenaSetup().cleanup();
          }
       }
 
       return defaultUser;
    }
 
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       for (DefaultUser defaultUser : this.map.values()) {
-         defaultUser.b(longVal);
-         if (defaultUser.g() && defaultUser.getArenaSetup().g() > 0) {
-            defaultUser.getArenaSetup().a(defaultUser.getArenaSetup().g() - 1);
+         defaultUser.onTick(longVal);
+         if (defaultUser.isInSetup() && defaultUser.getArenaSetup().getCancelCountdown() > 0) {
+            defaultUser.getArenaSetup().setCancelCountdown(defaultUser.getArenaSetup().getCancelCountdown() - 1);
          }
       }
    }
 
-   public void a(LeaderboardGroup leaderboardGroup) {
+   public void addLeaderboardGroup(LeaderboardGroup leaderboardGroup) {
       for (DefaultUser defaultUser : this.map.values()) {
-         defaultUser.a(leaderboardGroup);
+         defaultUser.addLeaderboardDisplay(leaderboardGroup);
       }
    }
 
-   public void b(LeaderboardGroup leaderboardGroup) {
+   public void removeLeaderboardGroup(LeaderboardGroup leaderboardGroup) {
       for (DefaultUser defaultUser : this.map.values()) {
-         defaultUser.b(leaderboardGroup);
+         defaultUser.removeLeaderboardDisplay(leaderboardGroup);
       }
    }
 
-   public void c(LeaderboardGroup leaderboardGroup) {
+   public void refreshLeaderboardGroup(LeaderboardGroup leaderboardGroup) {
       for (DefaultUser defaultUser : this.map.values()) {
-         defaultUser.c(leaderboardGroup);
+         defaultUser.refreshLeaderboardGroup(leaderboardGroup);
       }
    }
 
-   public void a(LeaderboardToggle leaderboardToggle) {
+   public void addLeaderboardToggle(LeaderboardToggle leaderboardToggle) {
       for (DefaultUser defaultUser : this.map.values()) {
-         defaultUser.a(leaderboardToggle);
+         defaultUser.addLeaderboardToggle(leaderboardToggle);
       }
    }
 
-   public void b(LeaderboardToggle leaderboardToggle) {
+   public void removeLeaderboardToggle(LeaderboardToggle leaderboardToggle) {
       for (DefaultUser defaultUser : this.map.values()) {
-         defaultUser.b(leaderboardToggle);
+         defaultUser.removeLeaderboardToggle(leaderboardToggle);
       }
    }
 

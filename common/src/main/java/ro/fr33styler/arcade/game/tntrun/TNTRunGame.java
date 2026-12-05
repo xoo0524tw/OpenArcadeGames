@@ -27,36 +27,36 @@ import ro.fr33styler.arcade.game.tntrun.player.TNTRunGamer;
 
 public class TNTRunGame extends AbstractGame implements GameEventHandler {
 
-    private int c;
+    private int elapsedSeconds;
 
     private TNTRunGamer[] gamers;
 
-    private final TNTRunMap e;
+    private final TNTRunMap map;
 
-    private final TNTRunManager f;
+    private final TNTRunManager manager;
 
     private final List<TNTRunGamer> list = new ArrayList<>();
 
     private final Lifecycle lifecycle = new TNTRunLifecycle(this);
 
-    private final DefaultGamerSet<TNTRunGamer> gamers2 = new DefaultGamerSet();
+    private final DefaultGamerSet<TNTRunGamer> gamerSet = new DefaultGamerSet();
 
     private final Set<GameAction> set = EnumSet.allOf(GameAction.class);
 
-    private final Map<Block, Integer> k = new LinkedHashMap<>();
+    private final Map<Block, Integer> crumblingBlocks = new LinkedHashMap<>();
 
     public TNTRunGame(TNTRunManager tNTRunManager, TNTRunMap tNTRunMap) {
-        this.e = tNTRunMap;
-        this.f = tNTRunManager;
+        this.map = tNTRunMap;
+        this.manager = tNTRunManager;
         this.setPhase(this.lifecycle.getWaiting());
     }
 
-    public List<TNTRunGamer> getList19() {
+    public List<TNTRunGamer> getAliveGamers() {
         return this.list;
     }
 
     public TNTRunMap getMap() {
-        return this.e;
+        return this.map;
     }
 
     public Lifecycle getPhaseLifecycle() {
@@ -64,82 +64,82 @@ public class TNTRunGame extends AbstractGame implements GameEventHandler {
     }
 
     public TNTRunMessages getMessages() {
-        return this.f.getMessages();
+        return this.manager.getMessages();
     }
 
-    private TNTRunConfiguration y() {
-        TNTRunConfiguration tNTRunConfiguration = (TNTRunConfiguration) this.getManager().G().get(this.getMap().getId());
-        return tNTRunConfiguration == null ? this.getManager().getConfiguration8() : tNTRunConfiguration;
+    private TNTRunConfiguration getActiveConfiguration() {
+        TNTRunConfiguration tNTRunConfiguration = (TNTRunConfiguration) this.getManager().getPerGameConfigurations().get(this.getMap().getId());
+        return tNTRunConfiguration == null ? this.getManager().getConfiguration() : tNTRunConfiguration;
     }
 
     public TNTRunSettings getSettings() {
-        return this.y().getSettings();
+        return this.getActiveConfiguration().getSettings();
     }
 
-    public TNTRunRewards s() {
-        return this.y().getRewards();
+    public TNTRunRewards getRewards() {
+        return this.getActiveConfiguration().getRewards();
     }
 
     public TNTRunManager getManager() {
-        return this.f;
+        return this.manager;
     }
 
     public Set<GameAction> getBlockedActions() {
         return this.set;
     }
 
-    public int u() {
-        return this.c;
+    public int getElapsedSeconds() {
+        return this.elapsedSeconds;
     }
 
-    public void a(int index) {
-        this.c = index;
+    public void setElapsedSeconds(int index) {
+        this.elapsedSeconds = index;
     }
 
     public void setGamers(TNTRunGamer[] gamers3) {
         this.gamers = gamers3;
     }
 
-    public Map<Block, Integer> v() {
-        return this.k;
+    public Map<Block, Integer> getCrumblingBlocks() {
+        return this.crumblingBlocks;
     }
 
     @Override
     public DefaultGamerSet<TNTRunGamer> getGamers() {
-        return this.gamers2;
+        return this.gamerSet;
     }
 
     @Override
     public String getVariable(String text) {
         if (text.equals("duration")) {
-            return String.valueOf(this.c);
+            return String.valueOf(this.elapsedSeconds);
         } else {
             return text.equals("players_alive") ? String.valueOf(this.list.size()) : super.getVariable(text);
         }
     }
 
-    public void a(Block block) {
+    public void queueCrumbleBlock(Block block) {
         Block block2 = block.getRelative(0, -1, 0);
         if (block2.getRelative(0, -1, 0).getType() == Material.TNT) {
-            this.k.putIfAbsent(block2, this.getSettings().getRemovalDelayInTicks());
+            this.crumblingBlocks.putIfAbsent(block2, this.getSettings().getRemovalDelayInTicks());
         }
     }
 
-    public void w() {
+    public void checkWinCondition() {
         if (this.list.size() <= 1) {
-            this.x();
+            this.finishGame();
         }
     }
 
-    public void x() {
+    public void finishGame() {
         TNTRunGamer tNTRunGamer = this.list.get(0);
-        tNTRunGamer.a(1);
-        Arrays.sort(this.gamers, Comparator.comparingInt(TNTRunGamer::m).reversed());
-        Context context = Contexts.a(this.f, this.gamers);
-        for (TNTRunGamer tNTRunGamer2 : this.gamers2) {
+        tNTRunGamer.setWins(1);
+        Arrays.sort(this.gamers, Comparator.comparingInt(TNTRunGamer::getPlacementScore).reversed());
+        Context context = Contexts.withPodium(this.manager, this.gamers);
+        for (TNTRunGamer tNTRunGamer2 : this.gamerSet) {
             tNTRunGamer2.sendMessages(this.getMessages().getEndingTop(), context);
-            if (!tNTRunGamer2.getSpectatorOptions().g() && this.s().isEnabled()) {
-                tNTRunGamer2.b(tNTRunGamer == tNTRunGamer2 ? this.s().getWinner() : this.s().getLosers());
+            if (!tNTRunGamer2.getSpectatorOptions().isExternal() && this.getRewards().isEnabled()) {
+                tNTRunGamer2.setRewardCommands(tNTRunGamer == tNTRunGamer2 ? this.getRewards().getWinner() : this.getRewards().getLosers());
             }
         }
         this.getPhase().stop();

@@ -37,14 +37,14 @@ public class DefaultUser extends PlayerHandle implements User {
    private Gamer gamer;
    private ArenaSetup arenaSetup;
    private InventoryMenu menu;
-   private InventoryMenu menu3;
+   private InventoryMenu openMenu;
    private PlayerSnapshot snapshot;
-   private Block g;
-   private Block h;
-   private long i = System.currentTimeMillis();
+   private Block selectionPos1;
+   private Block selectionPos2;
+   private long lastInteractionTime = System.currentTimeMillis();
    private final ViewerManager viewers = new DefaultViewerManager();
-   private final List<LeaderboardToggleDisplay> k = new ArrayList<>();
-   private final List<LeaderboardDisplay> l = new ArrayList<>();
+   private final List<LeaderboardToggleDisplay> leaderboardToggles = new ArrayList<>();
+   private final List<LeaderboardDisplay> leaderboardDisplays = new ArrayList<>();
    private final DefaultEngine engine;
 
    DefaultUser(DefaultEngine engine2, Player player) {
@@ -72,21 +72,21 @@ public class DefaultUser extends PlayerHandle implements User {
       this.gamer = gamer2;
    }
 
-   public boolean b() {
-      return this.menu3 != null;
+   public boolean hasOpenMenu() {
+      return this.openMenu != null;
    }
 
-   public InventoryMenu getMenu3() {
-      return this.menu3;
+   public InventoryMenu getOpenMenu() {
+      return this.openMenu;
    }
 
-   public void a(InventoryMenu menu32) {
-      this.player.openInventory(menu32.a());
-      this.menu3 = menu32;
+   public void openMenu(InventoryMenu menu32) {
+      this.player.openInventory(menu32.getInventory());
+      this.openMenu = menu32;
    }
 
-   public void d() {
-      this.menu3 = null;
+   public void closeMenu() {
+      this.openMenu = null;
       this.player.setItemOnCursor((org.bukkit.inventory.ItemStack)null);
    }
 
@@ -98,12 +98,12 @@ public class DefaultUser extends PlayerHandle implements User {
       this.menu = menu2;
    }
 
-   public long f() {
-      return this.i;
+   public long getLastInteractionTime() {
+      return this.lastInteractionTime;
    }
 
-   public void a(long longVal) {
-      this.i = longVal;
+   public void setLastInteractionTime(long longVal) {
+      this.lastInteractionTime = longVal;
    }
 
    public Party getParty() {
@@ -130,7 +130,7 @@ public class DefaultUser extends PlayerHandle implements User {
       super.sendTitle(this.engine.getPlatform(), text, text2, context, index, index2, index3);
    }
 
-   public boolean g() {
+   public boolean isInSetup() {
       return this.arenaSetup != null;
    }
 
@@ -138,23 +138,23 @@ public class DefaultUser extends PlayerHandle implements User {
       return this.arenaSetup;
    }
 
-   public void a(ArenaSetup arenaSetup2) {
+   public void setArenaSetup(ArenaSetup arenaSetup2) {
       this.arenaSetup = arenaSetup2;
       if (arenaSetup2 != null) {
-         arenaSetup2.d();
+         arenaSetup2.start();
       }
    }
 
-   public void i() {
-      this.snapshot = Players.a(this.engine.getPlatform(), this.player, this.engine.getDatabaseManager().getLobby());
+   public void saveSnapshot() {
+      this.snapshot = Players.createSnapshot(this.engine.getPlatform(), this.player, this.engine.getDatabaseManager().getLobby());
    }
 
-   public void j() {
+   public void restoreSnapshot() {
       if (this.snapshot != null) {
          if (this.engine.getSettings().isRestoreInventory()) {
-            this.snapshot.a(this.engine.getPlatform(), this.player);
+            this.snapshot.restore(this.engine.getPlatform(), this.player);
          } else {
-            this.player.teleport(this.snapshot.a());
+            this.player.teleport(this.snapshot.getLocation());
             this.player.setScoreboard(Bukkit.getScoreboardManager().getNewScoreboard());
          }
 
@@ -162,31 +162,31 @@ public class DefaultUser extends PlayerHandle implements User {
       }
    }
 
-   public Block k() {
-      return this.g;
+   public Block getSelectionPos1() {
+      return this.selectionPos1;
    }
 
-   public void a(Block block) {
-      this.g = block;
+   public void setSelectionPos1(Block block) {
+      this.selectionPos1 = block;
    }
 
-   public Block l() {
-      return this.h;
+   public Block getSelectionPos2() {
+      return this.selectionPos2;
    }
 
-   public void b(Block block) {
-      this.h = block;
+   public void setSelectionPos2(Block block) {
+      this.selectionPos2 = block;
    }
 
    public ViewerManager getViewers() {
       return this.viewers;
    }
 
-   public void a(DefaultSessionSearcher defaultSessionSearcher) {
-      this.a(defaultSessionSearcher, session -> session.canPlay(this).successful());
+   public void quickJoin(DefaultSessionSearcher defaultSessionSearcher) {
+      this.quickJoin(defaultSessionSearcher, session -> session.canPlay(this).successful());
    }
 
-   public void a(DefaultSessionSearcher defaultSessionSearcher, Predicate<Session> predicate) {
+   public void quickJoin(DefaultSessionSearcher defaultSessionSearcher, Predicate<Session> predicate) {
       Party party = this.getParty();
       if (party != null && !this.player.getUniqueId().equals(party.getLeader())) {
          this.sendMessage(this.engine.getMessages().getPartyOnlyLeader());
@@ -200,136 +200,136 @@ public class DefaultUser extends PlayerHandle implements User {
       }
    }
 
-   public void a(LeaderboardGroup leaderboardGroup) {
+   public void addLeaderboardDisplay(LeaderboardGroup leaderboardGroup) {
       LeaderboardDisplay leaderboardDisplay = new LeaderboardDisplay(this.player, leaderboardGroup);
-      this.viewers.a(leaderboardDisplay);
-      this.l.add(leaderboardDisplay);
+      this.viewers.register(leaderboardDisplay);
+      this.leaderboardDisplays.add(leaderboardDisplay);
    }
 
-   public void b(LeaderboardGroup leaderboardGroup) {
-      for (LeaderboardDisplay leaderboardDisplay : this.l) {
+   public void removeLeaderboardDisplay(LeaderboardGroup leaderboardGroup) {
+      for (LeaderboardDisplay leaderboardDisplay : this.leaderboardDisplays) {
          if (leaderboardDisplay.getLeaderboardGroup() == leaderboardGroup) {
-            this.viewers.b(leaderboardDisplay);
-            this.l.remove(leaderboardDisplay);
+            this.viewers.unregister(leaderboardDisplay);
+            this.leaderboardDisplays.remove(leaderboardDisplay);
             return;
          }
       }
    }
 
-   public void a(int index) {
-      for (LeaderboardDisplay leaderboardDisplay : this.l) {
-         if (leaderboardDisplay.a(index)) {
-            leaderboardDisplay.a(leaderboardDisplay.getLeaderboardPeriod().b());
-            leaderboardDisplay.a(this.engine.getPlatform(), this.engine.getMessages().getLeaderboard());
-            this.a(leaderboardDisplay.getLeaderboardPeriod().a(this.engine.getMessages()));
+   public void interactLeaderboard(int index) {
+      for (LeaderboardDisplay leaderboardDisplay : this.leaderboardDisplays) {
+         if (leaderboardDisplay.hasEntityId(index)) {
+            leaderboardDisplay.setLeaderboardPeriod(leaderboardDisplay.getLeaderboardPeriod().next());
+            leaderboardDisplay.render(this.engine.getPlatform(), this.engine.getMessages().getLeaderboard());
+            this.sendLeaderboardPosition(leaderboardDisplay.getLeaderboardPeriod().getDisplayName(this.engine.getMessages()));
             return;
          }
       }
    }
 
-   public void a(LeaderboardToggle leaderboardToggle) {
+   public void addLeaderboardToggle(LeaderboardToggle leaderboardToggle) {
       LeaderboardToggleDisplay leaderboardToggleDisplay = new LeaderboardToggleDisplay(leaderboardToggle);
-      this.viewers.a(leaderboardToggleDisplay);
-      this.k.add(leaderboardToggleDisplay);
-      this.b(leaderboardToggleDisplay);
+      this.viewers.register(leaderboardToggleDisplay);
+      this.leaderboardToggles.add(leaderboardToggleDisplay);
+      this.refreshToggledLeaderboards(leaderboardToggleDisplay);
    }
 
-   public void b(LeaderboardToggle leaderboardToggle) {
-      for (LeaderboardToggleDisplay leaderboardToggleDisplay : this.k) {
+   public void removeLeaderboardToggle(LeaderboardToggle leaderboardToggle) {
+      for (LeaderboardToggleDisplay leaderboardToggleDisplay : this.leaderboardToggles) {
          if (leaderboardToggleDisplay.getLeaderboardToggle() == leaderboardToggle) {
-            this.viewers.b(leaderboardToggleDisplay);
-            this.k.remove(leaderboardToggleDisplay);
+            this.viewers.unregister(leaderboardToggleDisplay);
+            this.leaderboardToggles.remove(leaderboardToggleDisplay);
             return;
          }
       }
    }
 
-   public void b(int index) {
-      for (LeaderboardToggleDisplay leaderboardToggleDisplay : this.k) {
-         if (leaderboardToggleDisplay.b(index)) {
-            leaderboardToggleDisplay.a(leaderboardToggleDisplay.b() + 1);
-            leaderboardToggleDisplay.a(this.engine.getPlatform(), this.engine.getMessages().getToggler());
-            this.b(leaderboardToggleDisplay);
-            this.a(leaderboardToggleDisplay.c(leaderboardToggleDisplay.b()).getSettings().getMode());
-            this.a(leaderboardToggleDisplay);
+   public void interactLeaderboardToggle(int index) {
+      for (LeaderboardToggleDisplay leaderboardToggleDisplay : this.leaderboardToggles) {
+         if (leaderboardToggleDisplay.hasEntityId(index)) {
+            leaderboardToggleDisplay.setSelectedIndex(leaderboardToggleDisplay.getSelectedIndex() + 1);
+            leaderboardToggleDisplay.render(this.engine.getPlatform(), this.engine.getMessages().getToggler());
+            this.refreshToggledLeaderboards(leaderboardToggleDisplay);
+            this.sendLeaderboardPosition(leaderboardToggleDisplay.getSourceAt(leaderboardToggleDisplay.getSelectedIndex()).getSettings().getMode());
+            this.syncMatchingToggles(leaderboardToggleDisplay);
             return;
          }
       }
    }
 
-   private void a(LeaderboardToggleDisplay leaderboardToggleDisplay) {
+   private void syncMatchingToggles(LeaderboardToggleDisplay leaderboardToggleDisplay) {
       Set set = leaderboardToggleDisplay.getLeaderboardToggle().getSettings().getLeaderboardIds();
 
-      for (LeaderboardToggleDisplay leaderboardToggleDisplay2 : this.k) {
+      for (LeaderboardToggleDisplay leaderboardToggleDisplay2 : this.leaderboardToggles) {
          LeaderboardToggleSettings leaderboardToggleSettings = leaderboardToggleDisplay2.getLeaderboardToggle().getSettings();
          if (leaderboardToggleDisplay2 != leaderboardToggleDisplay && leaderboardToggleSettings.getLeaderboardIds().equals(set)) {
-            leaderboardToggleDisplay2.a(leaderboardToggleDisplay.b());
-            leaderboardToggleDisplay2.a(this.engine.getPlatform(), this.engine.getMessages().getToggler());
+            leaderboardToggleDisplay2.setSelectedIndex(leaderboardToggleDisplay.getSelectedIndex());
+            leaderboardToggleDisplay2.render(this.engine.getPlatform(), this.engine.getMessages().getToggler());
          }
       }
    }
 
-   public void c(LeaderboardGroup leaderboardGroup) {
-      for (LeaderboardToggleDisplay leaderboardToggleDisplay : this.k) {
-         if (leaderboardToggleDisplay.getLeaderboardToggle().getSettings().getLeaderboardIds().contains(leaderboardGroup.a())) {
-            this.b(leaderboardToggleDisplay);
+   public void refreshLeaderboardGroup(LeaderboardGroup leaderboardGroup) {
+      for (LeaderboardToggleDisplay leaderboardToggleDisplay : this.leaderboardToggles) {
+         if (leaderboardToggleDisplay.getLeaderboardToggle().getSettings().getLeaderboardIds().contains(leaderboardGroup.getId())) {
+            this.refreshToggledLeaderboards(leaderboardToggleDisplay);
             return;
          }
       }
 
-      this.d(leaderboardGroup);
+      this.resetLeaderboardDisplay(leaderboardGroup);
    }
 
-   private void d(LeaderboardGroup leaderboardGroup) {
-      for (LeaderboardDisplay leaderboardDisplay : this.l) {
+   private void resetLeaderboardDisplay(LeaderboardGroup leaderboardGroup) {
+      for (LeaderboardDisplay leaderboardDisplay : this.leaderboardDisplays) {
          if (leaderboardDisplay.getLeaderboardGroup() == leaderboardGroup) {
             LeaderboardSource leaderboardSource = (LeaderboardSource)Iterables.getFirst(leaderboardGroup.getMap().values(), null);
-            leaderboardDisplay.a(leaderboardSource == null ? null : leaderboardSource.getSettings().getMode());
-            leaderboardDisplay.a(this.engine.getPlatform(), this.engine.getMessages().getLeaderboard());
+            leaderboardDisplay.setMode(leaderboardSource == null ? null : leaderboardSource.getSettings().getMode());
+            leaderboardDisplay.render(this.engine.getPlatform(), this.engine.getMessages().getLeaderboard());
             return;
          }
       }
    }
 
-   private void b(LeaderboardToggleDisplay leaderboardToggleDisplay) {
-      for (LeaderboardDisplay leaderboardDisplay : this.l) {
-         if (leaderboardToggleDisplay.getLeaderboardToggle().getSettings().getLeaderboardIds().contains(leaderboardDisplay.getLeaderboardGroup().a())) {
-            LeaderboardSource leaderboardSource = leaderboardToggleDisplay.c(leaderboardToggleDisplay.b());
-            leaderboardDisplay.a(leaderboardSource == null ? null : leaderboardSource.getSettings().getMode());
-            leaderboardDisplay.a(this.engine.getPlatform(), this.engine.getMessages().getLeaderboard());
+   private void refreshToggledLeaderboards(LeaderboardToggleDisplay leaderboardToggleDisplay) {
+      for (LeaderboardDisplay leaderboardDisplay : this.leaderboardDisplays) {
+         if (leaderboardToggleDisplay.getLeaderboardToggle().getSettings().getLeaderboardIds().contains(leaderboardDisplay.getLeaderboardGroup().getId())) {
+            LeaderboardSource leaderboardSource = leaderboardToggleDisplay.getSourceAt(leaderboardToggleDisplay.getSelectedIndex());
+            leaderboardDisplay.setMode(leaderboardSource == null ? null : leaderboardSource.getSettings().getMode());
+            leaderboardDisplay.render(this.engine.getPlatform(), this.engine.getMessages().getLeaderboard());
          }
       }
    }
 
-   private void a(String text) {
-      Context context = Contexts.a((VariableProvider) text2 -> text2.equals("position") ? text : null);
+   private void sendLeaderboardPosition(String text) {
+      Context context = Contexts.ofVariables((VariableProvider) text2 -> text2.equals("position") ? text : null);
       this.sendMessage(this.engine.getMessages().getLeaderboardPosition(), context);
       this.playSound(ArcadeSound.UI_BUTTON_CLICK, 1.0F, 1.0F);
    }
 
-   public void b(long longVal) {
-      this.viewers.b(this.player);
-      this.engine.getDisplayManager().getViewers().b(this.player);
+   public void onTick(long longVal) {
+      this.viewers.update(this.player);
+      this.engine.getDisplayManager().getViewers().update(this.player);
       if (longVal % (this.engine.getSettings().getUpdateLeaderboardTextInSeconds() * 20L) == 0L) {
-         this.q();
+         this.refreshDisplays();
       }
    }
 
-   private void q() {
-      for (LeaderboardDisplay leaderboardDisplay : this.l) {
-         leaderboardDisplay.a(this.engine.getPlatform(), this.engine.getMessages().getLeaderboard());
+   private void refreshDisplays() {
+      for (LeaderboardDisplay leaderboardDisplay : this.leaderboardDisplays) {
+         leaderboardDisplay.render(this.engine.getPlatform(), this.engine.getMessages().getLeaderboard());
       }
 
-      for (LeaderboardToggleDisplay leaderboardToggleDisplay : this.k) {
-         leaderboardToggleDisplay.a(this.engine.getPlatform(), this.engine.getMessages().getToggler());
+      for (LeaderboardToggleDisplay leaderboardToggleDisplay : this.leaderboardToggles) {
+         leaderboardToggleDisplay.render(this.engine.getPlatform(), this.engine.getMessages().getToggler());
       }
    }
 
-   void n() {
+   void injectPacketInterceptor() {
       this.engine.getPlatform().getPacketInterceptor().inject(this.engine.getPlugin().getName() + "-Packet-Sniffer", this.player);
    }
 
-   void o() {
+   void ejectPacketInterceptor() {
       this.engine.getPlatform().getPacketInterceptor().eject(this.engine.getPlugin().getName() + "-Packet-Sniffer", this.player);
    }
 }

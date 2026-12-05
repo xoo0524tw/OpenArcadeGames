@@ -9,42 +9,42 @@ import ro.fr33styler.arcade.game.splegg.map.SpleggMap;
 import org.bukkit.World;
 
 public class SpleggSessions extends BaseSessions<SpleggGame, SpleggMap> {
-   private final SpleggManager a;
+   private final SpleggManager manager;
 
    public SpleggSessions(SpleggManager spleggManager) {
       super(spleggManager);
-      this.a = spleggManager;
+      this.manager = spleggManager;
    }
 
    public SpleggManager getManager() {
-      return this.a;
+      return this.manager;
    }
 
    @Override
-   public void a() {
-      this.a.getStorage().getStorage().a(spleggMap -> this.registerGame(new SpleggGame(this.a, spleggMap)));
-      this.a.getStorage().getStorage5().a(this::b);
+   public void load() {
+      this.manager.getStorage().getStorage().loadAll(spleggMap -> this.registerGame(new SpleggGame(this.manager, spleggMap)));
+      this.manager.getStorage().getTemplateStorage().loadAll(this::registerTemplate);
    }
 
-   protected SpleggMap h(String text) {
+   protected SpleggMap createMap(String text) {
       SpleggMap spleggMap = new SpleggMap();
       spleggMap.setId(text);
       return spleggMap;
    }
 
-   protected SpleggGame a(SpleggMap spleggMap) {
-      return new SpleggGame(this.a, spleggMap);
+   protected SpleggGame createGame(SpleggMap spleggMap) {
+      return new SpleggGame(this.manager, spleggMap);
    }
 
    public SpleggSession createSession(SpleggGame spleggGame) {
       return spleggGame == null ? null : new SpleggSession(spleggGame);
    }
 
-   protected void a(SpleggMap spleggMap, World world, SpleggMap spleggMap2) {
-      super.a(spleggMap, world, spleggMap2);
+   protected void copyMap(SpleggMap spleggMap, World world, SpleggMap spleggMap2) {
+      super.copyMap(spleggMap, world, spleggMap2);
       spleggMap2.getSpawn().clear();
-      spleggMap2.getSpawn().addAll(Locations.a(world, spleggMap.getSpawn()));
-      spleggMap2.setSpectator(Locations.a(world, spleggMap.getSpectator()));
-      spleggMap2.setPlayZone(spleggMap.getPlayZone().a(world));
+      spleggMap2.getSpawn().addAll(Locations.withWorld(world, spleggMap.getSpawn()));
+      spleggMap2.setSpectator(Locations.withWorld(world, spleggMap.getSpectator()));
+      spleggMap2.setPlayZone(spleggMap.getPlayZone().withWorld(world));
    }
 }

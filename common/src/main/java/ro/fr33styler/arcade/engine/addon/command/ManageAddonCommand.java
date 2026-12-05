@@ -38,7 +38,7 @@ public class ManageAddonCommand implements CommandExecutor {
       if (addon == null) {
          sender.sendMessage("§cThere is no addon with such name!");
       } else {
-         this.manager.a(addon);
+         this.manager.unloadAddon(addon);
          File file = addon.getFile();
          if (file != null) {
             file.delete();

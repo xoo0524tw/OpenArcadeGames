@@ -11,12 +11,12 @@ import ro.fr33styler.arcade.api.engine.command.argument.Argument;
 import ro.fr33styler.arcade.api.engine.command.argument.ArgumentSet;
 
 public class SkipPartyRoundCommand implements CommandExecutor {
-   private final PartyGamesManager a;
+   private final PartyGamesManager manager;
    private final ArgumentSet arguments;
 
    public SkipPartyRoundCommand(PartyGamesManager partyGamesManager) {
-      this.a = partyGamesManager;
-      this.arguments = new DefaultArgumentSet(new Argument[]{new CollectionArgument("id", null, partyGamesManager.getSessions().d().keySet())});
+      this.manager = partyGamesManager;
+      this.arguments = new DefaultArgumentSet(new Argument[]{new CollectionArgument("id", null, partyGamesManager.getSessions().getGames().keySet())});
    }
 
    public ArgumentSet getArguments() {
@@ -24,15 +24,15 @@ public class SkipPartyRoundCommand implements CommandExecutor {
    }
 
    public boolean hasPermission(CommandSender sender) {
-      return sender.hasPermission(this.a.getId() + ".admin");
+      return sender.hasPermission(this.manager.getId() + ".admin");
    }
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       String text2 = texts[index];
-      if (!this.a.getSessions().a(text2)) {
+      if (!this.manager.getSessions().hasGame(text2)) {
          sender.sendMessage("§cNo game found under this id!");
       } else {
-         PartyGamesGame partyGamesGame = (PartyGamesGame)this.a.getSessions().d().get(text2);
+         PartyGamesGame partyGamesGame = (PartyGamesGame)this.manager.getSessions().getGames().get(text2);
          if (partyGamesGame.getPhase() == partyGamesGame.getPhaseLifecycle().getPlaying()) {
             partyGamesGame.clearStandings();
          } else {

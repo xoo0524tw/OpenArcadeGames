@@ -11,15 +11,15 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 
 public class BlockPartyLifecycle implements Lifecycle {
    private final Phase phase;
-   private final Phase phase5;
-   private final Phase phase2;
-   private final Phase phase3;
+   private final Phase playingPhase;
+   private final Phase endingPhase;
+   private final Phase resettingPhase;
 
    public BlockPartyLifecycle(BlockPartyGame blockPartyGame) {
       this.phase = new WaitingPhase(blockPartyGame);
-      this.phase5 = new BlockPartyPlayingPhase(blockPartyGame);
-      this.phase2 = new BlockPartyEndingPhase(blockPartyGame);
-      this.phase3 = new ResettingPhase(blockPartyGame);
+      this.playingPhase = new BlockPartyPlayingPhase(blockPartyGame);
+      this.endingPhase = new BlockPartyEndingPhase(blockPartyGame);
+      this.resettingPhase = new ResettingPhase(blockPartyGame);
    }
 
    public Phase getWaiting() {
@@ -27,14 +27,14 @@ public class BlockPartyLifecycle implements Lifecycle {
    }
 
    public Phase getPlaying() {
-      return this.phase5;
+      return this.playingPhase;
    }
 
    public Phase getEnding() {
-      return this.phase2;
+      return this.endingPhase;
    }
 
    public Phase getResetting() {
-      return this.phase3;
+      return this.resettingPhase;
    }
 }

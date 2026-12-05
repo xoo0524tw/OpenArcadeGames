@@ -10,12 +10,12 @@ public class BlockPartySetArenaNameStep implements ChatSetupStep {
       this.blockPartySetup = blockPartySetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.blockPartySetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
+   public void onChatInput(String text) {
       this.blockPartySetup.getMap().setName(text);
-      this.blockPartySetup.a(new BlockPartySetLobbySpawnStep(this.blockPartySetup));
+      this.blockPartySetup.advanceStep(new BlockPartySetLobbySpawnStep(this.blockPartySetup));
    }
 }

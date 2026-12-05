@@ -17,39 +17,39 @@ public class AdvancedSlimeTemplateLoader implements SlimeLoader {
    }
 
    public byte[] readWorld(String text) {
-      GameTemplate gameTemplate = this.manager.getSessions().e(text);
+      GameTemplate gameTemplate = this.manager.getSessions().getTemplate(text);
       if (gameTemplate == null) {
          throw GenericTypeValidation.re$propagate(new UnknownWorldException(text));
       } else {
-         return gameTemplate.c();
+         return gameTemplate.getWorldData();
       }
    }
 
    public boolean worldExists(String text) {
-      GameTemplate gameTemplate = this.manager.getSessions().e(text);
-      return gameTemplate != null && gameTemplate.c() != null;
+      GameTemplate gameTemplate = this.manager.getSessions().getTemplate(text);
+      return gameTemplate != null && gameTemplate.getWorldData() != null;
    }
 
    public List<String> listWorlds() {
-      return this.manager.getSessions().h();
+      return this.manager.getSessions().getTemplateNames();
    }
 
    public void saveWorld(String text, byte[] byteVals) {
-      GameTemplate gameTemplate = this.manager.getSessions().e(text);
+      GameTemplate gameTemplate = this.manager.getSessions().getTemplate(text);
       if (gameTemplate == null) {
          throw GenericTypeValidation.re$propagate(new IOException("Template not found!"));
       }
 
-      gameTemplate.a(byteVals);
-      this.manager.getStorage().getStorage5().a(gameTemplate);
+      gameTemplate.setWorldData(byteVals);
+      this.manager.getStorage().getTemplateStorage().save(gameTemplate);
    }
 
    public void deleteWorld(String text) {
-      GameTemplate gameTemplate = this.manager.getSessions().e(text);
+      GameTemplate gameTemplate = this.manager.getSessions().getTemplate(text);
       if (gameTemplate == null) {
          throw GenericTypeValidation.re$propagate(new UnknownWorldException(text));
       }
 
-      this.manager.getSessions().f(gameTemplate.a());
+      this.manager.getSessions().unregisterTemplate(gameTemplate.getId());
    }
 }

@@ -17,18 +17,18 @@ import ro.fr33styler.arcade.api.engine.command.argument.Argument;
 import ro.fr33styler.arcade.api.engine.command.argument.ArgumentSet;
 
 public class PartyGamesCreateCommand implements CommandExecutor {
-   private final PartyGamesManager a;
+   private final PartyGamesManager manager;
    private final ArgumentSet arguments = new DefaultArgumentSet(
       new Argument[]{
          new StringArgument("id"),
          new NumericArgument("minimum_players"),
          new NumericArgument("maximum_players"),
-         new CollectionArgument("format", null, SetupTarget.a())
+         new CollectionArgument("format", null, SetupTarget.getTargetNames())
       }
    );
 
    public PartyGamesCreateCommand(PartyGamesManager partyGamesManager) {
-      this.a = partyGamesManager;
+      this.manager = partyGamesManager;
    }
 
    public boolean isPlayerOnly() {
@@ -40,25 +40,25 @@ public class PartyGamesCreateCommand implements CommandExecutor {
    }
 
    public boolean hasPermission(CommandSender sender) {
-      return sender.hasPermission(this.a.getId() + ".admin");
+      return sender.hasPermission(this.manager.getId() + ".admin");
    }
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       String text2 = texts[index];
-      if (this.a.getSessions().a(text2)) {
+      if (this.manager.getSessions().hasGame(text2)) {
          sender.sendMessage("§cThere is already a game using this id!");
       } else {
-         DefaultUser defaultUser = (DefaultUser)this.a.getEngine().getUsers().a((Entity)sender);
+         DefaultUser defaultUser = (DefaultUser)this.manager.getEngine().getUsers().a((Entity)sender);
          if (defaultUser == null) {
             return;
          }
 
-         if (defaultUser.g()) {
+         if (defaultUser.isInSetup()) {
             sender.sendMessage("§cYou have a setup already!");
          } else {
             int index2 = Integer.parseInt(texts[index + 1]);
             int index3 = Integer.parseInt(texts[index + 2]);
-            SetupTarget setupTarget = SetupTarget.a(texts[index + 3]);
+            SetupTarget setupTarget = SetupTarget.fromName(texts[index + 3]);
             PartyGamesMap partyGamesMap = new PartyGamesMap();
             if (index3 > 16) {
                defaultUser.sendMessage("§cThe maximum must be less than 16!");
@@ -71,14 +71,14 @@ public class PartyGamesCreateCommand implements CommandExecutor {
             }
 
             partyGamesMap.setMinimumPlayers(index2);
-            if (!this.a.hasWorldProvider() && setupTarget == SetupTarget.TEMPLATE) {
+            if (!this.manager.hasWorldProvider() && setupTarget == SetupTarget.TEMPLATE) {
                defaultUser.sendMessage("§cYou cannot create templates at this time because Slime World plugin is missing!");
                return;
             }
 
             partyGamesMap.setId(text2);
             partyGamesMap.setMaximumPlayers(index3);
-            defaultUser.a(new PartyGamesSetup(defaultUser, partyGamesMap, this.a, setupTarget));
+            defaultUser.setArenaSetup(new PartyGamesSetup(defaultUser, partyGamesMap, this.manager, setupTarget));
          }
       }
    }

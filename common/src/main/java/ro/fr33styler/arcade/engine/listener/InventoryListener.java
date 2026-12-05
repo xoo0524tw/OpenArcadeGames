@@ -58,40 +58,40 @@ public class InventoryListener implements Listener {
    }
 
    @EventHandler
-   public void a(InventoryClickEvent event) {
+   public void onInventoryClick(InventoryClickEvent event) {
       HumanEntity humanEntity = event.getWhoClicked();
       DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().a(humanEntity.getUniqueId());
       if (defaultUser != null) {
-         this.a(defaultUser, event);
-         this.b(defaultUser, event);
-         this.c(defaultUser, event);
+         this.handleSetupHotbarClick(defaultUser, event);
+         this.handleGamerHotbarClick(defaultUser, event);
+         this.handleMenuClick(defaultUser, event);
       }
    }
 
-   private void a(DefaultUser defaultUser, InventoryClickEvent event) {
+   private void handleSetupHotbarClick(DefaultUser defaultUser, InventoryClickEvent event) {
       ArenaSetup arenaSetup = defaultUser.getArenaSetup();
-      if (arenaSetup != null && Objects.equals(event.getClickedInventory(), event.getWhoClicked().getInventory()) && arenaSetup.getHotbar().a(event.getSlot())) {
+      if (arenaSetup != null && Objects.equals(event.getClickedInventory(), event.getWhoClicked().getInventory()) && arenaSetup.getHotbar().hasAction(event.getSlot())) {
          event.setCancelled(true);
-         defaultUser.getArenaSetup().getHotbar().b(event.getSlot());
+         defaultUser.getArenaSetup().getHotbar().trigger(event.getSlot());
          defaultUser.toPlayer().closeInventory();
       }
    }
 
-   private void b(DefaultUser defaultUser, InventoryClickEvent event) {
-      if (defaultUser.getGamer() instanceof BaseGamer var3 && Objects.equals(event.getClickedInventory(), event.getWhoClicked().getInventory()) && var3.getHotbar().a(event.getSlot())) {
-         var3.getHotbar().b(event.getSlot());
+   private void handleGamerHotbarClick(DefaultUser defaultUser, InventoryClickEvent event) {
+      if (defaultUser.getGamer() instanceof BaseGamer var3 && Objects.equals(event.getClickedInventory(), event.getWhoClicked().getInventory()) && var3.getHotbar().hasAction(event.getSlot())) {
+         var3.getHotbar().trigger(event.getSlot());
          event.setCancelled(true);
       }
    }
 
-   private void c(DefaultUser defaultUser, InventoryClickEvent event) {
-      InventoryMenu inventoryMenu = defaultUser.getMenu3();
+   private void handleMenuClick(DefaultUser defaultUser, InventoryClickEvent event) {
+      InventoryMenu inventoryMenu = defaultUser.getOpenMenu();
       if (inventoryMenu != null) {
          if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
             event.setCancelled(true);
-         } else if (Objects.equals(inventoryMenu.a(), event.getClickedInventory())) {
+         } else if (Objects.equals(inventoryMenu.getInventory(), event.getClickedInventory())) {
             event.setCancelled(true);
-            inventoryMenu.a(defaultUser, event.getSlot());
+            inventoryMenu.handleClick(defaultUser, event.getSlot());
          } else {
             event.setCancelled(true);
          }
@@ -99,19 +99,19 @@ public class InventoryListener implements Listener {
    }
 
    @EventHandler
-   public void a(InventoryDragEvent event) {
+   public void onInventoryDrag(InventoryDragEvent event) {
       DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().a(event.getWhoClicked());
       if (defaultUser != null) {
          Player player = defaultUser.toPlayer();
-         InventoryMenu inventoryMenu = defaultUser.getMenu3();
+         InventoryMenu inventoryMenu = defaultUser.getOpenMenu();
          if (inventoryMenu != null) {
             if (event.getRawSlots().size() == 1) {
                int index = (Integer)event.getRawSlots().iterator().next();
-               if (Objects.equals(inventoryMenu.a(), this.a(event.getView(), index))) {
+               if (Objects.equals(inventoryMenu.getInventory(), this.getClickedInventory(event.getView(), index))) {
                   int index2 = event.getView().convertSlot(index);
-                  if (inventoryMenu.a(index2)) {
+                  if (inventoryMenu.hasAction(index2)) {
                      player.setItemOnCursor(event.getOldCursor());
-                     inventoryMenu.a(defaultUser, (Integer)event.getInventorySlots().iterator().next());
+                     inventoryMenu.handleClick(defaultUser, (Integer)event.getInventorySlots().iterator().next());
                      player.setItemOnCursor((org.bukkit.inventory.ItemStack)null);
                   } else {
                      event.setCancelled(true);
@@ -124,7 +124,7 @@ public class InventoryListener implements Listener {
       }
    }
 
-   private Inventory a(InventoryView inventoryView, int index) {
+   private Inventory getClickedInventory(InventoryView inventoryView, int index) {
       if (index != -999 && index != -1) {
          return index < inventoryView.getTopInventory().getSize() ? inventoryView.getTopInventory() : inventoryView.getBottomInventory();
       } else {
@@ -133,60 +133,60 @@ public class InventoryListener implements Listener {
    }
 
    @EventHandler
-   public void a(InventoryCloseEvent event) {
+   public void onInventoryClose(InventoryCloseEvent event) {
       HumanEntity humanEntity = event.getPlayer();
       DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().a(humanEntity.getUniqueId());
-      if (defaultUser != null && defaultUser.getMenu3() != null) {
-         defaultUser.d();
+      if (defaultUser != null && defaultUser.getOpenMenu() != null) {
+         defaultUser.closeMenu();
       }
    }
 
    @EventHandler
-   public void a(AsyncPacketEntityInteractEvent event) {
+   public void onAsyncPacketEntityInteract(AsyncPacketEntityInteractEvent event) {
       Bukkit.getScheduler().runTask(this.engine.getPlugin(), () -> {
          int index = event.getId();
          Player player = event.getPlayer();
          DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().c(player);
-         if (defaultUser != null && System.currentTimeMillis() - defaultUser.f() >= 250L) {
-            defaultUser.a(System.currentTimeMillis());
-            defaultUser.b(index);
-            defaultUser.a(index);
-            this.engine.getDisplayManager().a(index, player);
+         if (defaultUser != null && System.currentTimeMillis() - defaultUser.getLastInteractionTime() >= 250L) {
+            defaultUser.setLastInteractionTime(System.currentTimeMillis());
+            defaultUser.interactLeaderboardToggle(index);
+            defaultUser.interactLeaderboard(index);
+            this.engine.getDisplayManager().handleNpcInteract(index, player);
          }
       });
    }
 
    @EventHandler(priority = EventPriority.LOW)
-   public void a(PlayerJoinEvent event) {
+   public void onPlayerJoin(PlayerJoinEvent event) {
       Player player = event.getPlayer();
-      DefaultUser defaultUser = this.engine.getUsers().a(player);
+      DefaultUser defaultUser = this.engine.getUsers().addUser(player);
 
-      for (LeaderboardGroup leaderboardGroup : this.engine.getDisplayManager().b().values()) {
-         defaultUser.a(leaderboardGroup);
+      for (LeaderboardGroup leaderboardGroup : this.engine.getDisplayManager().getLeaderboardGroups().values()) {
+         defaultUser.addLeaderboardDisplay(leaderboardGroup);
       }
 
-      for (LeaderboardToggle leaderboardToggle : this.engine.getDisplayManager().c()) {
-         defaultUser.a(leaderboardToggle);
+      for (LeaderboardToggle leaderboardToggle : this.engine.getDisplayManager().getLeaderboardToggles()) {
+         defaultUser.addLeaderboardToggle(leaderboardToggle);
       }
 
-      this.engine.getDatabaseManager().getSqlDatabase().a(player.getUniqueId(), player.getName());
+      this.engine.getDatabaseManager().getSqlDatabase().upsertPlayer(player.getUniqueId(), player.getName());
 
       for (AbstractGameManager abstractGameManager : this.engine.getGameManagerRegistry()) {
-         for (AbstractGame abstractGame : abstractGameManager.getSessions().d().values()) {
+         for (AbstractGame abstractGame : abstractGameManager.getSessions().getGames().values()) {
             if (abstractGame.getSettings().isTabPrivate()) {
-               PlayerVisibility.b(this.engine.getPlugin(), player, abstractGame.getGamers());
+               PlayerVisibility.hideFromRegistry(this.engine.getPlugin(), player, abstractGame.getGamers());
             }
          }
       }
    }
 
    @EventHandler(priority = EventPriority.LOWEST)
-   public void a(PlayerQuitEvent event) {
+   public void onPlayerQuit(PlayerQuitEvent event) {
       Player player = event.getPlayer();
-      DefaultUser defaultUser = this.engine.getUsers().b(player);
+      DefaultUser defaultUser = this.engine.getUsers().removeUser(player);
       if (defaultUser != null) {
-         defaultUser.getViewers().a();
-         this.engine.getDisplayManager().getViewers().a(player);
+         defaultUser.getViewers().clear();
+         this.engine.getDisplayManager().getViewers().hideWorld(player);
          if (defaultUser.isInGame()) {
             defaultUser.getGamer().leave();
          }
@@ -194,68 +194,68 @@ public class InventoryListener implements Listener {
    }
 
    @EventHandler
-   public void a(PlayerChangedWorldEvent event) {
+   public void onPlayerChangedWorld(PlayerChangedWorldEvent event) {
       Player player = event.getPlayer();
-      this.engine.getDisplayManager().getViewers().a(player, event.getFrom().getUID());
+      this.engine.getDisplayManager().getViewers().hideWorld(player, event.getFrom().getUID());
       DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().c(player);
       if (defaultUser != null) {
-         defaultUser.getViewers().a(player, event.getFrom().getUID());
+         defaultUser.getViewers().hideWorld(player, event.getFrom().getUID());
       }
    }
 
    @EventHandler
-   public void a(PlayerDropItemEvent event) {
+   public void onPlayerDropItem(PlayerDropItemEvent event) {
       Player player = event.getPlayer();
       DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().c(player);
       if (defaultUser != null) {
          ArenaSetup arenaSetup = defaultUser.getArenaSetup();
-         if (arenaSetup != null && arenaSetup.getHotbar().a(player.getInventory().getHeldItemSlot())) {
+         if (arenaSetup != null && arenaSetup.getHotbar().hasAction(player.getInventory().getHeldItemSlot())) {
             event.setCancelled(true);
          }
       }
    }
 
    @EventHandler(priority = EventPriority.HIGH)
-   public void a(AsyncPlayerChatEvent event) {
+   public void onAsyncPlayerChat(AsyncPlayerChatEvent event) {
       DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().c(event.getPlayer());
       if (defaultUser != null) {
-         this.a(event.getRecipients());
-         if (!event.isCancelled() && defaultUser.isInGame() && defaultUser.getGame() instanceof AbstractGame var3 && this.a(var3)) {
-            Bukkit.getScheduler().runTask(this.engine.getPlugin(), () -> this.a(var3, event.getPlayer(), event.getMessage()));
+         this.filterPrivateChatRecipients(event.getRecipients());
+         if (!event.isCancelled() && defaultUser.isInGame() && defaultUser.getGame() instanceof AbstractGame var3 && this.isWaitingPrivateChat(var3)) {
+            Bukkit.getScheduler().runTask(this.engine.getPlugin(), () -> this.broadcastWaitingChat(var3, event.getPlayer(), event.getMessage()));
             event.setCancelled(true);
          }
 
-         if (defaultUser.g() && defaultUser.getArenaSetup().getSetupStep() instanceof ChatSetupStep var5) {
+         if (defaultUser.isInSetup() && defaultUser.getArenaSetup().getSetupStep() instanceof ChatSetupStep var5) {
             event.setCancelled(true);
-            Bukkit.getScheduler().runTask(this.engine.getPlugin(), () -> var5.a(event.getMessage()));
+            Bukkit.getScheduler().runTask(this.engine.getPlugin(), () -> var5.onChatInput(event.getMessage()));
          }
       }
    }
 
-   private void a(Set<Player> set) {
+   private void filterPrivateChatRecipients(Set<Player> set) {
       set.removeIf(player -> {
          DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().c(player);
          return defaultUser == null ? false : defaultUser.getGamer() instanceof BaseGamer var3 && var3.getGame().getSettings().isChatPrivate();
       });
    }
 
-   private void a(AbstractGame abstractGame, Player player, String text) {
-      Context context = this.a(player.getName(), text);
-      String text2 = this.engine.getMessages().getChatWaiting().a(context);
+   private void broadcastWaitingChat(AbstractGame abstractGame, Player player, String text) {
+      Context context = this.createChatContext(player.getName(), text);
+      String text2 = this.engine.getMessages().getChatWaiting().render(context);
       if (this.engine.hasPlaceholderResolver()) {
-         text2 = this.engine.getPlaceholderResolver().a(player, text2);
+         text2 = this.engine.getPlaceholderResolver().resolve(player, text2);
       }
 
-      abstractGame.getGamers().a(text2);
+      abstractGame.getGamers().broadcast(text2);
       Bukkit.getConsoleSender().sendMessage(text2);
    }
 
-   private boolean a(AbstractGame abstractGame) {
+   private boolean isWaitingPrivateChat(AbstractGame abstractGame) {
       return abstractGame.getPhase() != abstractGame.getPhaseLifecycle().getPlaying() && abstractGame.getSettings().isChatPrivate();
    }
 
-   private Context a(String text, String text2) {
-      return Contexts.a((VariableProvider) text3 -> {
+   private Context createChatContext(String text, String text2) {
+      return Contexts.ofVariables((VariableProvider) text3 -> {
          if (text3.equals("player")) {
             return text;
          } else {
@@ -265,64 +265,64 @@ public class InventoryListener implements Listener {
    }
 
    @EventHandler
-   public void a(PlayerAnimationEvent event) {
+   public void onPlayerAnimation(PlayerAnimationEvent event) {
       if (event.getAnimationType() == PlayerAnimationType.ARM_SWING) {
          Player player = event.getPlayer();
          if (player.getSpectatorTarget() != null) {
             DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().c(player);
-            if (defaultUser != null && defaultUser.getGamer() instanceof BaseGamer var4 && var4.g()) {
-               var4.i();
+            if (defaultUser != null && defaultUser.getGamer() instanceof BaseGamer var4 && var4.isActiveSpectator()) {
+               var4.openSpectatorMenu();
             }
          }
       }
    }
 
    @EventHandler
-   public void a(PlayerInteractEvent event) {
+   public void onPlayerInteract(PlayerInteractEvent event) {
       if (VersionAdapters.get().isMainHandInteract(this.engine.getPlatform(), event)) {
          Player player = event.getPlayer();
          DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().c(player);
          if (defaultUser != null) {
-            if (defaultUser.getGamer() instanceof BaseGamer var4 && player.getSpectatorTarget() == null && EngineUtils.b(event.getAction())) {
-               this.a(defaultUser, var4.getHotbar(), player.getInventory().getHeldItemSlot(), event);
+            if (defaultUser.getGamer() instanceof BaseGamer var4 && player.getSpectatorTarget() == null && EngineUtils.isRightClick(event.getAction())) {
+               this.handleHotbarInteract(defaultUser, var4.getHotbar(), player.getInventory().getHeldItemSlot(), event);
             }
 
-            if (defaultUser.g()) {
+            if (defaultUser.isInSetup()) {
                ArenaSetup arenaSetup = defaultUser.getArenaSetup();
                ItemStack item = VersionAdapters.get().getMainHandItem(this.engine.getPlatform(), player);
-               if (item.getType() == Material.DIAMOND_SWORD && arenaSetup.getSetupStep().d()) {
-                  arenaSetup.a(event.getClickedBlock(), player, event.getAction());
-               } else if (EngineUtils.b(event.getAction())) {
-                  this.a(defaultUser, arenaSetup.getHotbar(), player.getInventory().getHeldItemSlot(), event);
+               if (item.getType() == Material.DIAMOND_SWORD && arenaSetup.getSetupStep().usesSelectionTool()) {
+                  arenaSetup.handleSelection(event.getClickedBlock(), player, event.getAction());
+               } else if (EngineUtils.isRightClick(event.getAction())) {
+                  this.handleHotbarInteract(defaultUser, arenaSetup.getHotbar(), player.getInventory().getHeldItemSlot(), event);
                }
             }
 
             Block block = event.getClickedBlock();
             if (event.getAction() == Action.RIGHT_CLICK_BLOCK && VersionAdapters.get().isWallSign(block)) {
-               CommandSign commandSign = this.engine.getDisplayManager().a(block);
+               CommandSign commandSign = this.engine.getDisplayManager().getCommandSign(block);
                if (commandSign == null) {
                   return;
                }
 
                event.setCancelled(true);
-               commandSign.a(player);
+               commandSign.executeCommand(player);
             }
          }
       }
    }
 
-   private void a(DefaultUser defaultUser, PlayerHotbar playerHotbar, int index, Cancellable cancellable) {
-      if (playerHotbar.a(index)) {
+   private void handleHotbarInteract(DefaultUser defaultUser, PlayerHotbar playerHotbar, int index, Cancellable cancellable) {
+      if (playerHotbar.hasAction(index)) {
          cancellable.setCancelled(true);
-         if (System.currentTimeMillis() - defaultUser.f() >= 250L) {
-            playerHotbar.b(index);
-            defaultUser.a(System.currentTimeMillis());
+         if (System.currentTimeMillis() - defaultUser.getLastInteractionTime() >= 250L) {
+            playerHotbar.trigger(index);
+            defaultUser.setLastInteractionTime(System.currentTimeMillis());
          }
       }
    }
 
    @EventHandler
-   public void a(PlayerCommandPreprocessEvent event) {
+   public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
       Player player = event.getPlayer();
       DefaultUser defaultUser = (DefaultUser)this.engine.getUsers().c(player);
       if (defaultUser != null) {
@@ -330,7 +330,7 @@ public class InventoryListener implements Listener {
          String text2 = text.split(" ")[0].toLowerCase(Locale.ROOT);
          if (text2.equals("rejoin")) {
             event.setCancelled(true);
-            this.engine.getGameManagerRegistry().a(defaultUser);
+            this.engine.getGameManagerRegistry().rejoin(defaultUser);
          } else if (defaultUser.isInGame() && defaultUser.getGame() instanceof AbstractGame var6) {
             boolean flag = player.hasPermission(var6.getManager().getId() + ".admin") || player.hasPermission(var6.getManager().getId() + ".moderator");
             if (text2.equals("leave")) {
@@ -346,8 +346,8 @@ public class InventoryListener implements Listener {
             }
          }
 
-         if (!event.isCancelled() && defaultUser.g() && defaultUser.getArenaSetup().getSetupStep() instanceof ChatSetupStep var8) {
-            event.setCancelled(var8.b(text));
+         if (!event.isCancelled() && defaultUser.isInSetup() && defaultUser.getArenaSetup().getSetupStep() instanceof ChatSetupStep var8) {
+            event.setCancelled(var8.onCommandInput(text));
          }
       }
    }

@@ -24,19 +24,19 @@ public class PigFishingAddLaneStep implements ChatSetupStep, RepeatableSetupStep
       this.pigFishingSetup = pigFishingSetup2;
    }
 
-   public void b() {
+   public void onUndo() {
       if (this.teamColor != null) {
-         this.pigFishingSetup.i().getColorsData().remove(this.teamColor.name());
+         this.pigFishingSetup.getRoundMap().getColorsData().remove(this.teamColor.name());
       }
    }
 
-   public void c() {
+   public void sendInstructions() {
       TextComponent textComponent = null;
       Player player = this.pigFishingSetup.getUser().toPlayer();
       ArrayList<TextComponent> list = new ArrayList<>();
 
       for (PartyGamesTeamColor partyGamesTeamColor : PartyGamesTeamColor.values()) {
-         if (!this.pigFishingSetup.i().getColorsData().containsKey(partyGamesTeamColor.name()) || this.teamColor == partyGamesTeamColor) {
+         if (!this.pigFishingSetup.getRoundMap().getColorsData().containsKey(partyGamesTeamColor.name()) || this.teamColor == partyGamesTeamColor) {
             TextComponent textComponent2 = new TextComponent(partyGamesTeamColor.name());
             textComponent2.setColor(partyGamesTeamColor.getChatColor().asBungee());
             textComponent2.setClickEvent(new ClickEvent(Action.RUN_COMMAND, "/color " + partyGamesTeamColor.name()));
@@ -69,23 +69,23 @@ public class PigFishingAddLaneStep implements ChatSetupStep, RepeatableSetupStep
       }
    }
 
-   private void c(String text) {
+   private void selectLaneColor(String text) {
       PartyGamesTeamColor teamColor2 = PartyGamesTeamColor.valueOf(text);
-      if (this.pigFishingSetup.i().getColorsData().containsKey(text) && this.teamColor != teamColor2) {
+      if (this.pigFishingSetup.getRoundMap().getColorsData().containsKey(text) && this.teamColor != teamColor2) {
          this.pigFishingSetup.getUser().sendMessage("§cThis color has been already set!");
       } else {
          PigFishingLane pigFishingLane = new PigFishingLane();
          pigFishingLane.setColor(this.teamColor = teamColor2);
-         this.pigFishingSetup.i().getColorsData().put(teamColor2.name(), pigFishingLane);
-         this.pigFishingSetup.a(new PigFishingSetPlayerSafeZoneStep(pigFishingLane, this.pigFishingSetup));
+         this.pigFishingSetup.getRoundMap().getColorsData().put(teamColor2.name(), pigFishingLane);
+         this.pigFishingSetup.advanceStep(new PigFishingSetPlayerSafeZoneStep(pigFishingLane, this.pigFishingSetup));
       }
    }
 
-   public boolean b(String text) {
+   public boolean onCommandInput(String text) {
       try {
          String[] texts = text.split(" ");
          if (texts.length == 2 && texts[0].equals("color")) {
-            this.c(texts[1]);
+            this.selectLaneColor(texts[1]);
          }
 
          return true;
@@ -94,17 +94,17 @@ public class PigFishingAddLaneStep implements ChatSetupStep, RepeatableSetupStep
       }
    }
 
-   public void a(String text) {
+   public void onChatInput(String text) {
       DefaultUser defaultUser = this.pigFishingSetup.getUser();
 
       try {
-         this.c(text);
+         this.selectLaneColor(text);
       } catch (IllegalArgumentException ex) {
          defaultUser.sendMessage("§cInvalid color!");
          StringJoiner stringJoiner = new StringJoiner(", ");
 
          for (PartyGamesTeamColor partyGamesTeamColor : PartyGamesTeamColor.values()) {
-            if (!this.pigFishingSetup.i().getColorsData().containsKey(partyGamesTeamColor.name())) {
+            if (!this.pigFishingSetup.getRoundMap().getColorsData().containsKey(partyGamesTeamColor.name())) {
                stringJoiner.add(partyGamesTeamColor.name());
             }
          }

@@ -3,17 +3,17 @@ package ro.fr33styler.arcade.game.miniwalls.team;
 public interface MiniWallsTeamMember {
    int getWins();
 
-   int r();
+   int getDeaths();
 
    int getLoses();
 
-   int s();
+   int getKills();
 
-   int t();
+   int getFinalKills();
 
-   int u();
+   int getArrowsShot();
 
-   int v();
+   int getWitherDamage();
 
-   int w();
+   int getWithersKilled();
 }

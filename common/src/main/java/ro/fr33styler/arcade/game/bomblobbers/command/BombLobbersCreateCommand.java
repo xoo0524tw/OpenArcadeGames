@@ -23,7 +23,7 @@ public class BombLobbersCreateCommand implements CommandExecutor {
          new StringArgument("id"),
          new NumericArgument("minimum_players"),
          new NumericArgument("maximum_players"),
-         new CollectionArgument("format", null, SetupTarget.a())
+         new CollectionArgument("format", null, SetupTarget.getTargetNames())
       }
    );
 
@@ -42,7 +42,7 @@ public class BombLobbersCreateCommand implements CommandExecutor {
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       String text2 = texts[index];
       if (sender instanceof Player var6) {
-         if (this.manager.getSessions().a(text2)) {
+         if (this.manager.getSessions().hasGame(text2)) {
             sender.sendMessage("§cThere is already a game using this id!");
          } else {
             DefaultUser defaultUser = (DefaultUser)this.manager.getEngine().getUsers().c(var6);
@@ -50,12 +50,12 @@ public class BombLobbersCreateCommand implements CommandExecutor {
                return;
             }
 
-            if (defaultUser.g()) {
+            if (defaultUser.isInSetup()) {
                sender.sendMessage("§cYou have a setup already!");
             } else {
                int index2 = Integer.parseInt(texts[index + 1]);
                int index3 = Integer.parseInt(texts[index + 2]);
-               SetupTarget setupTarget = SetupTarget.a(texts[index + 3]);
+               SetupTarget setupTarget = SetupTarget.fromName(texts[index + 3]);
                BombLobbersMap bombLobbersMap = new BombLobbersMap();
                if (index2 < 2 || index2 > index3) {
                   defaultUser.sendMessage("§cThe minimum of players must be between 2 and " + index3);
@@ -70,7 +70,7 @@ public class BombLobbersCreateCommand implements CommandExecutor {
 
                bombLobbersMap.setId(text2);
                bombLobbersMap.setMaximumPlayers(index3);
-               defaultUser.a(new BombLobbersSetup(defaultUser, bombLobbersMap, this.manager, setupTarget));
+               defaultUser.setArenaSetup(new BombLobbersSetup(defaultUser, bombLobbersMap, this.manager, setupTarget));
             }
          }
       } else {

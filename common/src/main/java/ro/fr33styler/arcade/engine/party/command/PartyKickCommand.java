@@ -34,7 +34,7 @@ public class PartyKickCommand implements CommandExecutor {
       Player player = (Player)sender;
       InternalParty internalParty = this.manager.getParty(player.getUniqueId());
       if (internalParty == null) {
-         sender.sendMessage(this.manager.a().getPartyNotInAParty());
+         sender.sendMessage(this.manager.getMessages().getPartyNotInAParty());
       } else {
          UUID uuid = null;
 
@@ -46,21 +46,21 @@ public class PartyKickCommand implements CommandExecutor {
          }
 
          if (uuid == null) {
-            sender.sendMessage(this.manager.a().getPartyNotInYourParty());
+            sender.sendMessage(this.manager.getMessages().getPartyNotInYourParty());
          } else if (!internalParty.getLeader().equals(player.getUniqueId())) {
-            sender.sendMessage(this.manager.a().getPartyNotALeader());
+            sender.sendMessage(this.manager.getMessages().getPartyNotALeader());
          } else if (internalParty.getLeader().equals(uuid)) {
-            sender.sendMessage(this.manager.a().getPartyKickLeaderDenied());
+            sender.sendMessage(this.manager.getMessages().getPartyKickLeaderDenied());
          } else {
-            this.manager.b(uuid);
+            this.manager.removeMember(uuid);
             internalParty.getMembers().remove(uuid);
-            sender.sendMessage(this.manager.a().getPartyKickByYou());
+            sender.sendMessage(this.manager.getMessages().getPartyKickByYou());
             Player player2 = Bukkit.getPlayer(uuid);
             if (player2 == null) {
                return;
             }
 
-            player2.sendMessage(this.manager.a().getPartyKickReceived());
+            player2.sendMessage(this.manager.getMessages().getPartyKickReceived());
          }
       }
    }

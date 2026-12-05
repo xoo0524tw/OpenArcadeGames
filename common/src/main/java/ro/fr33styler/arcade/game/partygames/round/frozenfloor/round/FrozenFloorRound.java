@@ -20,7 +20,7 @@ import ro.fr33styler.arcade.platform.compat.ArcadeMaterial;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class FrozenFloorRound extends PartyRound {
-   private int d;
+   private int remainingSeconds;
    private BlockDistanceIndex blockDistanceIndex;
 
    public FrozenFloorRound(PartyGamesGame partyGamesGame) {
@@ -28,61 +28,61 @@ public class FrozenFloorRound extends PartyRound {
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getFrozenFloorName();
    }
 
-   public FrozenFloorMap b() {
+   public FrozenFloorMap getRoundMap() {
       return this.game.getMap().getPartyGamesFrozenFloor();
    }
 
    @Override
-   public PartyRoundGamer c() {
+   public PartyRoundGamer createRoundGamer() {
       return new FrozenFloorGamer();
    }
 
    @Override
-   protected List<Text> e() {
+   protected List<Text> getSidebarLines() {
       return this.game.getMessages().getFrozenFloorSidebar();
    }
 
    @Override
-   public void f() {
-      this.d = this.game.getSettings().getFrozenFloorPlayTime();
+   public void prepareRound() {
+      this.remainingSeconds = this.game.getSettings().getFrozenFloorPlayTime();
       this.game.setGameEnding(true);
       int index = 0;
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
          } else {
             partyGamesGamer.toPlayer().setWalkSpeed(0.0F);
-            partyGamesGamer.a((Location)this.b().getSpawns().get(index++ % this.b().getSpawns().size()));
+            partyGamesGamer.teleport((Location)this.getRoundMap().getSpawns().get(index++ % this.getRoundMap().getSpawns().size()));
          }
 
-         partyGamesGamer.setGamer(this.c());
+         partyGamesGamer.setGamer(this.createRoundGamer());
          partyGamesGamer.sendMessages(this.game.getMessages().getFrozenFloorStart(), this.game);
       }
 
-      this.blockDistanceIndex = new BlockDistanceIndex(this.b().getSpectator());
-      this.b().getFloorZone().a(block -> {
+      this.blockDistanceIndex = new BlockDistanceIndex(this.getRoundMap().getSpectator());
+      this.getRoundMap().getFloorZone().forEachBlock(block -> {
          if (!block.isEmpty()) {
-            this.blockDistanceIndex.a(block);
+            this.blockDistanceIndex.add(block);
          }
       });
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
+   public void startRound() {
+      super.startRound();
       this.game.setGameEnding(false);
       this.game.getBlockedActions().remove(GameAction.ATTACK);
       this.game.getBlockedActions().remove(GameAction.DAMAGE);
       this.game.getBlockedActions().remove(GameAction.INTERACT);
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (!partyGamesGamer.f()) {
+         if (!partyGamesGamer.isSpectator()) {
             Player player = partyGamesGamer.toPlayer();
             player.setWalkSpeed(0.2F);
 
@@ -92,39 +92,39 @@ public class FrozenFloorRound extends PartyRound {
          }
       }
 
-      if (this.game.getGamers().a() <= 1) {
-         this.h();
+      if (this.game.getGamers().getAliveCount() <= 1) {
+         this.finishRound();
       }
    }
 
    @Override
-   public void h() {
+   public void finishRound() {
       this.blockDistanceIndex = null;
       this.game.getBlockedActions().add(GameAction.ATTACK);
       this.game.getBlockedActions().add(GameAction.DAMAGE);
       this.game.getBlockedActions().add(GameAction.INTERACT);
-      super.h();
+      super.finishRound();
    }
 
    @Override
    public String getVariable(String text) {
       if (this.game.isRoundEnding() && text.equals("countdown")) {
-         return String.valueOf(this.d);
+         return String.valueOf(this.remainingSeconds);
       } else {
-         return text.equals("alive") ? String.valueOf(this.game.getGamers().a()) : super.getVariable(text);
+         return text.equals("alive") ? String.valueOf(this.game.getGamers().getAliveCount()) : super.getVariable(text);
       }
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 5L == 0L) {
-         int index = this.blockDistanceIndex.b() / ((this.d + 1) * 4);
-         if (this.d == 0) {
-            index = this.blockDistanceIndex.b();
+         int index = this.blockDistanceIndex.size() / ((this.remainingSeconds + 1) * 4);
+         if (this.remainingSeconds == 0) {
+            index = this.blockDistanceIndex.size();
          }
 
-         while (this.blockDistanceIndex.b() > 0 && index >= 1) {
-            for (Block block : this.blockDistanceIndex.c()) {
+         while (this.blockDistanceIndex.size() > 0 && index >= 1) {
+            for (Block block : this.blockDistanceIndex.pollFarthest()) {
                this.game.getRollbackQueue().add(block.getState());
                block.setType(Material.AIR);
             }
@@ -133,10 +133,10 @@ public class FrozenFloorRound extends PartyRound {
          }
       }
 
-      if (longVal % 20L == 0L && this.d > 0) {
-         this.d--;
+      if (longVal % 20L == 0L && this.remainingSeconds > 0) {
+         this.remainingSeconds--;
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 }

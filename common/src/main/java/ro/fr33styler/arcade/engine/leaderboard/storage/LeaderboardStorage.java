@@ -24,11 +24,11 @@ public class LeaderboardStorage implements Configuration {
       return this.leaderboards;
    }
 
-   public void b() {
+   public void load() {
       this.configManager.tryLoad(this, this.file);
    }
 
-   public void c() {
+   public void save() {
       this.configManager.trySave(this, this.file);
    }
 }

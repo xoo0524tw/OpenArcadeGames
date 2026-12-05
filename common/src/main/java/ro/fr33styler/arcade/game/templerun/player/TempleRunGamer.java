@@ -15,25 +15,25 @@ import org.bukkit.Location;
 
 public class TempleRunGamer extends BaseGamer {
 
-    private int b;
+    private int coinsCollected;
 
-    private int c;
+    private int checkpointCoins;
 
-    private int d;
+    private int attempts;
 
-    private int e = 1;
+    private int rank = 1;
 
     private TempleRunPowerup templeRunPowerup;
 
-    private boolean g;
+    private boolean finished;
 
     private Location location;
 
-    private double i;
+    private double progressPercent;
 
-    private final Set<UUID> j = new HashSet<>();
+    private final Set<UUID> collectedItems = new HashSet<>();
 
-    private final Set<UUID> k = new HashSet<>();
+    private final Set<UUID> checkpointCollectedItems = new HashSet<>();
 
     private final TempleRunGame game;
 
@@ -46,104 +46,104 @@ public class TempleRunGamer extends BaseGamer {
         return this.game;
     }
 
-    public int m() {
-        return this.e;
+    public int getRank() {
+        return this.rank;
     }
 
-    public void c(int index) {
-        this.e = index;
+    public void setRank(int index) {
+        this.rank = index;
     }
 
-    public int n() {
-        return this.b;
+    public int getCoinsCollected() {
+        return this.coinsCollected;
     }
 
-    public void d(int index) {
-        this.b = index;
+    public void setCoinsCollected(int index) {
+        this.coinsCollected = index;
     }
 
-    public int o() {
-        return this.c;
+    public int getCheckpointCoins() {
+        return this.checkpointCoins;
     }
 
-    public void e(int index) {
-        this.c = index;
+    public void setCheckpointCoins(int index) {
+        this.checkpointCoins = index;
     }
 
-    public int q() {
-        return this.d;
+    public int getAttempts() {
+        return this.attempts;
     }
 
-    public void f(int index) {
-        this.d = index;
+    public void setAttempts(int index) {
+        this.attempts = index;
     }
 
-    public Location getLocation7() {
+    public Location getCheckpoint() {
         return this.location;
     }
 
-    public void setLocation7(Location location2) {
+    public void setCheckpoint(Location location2) {
         this.location = location2;
     }
 
-    public boolean s() {
-        return this.g;
+    public boolean isFinished() {
+        return this.finished;
     }
 
-    public void c(boolean flag) {
-        this.g = flag;
+    public void setFinished(boolean flag) {
+        this.finished = flag;
     }
 
     public TempleRunPowerup getTempleRunPowerup() {
         return this.templeRunPowerup;
     }
 
-    public void a(TempleRunPowerup templeRunPowerup2) {
+    public void setPowerup(TempleRunPowerup templeRunPowerup2) {
         this.templeRunPowerup = templeRunPowerup2;
         if (templeRunPowerup2 != null) {
             this.playSound(ArcadeSound.PLAYER_LEVELUP, 1.0F, 1.0F);
-            this.a(this.game.getMessages().getPowerUpActivated());
+            this.sendMessage(this.game.getMessages().getPowerUpActivated());
         }
     }
 
-    public Set<UUID> u() {
-        return this.j;
+    public Set<UUID> getCollectedItems() {
+        return this.collectedItems;
     }
 
-    public Set<UUID> v() {
-        return this.k;
+    public Set<UUID> getCheckpointCollectedItems() {
+        return this.checkpointCollectedItems;
     }
 
-    public double w() {
-        return this.i;
+    public double getProgressPercent() {
+        return this.progressPercent;
     }
 
-    public void a(double doubleVal) {
-        this.i = doubleVal;
+    public void setProgressPercent(double doubleVal) {
+        this.progressPercent = doubleVal;
     }
 
-    public String x() {
-        return this.g ? String.valueOf(this.e) : Strings.a(this.w(), 1) + "%";
+    public String getPositionDisplay() {
+        return this.finished ? String.valueOf(this.rank) : Strings.formatFixedDecimal(this.getProgressPercent(), 1) + "%";
     }
 
-    private void y() {
+    private void saveStatistics() {
         TempleRunStatistics templeRunStatistics = this.game.getManager().getData(this.getUUID());
-        if (templeRunStatistics.a()) {
-            templeRunStatistics.a(templeRunStatistics.getWins() + this.getWins());
+        if (templeRunStatistics.isLoaded()) {
+            templeRunStatistics.setWins(templeRunStatistics.getWins() + this.getWins());
             if (this.getWins() > 0) {
-                templeRunStatistics.d(templeRunStatistics.getCurrentWinStreak() + 1);
+                templeRunStatistics.setCurrentWinStreak(templeRunStatistics.getCurrentWinStreak() + 1);
                 if (templeRunStatistics.getWinStreak() < templeRunStatistics.getCurrentWinStreak()) {
-                    templeRunStatistics.c(templeRunStatistics.getCurrentWinStreak());
+                    templeRunStatistics.setWinStreak(templeRunStatistics.getCurrentWinStreak());
                 }
             } else if (this.getLoses() > 0) {
-                templeRunStatistics.d(0);
+                templeRunStatistics.setCurrentWinStreak(0);
             }
-            templeRunStatistics.b(templeRunStatistics.getLoses() + this.getLoses());
-            templeRunStatistics.e(templeRunStatistics.d() + this.d);
-            templeRunStatistics.f(templeRunStatistics.e() + this.b);
-            this.b(templeRunStatistics.getMap());
-            this.game.getManager().getStorage().e().b(templeRunStatistics);
-            this.game.getManager().getStorage().e().a(this);
+            templeRunStatistics.setLoses(templeRunStatistics.getLoses() + this.getLoses());
+            templeRunStatistics.setAttempts(templeRunStatistics.getAttempts() + this.attempts);
+            templeRunStatistics.setCoinsCollected(templeRunStatistics.getCoinsCollected() + this.coinsCollected);
+            this.saveProperties(templeRunStatistics.getMap());
+            this.game.getManager().getStorage().getStatisticsRepository().saveStatistics(templeRunStatistics);
+            this.game.getManager().getStorage().getStatisticsRepository().savePeriodicStatistics(this);
         }
     }
 
@@ -151,15 +151,15 @@ public class TempleRunGamer extends BaseGamer {
     public String getVariable(String text) {
         return switch(text) {
             case "coins_collected" ->
-                String.valueOf(this.b);
+                String.valueOf(this.coinsCollected);
             case "attempts" ->
-                String.valueOf(this.d);
+                String.valueOf(this.attempts);
             case "power_up" ->
-                this.templeRunPowerup == null ? null : this.templeRunPowerup.a(this.game.getMessages());
+                this.templeRunPowerup == null ? null : this.templeRunPowerup.getDisplayName(this.game.getMessages());
             case "position" ->
-                this.x();
+                this.getPositionDisplay();
             case "power_up_percentage_bar" ->
-                this.templeRunPowerup == null ? null : Strings.a('▊', 10, this.templeRunPowerup.a());
+                this.templeRunPowerup == null ? null : Strings.formatProgressBar('▊', 10, this.templeRunPowerup.getProgressRatio());
             default ->
                 super.getVariable(text);
         };
@@ -168,7 +168,7 @@ public class TempleRunGamer extends BaseGamer {
     @Override
     public Boolean getCondition(String text) {
         if (text.equals("IN_TOP")) {
-            TempleRunGamer[] templeRunGamers = this.game.getGamers12();
+            TempleRunGamer[] templeRunGamers = this.game.getStandings();
             if (templeRunGamers == null) {
                 return null;
             }
@@ -188,10 +188,10 @@ public class TempleRunGamer extends BaseGamer {
 
     @Override
     public void leave() {
-        this.y();
-        this.game.getGamers().b(this);
+        this.saveStatistics();
+        this.game.getGamers().remove(this);
         if (this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying()) {
-            this.game.y();
+            this.game.checkEndCondition();
         }
         super.leave();
     }

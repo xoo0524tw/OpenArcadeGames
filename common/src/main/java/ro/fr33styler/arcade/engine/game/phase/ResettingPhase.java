@@ -7,7 +7,7 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 import ro.fr33styler.arcade.api.engine.game.phase.PhaseType;
 
 public class ResettingPhase implements Phase {
-   private int a;
+   private int blocksPerTick;
    private final AbstractGame game;
 
    public ResettingPhase(AbstractGame game2) {
@@ -23,14 +23,14 @@ public class ResettingPhase implements Phase {
    }
 
    public void start() {
-      this.a = this.game.getSettings().getRollbackSize();
+      this.blocksPerTick = this.game.getSettings().getRollbackSize();
       int index = this.game.getSettings().getRollbackMaxTimeInSeconds();
-      if (this.game.getSettings().hasRollbackMaxTime() && this.a(this.game, this.a, index)) {
-         this.a = this.game.getRollbackQueue().size() / (index * 4);
+      if (this.game.getSettings().hasRollbackMaxTime() && this.exceedsMaxRollbackTime(this.game, this.blocksPerTick, index)) {
+         this.blocksPerTick = this.game.getRollbackQueue().size() / (index * 4);
       }
    }
 
-   private boolean a(AbstractGame abstractGame, int index, int index2) {
+   private boolean exceedsMaxRollbackTime(AbstractGame abstractGame, int index, int index2) {
       return abstractGame.getRollbackQueue().size() / (index * 4) > index2;
    }
 
@@ -44,7 +44,7 @@ public class ResettingPhase implements Phase {
 
    public void onTick(long longVal) {
       if (longVal % 5L == 0L) {
-         for (int index = 0; index <= this.a; index++) {
+         for (int index = 0; index <= this.blocksPerTick; index++) {
             if (this.game.getRollbackQueue().isEmpty()) {
                this.game.setPhase(this.game.getPhaseLifecycle().getWaiting());
                break;

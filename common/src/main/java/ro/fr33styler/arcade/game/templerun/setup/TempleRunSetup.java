@@ -13,24 +13,24 @@ import org.bukkit.World;
 
 public class TempleRunSetup extends ArenaSetup {
    private final TempleRunMap map;
-   private final TempleRunManager d;
+   private final TempleRunManager manager;
    private final SetupTarget setupTarget;
 
    public TempleRunSetup(DefaultUser defaultUser, TempleRunMap map2, TempleRunManager templeRunManager, SetupTarget setupTarget2) {
       super(defaultUser, templeRunManager.getName());
-      this.d = templeRunManager;
+      this.manager = templeRunManager;
       this.map = map2;
       this.setupTarget = setupTarget2;
       this.setupStep = new TempleRunSetArenaNameStep(this);
    }
 
-   public TempleRunMap getMap39() {
+   public TempleRunMap getMap() {
       return this.map;
    }
 
    @Override
-   public void f() {
-      super.f();
+   public void finish() {
+      super.finish();
       if (this.setupTarget == SetupTarget.TEMPLATE) {
          World world = this.map.getLobby().getWorld();
          if (world == null) {
@@ -38,11 +38,11 @@ public class TempleRunSetup extends ArenaSetup {
          }
 
          GameTemplate gameTemplate = new GameTemplate(this.map.getId(), this.map);
-         this.d.getSessions().b(gameTemplate);
-         this.d.getWorldProvider().a(gameTemplate);
+         this.manager.getSessions().registerTemplate(gameTemplate);
+         this.manager.getWorldProvider().saveTemplate(gameTemplate);
       } else if (this.setupTarget == SetupTarget.MAP) {
-         this.d.getSessions().registerGame(new TempleRunGame(this.d, this.map));
-         this.d.getStorage().getStorage().a(this.map);
+         this.manager.getSessions().registerGame(new TempleRunGame(this.manager, this.map));
+         this.manager.getStorage().getStorage().save(this.map);
       }
    }
 }

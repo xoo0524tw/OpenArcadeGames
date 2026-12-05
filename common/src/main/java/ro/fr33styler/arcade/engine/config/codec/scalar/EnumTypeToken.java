@@ -17,7 +17,7 @@ public class EnumTypeToken implements TypeToken {
 
    public Object deserialize(TypeContext typeContext, Object obj) {
       try {
-         Class clazz = ConfigurationReflection.a(typeContext.getField().getGenericType());
+         Class clazz = ConfigurationReflection.resolveRawClass(typeContext.getField().getGenericType());
          return Enum.valueOf(clazz, obj.toString());
       } catch (IllegalArgumentException ex) {
          throw GenericTypeValidation.re$propagate(new InvalidConfigException("The enum is invalid!", ex));

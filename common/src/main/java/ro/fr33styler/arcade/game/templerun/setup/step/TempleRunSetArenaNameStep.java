@@ -10,12 +10,12 @@ public class TempleRunSetArenaNameStep implements ChatSetupStep {
       this.templeRunSetup = templeRunSetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.templeRunSetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
-      this.templeRunSetup.getMap39().setName(text);
-      this.templeRunSetup.a(new TempleRunSetLobbySpawnStep(this.templeRunSetup));
+   public void onChatInput(String text) {
+      this.templeRunSetup.getMap().setName(text);
+      this.templeRunSetup.advanceStep(new TempleRunSetLobbySpawnStep(this.templeRunSetup));
    }
 }

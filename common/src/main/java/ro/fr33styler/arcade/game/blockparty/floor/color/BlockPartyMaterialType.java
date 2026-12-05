@@ -5,5 +5,5 @@ public enum BlockPartyMaterialType {
    WOOL,
    CONCRETE;
 
-   private static final BlockPartyMaterialType[] d = values();
+   private static final BlockPartyMaterialType[] VALUES = values();
 }

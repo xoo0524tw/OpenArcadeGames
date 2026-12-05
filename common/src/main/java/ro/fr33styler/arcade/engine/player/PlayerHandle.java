@@ -39,7 +39,7 @@ public class PlayerHandle {
    }
 
    public void sendMessage(Text text, Context context) {
-      this.sendMessage(text.a(context));
+      this.sendMessage(text.render(context));
    }
 
    public void sendMessages(List<Text> list, Context context) {
@@ -53,7 +53,7 @@ public class PlayerHandle {
    }
 
    public void sendActionBar(ServerPlatform serverPlatform, Text text, Context context) {
-      this.sendActionBar(serverPlatform, text.a(context));
+      this.sendActionBar(serverPlatform, text.render(context));
    }
 
    public void sendHeaderAndFooter(ServerPlatform serverPlatform, String header, String footer) {
@@ -65,8 +65,8 @@ public class PlayerHandle {
    }
 
    public void sendTitle(ServerPlatform serverPlatform, Text title, Text subtitle, Context context, int fadeIn, int stay, int fadeOut) {
-      String resolvedTitle = title == null ? null : title.a(context);
-      String resolvedSubtitle = subtitle == null ? null : subtitle.a(context);
+      String resolvedTitle = title == null ? null : title.render(context);
+      String resolvedSubtitle = subtitle == null ? null : subtitle.render(context);
       this.sendTitle(serverPlatform, resolvedTitle, resolvedSubtitle, fadeIn, stay, fadeOut);
    }
 }

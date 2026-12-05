@@ -15,32 +15,32 @@ import ro.fr33styler.arcade.platform.compat.ArcadeMaterial;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class MiniWallsSoldierKit implements MiniWallsKit {
-   public String a() {
+   public String getId() {
       return "SOLDIER";
    }
 
-   public int b() {
+   public int getMaxArrows() {
       return 2;
    }
 
-   public int d() {
+   public int getKillHealAmount() {
       return 3;
    }
 
-   public int c() {
+   public int getArrowRegenSeconds() {
       return 8;
    }
 
-   public String a(MiniWallsMessages miniWallsMessages) {
+   public String getDisplayName(MiniWallsMessages miniWallsMessages) {
       return miniWallsMessages.getKitSoldier();
    }
 
-   public ItemBuilder b(MiniWallsMessages miniWallsMessages) {
-      Context context = Contexts.a((VariableProvider) text -> text.equals("kit") ? this.a(miniWallsMessages) : null);
-      return new ItemBuilder(Material.STONE_SWORD).setDisplayName(miniWallsMessages.getGuiKitFormat().a(context)).setLore(miniWallsMessages.getKitSoldierLore()).setUnbreakable(true).addFlags(new ItemFlag[]{ItemFlag.HIDE_UNBREAKABLE});
+   public ItemBuilder createMenuItemBuilder(MiniWallsMessages miniWallsMessages) {
+      Context context = Contexts.ofVariables((VariableProvider) text -> text.equals("kit") ? this.getDisplayName(miniWallsMessages) : null);
+      return new ItemBuilder(Material.STONE_SWORD).setDisplayName(miniWallsMessages.getGuiKitFormat().render(context)).setLore(miniWallsMessages.getKitSoldierLore()).setUnbreakable(true).addFlags(new ItemFlag[]{ItemFlag.HIDE_UNBREAKABLE});
    }
 
-   public void a(MiniWallsGamer miniWallsGamer, boolean flag) {
+   public void equip(MiniWallsGamer miniWallsGamer, boolean flag) {
       Player player = miniWallsGamer.toPlayer();
       player.getInventory().addItem(new ItemStack[]{new ItemBuilder(Material.STONE_SWORD).setUnbreakable(true).build()});
       player.getInventory().addItem(new ItemStack[]{new ItemBuilder(Material.BOW).addEnchant(VersionAdapters.get().getPowerEnchantment(), 1).setUnbreakable(true).build()});

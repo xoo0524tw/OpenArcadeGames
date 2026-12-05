@@ -11,17 +11,17 @@ public class PartyGamesStatistics extends BaseGameStatistics {
       super(partyGamesManager, uuid, text);
    }
 
-   public void a(PartyGamesTeamMember partyGamesTeamMember) {
-      this.a(this.getWins() + partyGamesTeamMember.getWins());
+   public void recordMatchStats(PartyGamesTeamMember partyGamesTeamMember) {
+      this.setWins(this.getWins() + partyGamesTeamMember.getWins());
       if (partyGamesTeamMember.getWins() > 0) {
-         this.d(this.getCurrentWinStreak() + 1);
+         this.setCurrentWinStreak(this.getCurrentWinStreak() + 1);
          if (this.getWinStreak() < this.getCurrentWinStreak()) {
-            this.c(this.getCurrentWinStreak());
+            this.setWinStreak(this.getCurrentWinStreak());
          }
       } else if (partyGamesTeamMember.getLoses() > 0) {
-         this.d(0);
+         this.setCurrentWinStreak(0);
       }
 
-      this.b(this.getLoses() + partyGamesTeamMember.getLoses());
+      this.setLoses(this.getLoses() + partyGamesTeamMember.getLoses());
    }
 }

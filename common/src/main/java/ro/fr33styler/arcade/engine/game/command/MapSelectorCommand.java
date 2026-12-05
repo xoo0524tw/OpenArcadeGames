@@ -25,7 +25,7 @@ public class MapSelectorCommand extends BaseCommandExecutor {
     public void execute(CommandSender sender, String text, String[] texts, int index) {
         DefaultUser defaultUser = (DefaultUser) this.manager.getEngine().getUsers().c((Player) sender);
         if (defaultUser != null) {
-            this.manager.getMenuPage().mapSelector().a(defaultUser);
+            this.manager.getMenuPage().mapSelector().open(defaultUser);
         }
     }
 }

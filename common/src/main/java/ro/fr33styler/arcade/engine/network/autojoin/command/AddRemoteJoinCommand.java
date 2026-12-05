@@ -34,13 +34,13 @@ public class AddRemoteJoinCommand implements CommandExecutor {
       if (this.engine.getNetworkManager().getNetworkFeature() instanceof RemoteJoinController var6) {
          if (var6.getNetworkEndpoint() instanceof GameServerEndpoint var7) {
             String text2 = texts[index];
-            if (var7.a(text2)) {
+            if (var7.hasHubServer(text2)) {
                sender.sendMessage(ChatColor.RED + "The id is already used!");
             } else {
                RemoteAddress remoteAddress = new RemoteAddress();
                remoteAddress.setHost(texts[index + 1]);
                remoteAddress.setPort(Integer.parseInt(texts[index + 2]));
-               var7.a(text2, remoteAddress);
+               var7.addHubServer(text2, remoteAddress);
                sender.sendMessage(ChatColor.GREEN + "The hub has been added.");
             }
          } else {

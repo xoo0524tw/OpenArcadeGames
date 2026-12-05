@@ -40,16 +40,16 @@ import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class PropHuntGamer extends BaseGamer {
-   private int b;
-   private int c;
-   private int d;
+   private int kills;
+   private int hiderWins;
+   private int seekerWins;
    private PropHuntTeam team;
    private PropHuntProp prop;
-   private int g;
-   private int h;
-   private int i = -1;
-   private int j = -1;
-   private int k = -1;
+   private int heartbeatTicks;
+   private int abilityCooldown;
+   private int stunTimer = -1;
+   private int camouflageTimer = -1;
+   private int gracePeriod = -1;
    private final PropHuntGame game;
    private final Map<UUID, PropHuntInspectionMarker> map = new HashMap<>();
 
@@ -62,31 +62,31 @@ public class PropHuntGamer extends BaseGamer {
       return this.game;
    }
 
-   public Map<UUID, PropHuntInspectionMarker> getMap34() {
+   public Map<UUID, PropHuntInspectionMarker> getInspectionMarkers() {
       return this.map;
    }
 
-   public int n() {
-      return this.b;
+   public int getKills() {
+      return this.kills;
    }
 
-   public int o() {
-      return this.c;
+   public int getHiderWins() {
+      return this.hiderWins;
    }
 
-   public void c(int index) {
-      this.c = index;
+   public void setHiderWins(int index) {
+      this.hiderWins = index;
    }
 
-   public int q() {
-      return this.d;
+   public int getSeekerWins() {
+      return this.seekerWins;
    }
 
-   public void d(int index) {
-      this.d = index;
+   public void setSeekerWins(int index) {
+      this.seekerWins = index;
    }
 
-   public PropHuntTeam getTeam6() {
+   public PropHuntTeam getTeam() {
       return this.team;
    }
 
@@ -102,46 +102,46 @@ public class PropHuntGamer extends BaseGamer {
       this.prop = prop2;
    }
 
-   public void e(int index) {
-      this.k = index;
+   public void setGracePeriod(int index) {
+      this.gracePeriod = index;
    }
 
-   public int t() {
-      return this.h;
+   public int getAbilityCooldown() {
+      return this.abilityCooldown;
    }
 
-   public int u() {
-      return this.j;
+   public int getCamouflageTimer() {
+      return this.camouflageTimer;
    }
 
-   public void f(int index) {
-      this.j = index;
+   public void setCamouflageTimer(int index) {
+      this.camouflageTimer = index;
    }
 
-   public int v() {
-      return this.i;
+   public int getStunTimer() {
+      return this.stunTimer;
    }
 
-   public void g(int index) {
-      this.i = index;
+   public void setStunTimer(int index) {
+      this.stunTimer = index;
    }
 
-   public void w() {
+   public void clearInspectionMarkers() {
       if (!this.map.isEmpty()) {
          for (Entry entry : new ArrayList<>(this.map.entrySet())) {
-            this.a((UUID)entry.getKey(), (PropHuntInspectionMarker)entry.getValue());
+            this.removeInspectionMarker((UUID)entry.getKey(), (PropHuntInspectionMarker)entry.getValue());
          }
       }
    }
 
-   public void b(PropHuntProp propHuntProp) {
-      Context context = Contexts.a((VariableProvider) text -> text.equals("disguise") ? this.game.getMessages().getMaterialNames().getOrDefault(propHuntProp.getItem().getType().name(), propHuntProp.getPropType().name()) : null);
+   public void cyclePropInspection(PropHuntProp propHuntProp) {
+      Context context = Contexts.ofVariables((VariableProvider) text -> text.equals("disguise") ? this.game.getMessages().getMaterialNames().getOrDefault(propHuntProp.getItem().getType().name(), propHuntProp.getPropType().name()) : null);
       PropHuntInspectionMarker propHuntInspectionMarker = this.map.get(propHuntProp.getUniqueId());
       if (propHuntInspectionMarker == null) {
-         this.c(propHuntProp);
+         this.createInspectionMarker(propHuntProp);
          VersionAdapters.get().playSound(this.player, ArcadeSound.NOTE_PLING, 1.0F, 1.0F);
          this.sendMessage(this.game.getMessages().getMarkedAsChecked(), context);
-         List list = this.game.x().computeIfAbsent(propHuntProp.getUniqueId(), uuid -> new ArrayList());
+         List list = this.game.getPropInspectors().computeIfAbsent(propHuntProp.getUniqueId(), uuid -> new ArrayList());
          list.add(this.player.getUniqueId());
       } else if (propHuntInspectionMarker.getPropHuntInspection() == PropHuntInspection.CHECKED) {
          propHuntInspectionMarker.setPropHuntInspection(PropHuntInspection.SUSPICIOUS);
@@ -152,11 +152,11 @@ public class PropHuntGamer extends BaseGamer {
       } else if (propHuntInspectionMarker.getPropHuntInspection() == PropHuntInspection.SUSPICIOUS) {
          VersionAdapters.get().playSound(this.player, ArcadeSound.NOTE_PLING, 1.0F, 1.0F);
          this.sendMessage(this.game.getMessages().getMarkedAsNode(), context);
-         this.a(propHuntProp.getUniqueId(), propHuntInspectionMarker);
+         this.removeInspectionMarker(propHuntProp.getUniqueId(), propHuntInspectionMarker);
       }
    }
 
-   private void c(PropHuntProp propHuntProp) {
+   private void createInspectionMarker(PropHuntProp propHuntProp) {
       Location location = propHuntProp.getLocation().add(0.0, 0.7, 0.0);
       if (propHuntProp.getPropType() == PropHuntPropType.TOOL) {
          location.add(location.getDirection().multiply(0.5));
@@ -166,26 +166,26 @@ public class PropHuntGamer extends BaseGamer {
       VersionAdapters.get().setLivingCollidable(hologramEntity.getEntity(), false);
       hologramEntity.setText(this.game.getMessages().getMarkPropChecked());
       hologramEntity.setVisible(this.player, true);
-      this.getMap34().put(propHuntProp.getUniqueId(), new PropHuntInspectionMarker(hologramEntity, PropHuntInspection.CHECKED));
+      this.getInspectionMarkers().put(propHuntProp.getUniqueId(), new PropHuntInspectionMarker(hologramEntity, PropHuntInspection.CHECKED));
    }
 
-   public void a(UUID uuid, PropHuntInspectionMarker propHuntInspectionMarker) {
+   public void removeInspectionMarker(UUID uuid, PropHuntInspectionMarker propHuntInspectionMarker) {
       propHuntInspectionMarker.getHologramEntity().setVisible(this.player, false);
       this.map.remove(uuid);
-      List list = (List)this.game.x().get(uuid);
+      List list = (List)this.game.getPropInspectors().get(uuid);
       if (list.remove(this.player.getUniqueId()) && list.isEmpty()) {
-         this.game.x().remove(uuid);
+         this.game.getPropInspectors().remove(uuid);
       }
    }
 
-   private void D() {
+   private void useExplodeAbility() {
       ArrayList list = new ArrayList();
 
       for (PropHuntGamer propHuntGamer : this.game.getGamers()) {
          propHuntGamer.playSound(ArcadeSound.GENERIC_EXPLODE, 1.0F, 1.0F);
-         if (propHuntGamer.getTeam6() == this.game.getTeam2()) {
+         if (propHuntGamer.getTeam() == this.game.getSeekerTeam()) {
             Player player = propHuntGamer.toPlayer();
-            if (Locations.b(player.getLocation(), this.prop.getLocation()) <= 25.0) {
+            if (Locations.distanceSquared(player.getLocation(), this.prop.getLocation()) <= 25.0) {
                player.setVelocity(this.player.getEyeLocation().getDirection().setY(0.5).multiply(1.2));
                propHuntGamer.sendMessage(this.game.getMessages().getAbilityExplodedUsedOnYou(), this);
                list.add(propHuntGamer.getName());
@@ -197,15 +197,15 @@ public class PropHuntGamer extends BaseGamer {
       if (list.isEmpty()) {
          this.sendMessage(this.game.getMessages().getAbilityExplodedNoHit());
       } else {
-         Context context = Contexts.a((VariableProvider) text -> text.equals("hit") ? String.join(",", list) : null);
+         Context context = Contexts.ofVariables((VariableProvider) text -> text.equals("hit") ? String.join(",", list) : null);
          this.sendMessage(this.game.getMessages().getAbilityExplodedYouHit(), context);
       }
 
-      this.h = this.game.getSettings().getAbilityCooldown() + 1;
-      this.w();
+      this.abilityCooldown = this.game.getSettings().getAbilityCooldown() + 1;
+      this.clearInspectionMarkers();
    }
 
-   private void E() {
+   private void useCamouflageAbility() {
       Location location = this.player.getLocation();
       Block block = location.getBlock();
       if (block.isEmpty()) {
@@ -217,19 +217,19 @@ public class PropHuntGamer extends BaseGamer {
          this.player.teleport(location);
          this.prop.teleport(location);
          this.prop.attachOwner();
-         this.j = this.game.getSettings().getStunDuration2();
-         this.h = this.game.getSettings().getAbilityCooldown() + 1;
+         this.camouflageTimer = this.game.getSettings().getStunDuration2();
+         this.abilityCooldown = this.game.getSettings().getAbilityCooldown() + 1;
       }
    }
 
-   private void F() {
+   private void useStunAbility() {
       ArrayList list = new ArrayList();
 
-      for (PropHuntGamer propHuntGamer : this.game.getTeam2().getList()) {
-         if (Locations.b(propHuntGamer.toPlayer().getLocation(), this.prop.getLocation()) <= 25.0) {
+      for (PropHuntGamer propHuntGamer : this.game.getSeekerTeam().getList()) {
+         if (Locations.distanceSquared(propHuntGamer.toPlayer().getLocation(), this.prop.getLocation()) <= 25.0) {
             propHuntGamer.toPlayer().setWalkSpeed(0.05F);
             propHuntGamer.toPlayer().getInventory().clear();
-            propHuntGamer.g(this.game.getSettings().getStunDuration());
+            propHuntGamer.setStunTimer(this.game.getSettings().getStunDuration());
             propHuntGamer.playSound(ArcadeSound.ANVIL_LAND, 1.0F, 1.0F);
             propHuntGamer.sendMessage(this.game.getMessages().getAbilityStunUsedOnYou(), this);
             propHuntGamer.sendMessage(this.game.getMessages().getAbilityStunnedFor());
@@ -242,58 +242,58 @@ public class PropHuntGamer extends BaseGamer {
       if (list.isEmpty()) {
          this.sendMessage(this.game.getMessages().getAbilityStunNoHit());
       } else {
-         Context context = Contexts.a((VariableProvider) text -> text.equals("hit") ? String.join(",", list) : null);
+         Context context = Contexts.ofVariables((VariableProvider) text -> text.equals("hit") ? String.join(",", list) : null);
          this.sendMessage(this.game.getMessages().getAbilityStunYouHit(), context);
       }
 
-      this.h = this.game.getSettings().getAbilityCooldown() + 1;
+      this.abilityCooldown = this.game.getSettings().getAbilityCooldown() + 1;
    }
 
-   public void x() {
-      if (this.team == this.game.getTeam4()) {
-         if (this.h > 0) {
-            this.a(this.game.getMessages().getAbilityCooldown());
+   public void handleLeftClick() {
+      if (this.team == this.game.getHiderTeam()) {
+         if (this.abilityCooldown > 0) {
+            this.sendMessage(this.game.getMessages().getAbilityCooldown());
             this.playSound(ArcadeSound.ENDERMAN_TELEPORT, 1.0F, 1.0F);
          } else {
-            switch (PropHuntGamerSwitchTable.a[this.prop.getPropType().ordinal()]) {
+            switch (PropHuntGamerSwitchTable.PROP_TYPE_SWITCH_MAP[this.prop.getPropType().ordinal()]) {
                case 1:
-                  this.D();
+                  this.useExplodeAbility();
                   break;
                case 2:
-                  this.E();
+                  this.useCamouflageAbility();
                   break;
                case 3:
-                  this.F();
+                  this.useStunAbility();
             }
 
-            this.w();
+            this.clearInspectionMarkers();
          }
-      } else if (this.team == this.game.getTeam2()) {
-         PropHuntProp propHuntProp = this.game.b(this.player.getEyeLocation());
+      } else if (this.team == this.game.getSeekerTeam()) {
+         PropHuntProp propHuntProp = this.game.raycastProp(this.player.getEyeLocation());
          if (propHuntProp == null || propHuntProp.getOwner() == null) {
             return;
          }
 
          PropHuntGamer propHuntGamer = (PropHuntGamer)this.game.getGamers().c(propHuntProp.getOwner());
-         if (propHuntGamer == null || propHuntGamer.f()) {
+         if (propHuntGamer == null || propHuntGamer.isSpectator()) {
             return;
          }
 
-         if (propHuntGamer.u() > 0) {
+         if (propHuntGamer.getCamouflageTimer() > 0) {
             this.player.leaveVehicle();
          }
 
-         this.a(propHuntGamer, 2.0);
+         this.damageHider(propHuntGamer, 2.0);
       }
    }
 
-   public void y() {
-      PropHuntProp propHuntProp = this.game.b(this.player.getEyeLocation());
+   public void handleRightClick() {
+      PropHuntProp propHuntProp = this.game.raycastProp(this.player.getEyeLocation());
       if (propHuntProp != null) {
-         if (this.team == this.game.getTeam2()) {
+         if (this.team == this.game.getSeekerTeam()) {
             ItemStack mainHand = VersionAdapters.get().getMainHandItem(this.game.getEngine().getPlatform(), this.player);
             if (mainHand != null && mainHand.getType() == Material.BLAZE_ROD) {
-               this.b(propHuntProp);
+               this.cyclePropInspection(propHuntProp);
             }
          } else {
             if (propHuntProp.getOwner() == this.player) {
@@ -302,22 +302,22 @@ public class PropHuntGamer extends BaseGamer {
 
             if (propHuntProp.getOwner() != null) {
                VersionAdapters.get().playSound(this.player, ArcadeSound.ENDERMAN_TELEPORT, 1.0F, 1.0F);
-               Context context = Contexts.a((VariableProvider) text -> text.equals("owner") ? propHuntProp.getOwner().getName() : null);
+               Context context = Contexts.ofVariables((VariableProvider) text -> text.equals("owner") ? propHuntProp.getOwner().getName() : null);
                this.sendMessage(this.game.getMessages().getPropAlreadyOwned(), context);
             } else {
                this.player.leaveVehicle();
                this.getProp().setOwner((org.bukkit.entity.Player)null);
-               this.a(propHuntProp.getLocation());
+               this.teleport(propHuntProp.getLocation());
                this.setProp(propHuntProp);
                propHuntProp.setOwner(this.player);
-               this.A();
-               this.a(this.game.getMessages().getPropDisguisedAs());
+               this.givePropStick();
+               this.sendMessage(this.game.getMessages().getPropDisguisedAs());
             }
          }
       }
    }
 
-   public void z() {
+   public void giveSeekerKit() {
       this.player.setWalkSpeed(0.23F);
       this.player.getInventory().setItem(0, new ItemBuilder(Material.IRON_SWORD).setDisplayName(this.game.getMessages().getItemSeekerSword()).build());
       if (this.game.getSettings().isGiveBow()) {
@@ -330,7 +330,7 @@ public class PropHuntGamer extends BaseGamer {
       }
    }
 
-   public void A() {
+   public void givePropStick() {
       List list = this.game.getMessages().getHiderAbilityStunLore();
       if (this.prop.getPropType() == PropHuntPropType.TNT) {
          list = this.game.getMessages().getHiderAbilityExplodeLore();
@@ -343,144 +343,144 @@ public class PropHuntGamer extends BaseGamer {
       }
    }
 
-   public void a(PropHuntGamer propHuntGamer, double doubleVal) {
-      if (propHuntGamer.getTeam6() != this.game.getTeam2()) {
-         propHuntGamer.w();
+   public void damageHider(PropHuntGamer propHuntGamer, double doubleVal) {
+      if (propHuntGamer.getTeam() != this.game.getSeekerTeam()) {
+         propHuntGamer.clearInspectionMarkers();
          Player player = propHuntGamer.toPlayer();
          player.getWorld().playEffect(player.getLocation(), Effect.STEP_SOUND, Material.REDSTONE_BLOCK);
          this.playSound(ArcadeSound.ARROW_HIT_PLAYER, 1.0F, 1.0F);
-         if (propHuntGamer.t() > 0) {
+         if (propHuntGamer.getAbilityCooldown() > 0) {
             player.leaveVehicle();
          }
 
          if (player.getHealth() > doubleVal) {
             player.damage(doubleVal);
          } else {
-            Context context = Contexts.a(propHuntGamer, text -> text.equals("killer") ? this.getName() : null);
-            this.game.getGamers().a(this.game.getMessages().getHiderDiscoveredByKiller(), context);
+            Context context = Contexts.withVariables(propHuntGamer, text -> text.equals("killer") ? this.getName() : null);
+            this.game.getGamers().broadcast(this.game.getMessages().getHiderDiscoveredByKiller(), context);
             PropHuntProp propHuntProp = propHuntGamer.getProp();
             propHuntProp.destroy();
-            this.game.s().remove(propHuntProp.getUniqueId());
+            this.game.getProps().remove(propHuntProp.getUniqueId());
             propHuntGamer.setProp((PropHuntProp)null);
-            propHuntGamer.b(1);
-            this.b++;
-            this.game.getTeam4().getList().remove(propHuntGamer);
-            this.game.getTeam4().getScoreboardTeam().removeEntry(player.getName());
+            propHuntGamer.setLoses(1);
+            this.kills++;
+            this.game.getHiderTeam().getList().remove(propHuntGamer);
+            this.game.getHiderTeam().getScoreboardTeam().removeEntry(player.getName());
             player.removePotionEffect(PotionEffectType.INVISIBILITY);
             if (this.game.getSettings().isSpectateOnDeath()) {
-               this.b(true);
+               this.setSpectator(true);
                this.game.getSpectatorTeam().addEntry(propHuntGamer.getName());
             } else {
-               this.game.getTeam2().getScoreboardTeam().addEntry(player.getName());
-               propHuntGamer.setTeam(this.game.getTeam2());
-               this.game.getTeam2().getList().add(propHuntGamer);
-               propHuntGamer.a(this.game.getMap().getSeekerSpawn());
-               Players.a(propHuntGamer);
-               propHuntGamer.z();
-               propHuntGamer.sendTitle(this.game.getMessages().getTitleHiderKilled(), this.game.getMessages().getSubtitleHiderKilled().a(context), 0, 30, 5);
+               this.game.getSeekerTeam().getScoreboardTeam().addEntry(player.getName());
+               propHuntGamer.setTeam(this.game.getSeekerTeam());
+               this.game.getSeekerTeam().getList().add(propHuntGamer);
+               propHuntGamer.teleport(this.game.getMap().getSeekerSpawn());
+               Players.reset(propHuntGamer);
+               propHuntGamer.giveSeekerKit();
+               propHuntGamer.sendTitle(this.game.getMessages().getTitleHiderKilled(), this.game.getMessages().getSubtitleHiderKilled().render(context), 0, 30, 5);
                DefaultEngine defaultEngine = this.game.getManager().getEngine();
-               PlayerVisibility.a(this.game.getEngine().getPlugin(), player, this.game.getGamers());
-               this.game.getTeam2().getScoreboardTeam().sendPacket(defaultEngine.getPlatform(), player, "§a", "", TeamVisibility.ALWAYS);
+               PlayerVisibility.showToRegistry(this.game.getEngine().getPlugin(), player, this.game.getGamers());
+               this.game.getSeekerTeam().getScoreboardTeam().sendPacket(defaultEngine.getPlatform(), player, "§a", "", TeamVisibility.ALWAYS);
             }
 
-            this.game.y();
+            this.game.checkWinCondition();
          }
       }
    }
 
-   public void B() {
-      if (this.team == this.game.getTeam4()) {
-         if (this.h == 0) {
-            this.b(this.game.getMessages().getActionbarability());
+   public void tickSecond() {
+      if (this.team == this.game.getHiderTeam()) {
+         if (this.abilityCooldown == 0) {
+            this.sendActionBar(this.game.getMessages().getActionbarability());
          } else {
-            this.b(this.game.getMessages().getActionbarabilitycooldown());
+            this.sendActionBar(this.game.getMessages().getActionbarabilitycooldown());
          }
 
-         if (this.h > 0) {
-            this.h--;
+         if (this.abilityCooldown > 0) {
+            this.abilityCooldown--;
          }
 
          VersionAdapters.get().spawnPropDisguiseParticle(this.player, this.game.getManager().getPropHuntPropFactory(), this.player.getEyeLocation().add(0.0, 0.5, 0.0));
       }
 
-      if (this.i > 0) {
-         this.i--;
-      } else if (this.i == 0) {
-         this.i = -1;
-         this.z();
+      if (this.stunTimer > 0) {
+         this.stunTimer--;
+      } else if (this.stunTimer == 0) {
+         this.stunTimer = -1;
+         this.giveSeekerKit();
          this.player.setWalkSpeed(0.2F);
       }
 
-      if (this.j > 0) {
-         this.player.setLevel(this.j);
-         this.player.setExp((float)this.j / this.game.getSettings().getStunDuration2());
-         this.j--;
-      } else if (this.j == 0) {
-         this.j = -1;
+      if (this.camouflageTimer > 0) {
+         this.player.setLevel(this.camouflageTimer);
+         this.player.setExp((float)this.camouflageTimer / this.game.getSettings().getStunDuration2());
+         this.camouflageTimer--;
+      } else if (this.camouflageTimer == 0) {
+         this.camouflageTimer = -1;
          this.player.leaveVehicle();
       }
 
-      if (this.k > 0) {
-         if (this.k % 10 == 0 || this.k <= 5) {
-            for (PropHuntGamer propHuntGamer : this.game.getTeam4().getList()) {
+      if (this.gracePeriod > 0) {
+         if (this.gracePeriod % 10 == 0 || this.gracePeriod <= 5) {
+            for (PropHuntGamer propHuntGamer : this.game.getHiderTeam().getList()) {
                propHuntGamer.playSound(ArcadeSound.NOTE_HAT, 1.0F, 1.0F);
                propHuntGamer.sendMessage(this.game.getMessages().getHiderGracePeriodTimer(), this);
             }
 
             this.playSound(ArcadeSound.NOTE_HAT, 1.0F, 1.0F);
-            this.sendTitle("", this.game.getMessages().getSubtitleSeekerStart().a(this), 0, 40, 5);
+            this.sendTitle("", this.game.getMessages().getSubtitleSeekerStart().render(this), 0, 40, 5);
          }
 
-         this.k--;
-      } else if (this.k == 0) {
-         this.k = -1;
+         this.gracePeriod--;
+      } else if (this.gracePeriod == 0) {
+         this.gracePeriod = -1;
          this.player.teleport(this.game.getMap().getSeekerSpawn());
          this.sendTitle("", this.game.getMessages().getSubtitleSeekerGracePeriodExpired(), 0, 40, 0);
-         this.game.getTeam4().getList().forEach(propHuntGamer2 -> propHuntGamer2.sendTitle("", this.game.getMessages().getSubtitleHiderGracePeriodExpired(), 0, 40, 0));
+         this.game.getHiderTeam().getList().forEach(propHuntGamer2 -> propHuntGamer2.sendTitle("", this.game.getMessages().getSubtitleHiderGracePeriodExpired(), 0, 40, 0));
       }
    }
 
-   public void C() {
-      if (this.g > 0) {
-         if (this.g == 3) {
+   public void tickHeartbeat() {
+      if (this.heartbeatTicks > 0) {
+         if (this.heartbeatTicks == 3) {
             this.sendActionBar(this.game.getMessages().getHeartbeat1st());
             this.playSound(ArcadeSound.NOTE_BASEDRUM, 1.0F, 1.0F);
          }
 
-         this.g--;
-         if (this.g == 1) {
+         this.heartbeatTicks--;
+         if (this.heartbeatTicks == 1) {
             this.sendActionBar(this.game.getMessages().getHeartbeat2nd());
             this.playSound(ArcadeSound.NOTE_BASEDRUM, 1.0F, 1.2F);
          }
       } else {
-         for (PropHuntGamer propHuntGamer : this.game.getTeam4().getList()) {
-            if (Locations.b(propHuntGamer.toPlayer().getLocation(), this.player.getLocation()) <= 25.0) {
-               this.g = 3;
+         for (PropHuntGamer propHuntGamer : this.game.getHiderTeam().getList()) {
+            if (Locations.distanceSquared(propHuntGamer.toPlayer().getLocation(), this.player.getLocation()) <= 25.0) {
+               this.heartbeatTicks = 3;
                break;
             }
          }
       }
    }
 
-   private void G() {
+   private void saveStatistics() {
       PropHuntStatistics propHuntStatistics = this.game.getManager().getData(this.getUUID());
-      if (propHuntStatistics.a()) {
-         propHuntStatistics.a(propHuntStatistics.getWins() + this.getWins());
+      if (propHuntStatistics.isLoaded()) {
+         propHuntStatistics.setWins(propHuntStatistics.getWins() + this.getWins());
          if (this.getWins() > 0) {
-            propHuntStatistics.d(propHuntStatistics.getCurrentWinStreak() + 1);
+            propHuntStatistics.setCurrentWinStreak(propHuntStatistics.getCurrentWinStreak() + 1);
             if (propHuntStatistics.getWinStreak() < propHuntStatistics.getCurrentWinStreak()) {
-               propHuntStatistics.c(propHuntStatistics.getCurrentWinStreak());
+               propHuntStatistics.setWinStreak(propHuntStatistics.getCurrentWinStreak());
             }
          } else if (this.getLoses() > 0) {
-            propHuntStatistics.d(0);
+            propHuntStatistics.setCurrentWinStreak(0);
          }
 
-         propHuntStatistics.b(propHuntStatistics.getLoses() + this.getLoses());
-         propHuntStatistics.e(propHuntStatistics.d() + this.c);
-         propHuntStatistics.f(propHuntStatistics.e() + this.d);
-         this.b(propHuntStatistics.getMap());
-         this.game.getManager().getStorage().e().b(propHuntStatistics);
-         this.game.getManager().getStorage().e().a(this);
+         propHuntStatistics.setLoses(propHuntStatistics.getLoses() + this.getLoses());
+         propHuntStatistics.setHiderWins(propHuntStatistics.getHiderWins() + this.hiderWins);
+         propHuntStatistics.setSeekerWins(propHuntStatistics.getSeekerWins() + this.seekerWins);
+         this.saveProperties(propHuntStatistics.getMap());
+         this.game.getManager().getStorage().getStatisticsRepository().saveStatistics(propHuntStatistics);
+         this.game.getManager().getStorage().getStatisticsRepository().savePeriodicStatistics(this);
       }
    }
 
@@ -488,7 +488,7 @@ public class PropHuntGamer extends BaseGamer {
    public String getVariable(String text) {
       if (this.prop != null) {
          if (text.equals("ability")) {
-            return switch (PropHuntGamerSwitchTable.a[this.prop.getPropType().ordinal()]) {
+            return switch (PropHuntGamerSwitchTable.PROP_TYPE_SWITCH_MAP[this.prop.getPropType().ordinal()]) {
                case 1 -> this.game.getMessages().getAbilityExplode();
                case 2 -> this.game.getMessages().getAbilityCamouflage();
                case 3 -> this.game.getMessages().getAbilityStun();
@@ -501,24 +501,24 @@ public class PropHuntGamer extends BaseGamer {
          }
       }
       return switch (text) {
-         case "kills" -> String.valueOf(this.b);
-         case "team" -> this.team == null ? this.game.getMessages().getTeamSpectator() : this.team.a();
-         case "team_color" -> (this.team == null ? ChatColor.GOLD : (this.team == this.game.getTeam4() ? ChatColor.AQUA : ChatColor.RED)).toString();
-         case "ability_cooldown" -> Strings.a(this.h, this.game.getSettings().getAbilityCooldown());
-         case "grace_period" -> Strings.a(this.k, this.game.getSettings().getGracePeriod());
+         case "kills" -> String.valueOf(this.kills);
+         case "team" -> this.team == null ? this.game.getMessages().getTeamSpectator() : this.team.getName();
+         case "team_color" -> (this.team == null ? ChatColor.GOLD : (this.team == this.game.getHiderTeam() ? ChatColor.AQUA : ChatColor.RED)).toString();
+         case "ability_cooldown" -> Strings.formatProgressColor(this.abilityCooldown, this.game.getSettings().getAbilityCooldown());
+         case "grace_period" -> Strings.formatProgressColor(this.gracePeriod, this.game.getSettings().getGracePeriod());
          default -> super.getVariable(text);
       };
    }
 
    @Override
    public Boolean getCondition(String text) {
-      return !text.equals("SEEKER") ? super.getCondition(text) : this.team == null || this.team == this.game.getTeam2();
+      return !text.equals("SEEKER") ? super.getCondition(text) : this.team == null || this.team == this.game.getSeekerTeam();
    }
 
    @Override
    public void leave() {
-      this.G();
-      this.game.getGamers().b(this);
+      this.saveStatistics();
+      this.game.getGamers().remove(this);
       if (this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying()) {
          if (this.prop != null) {
             this.prop.setOwner((org.bukkit.entity.Player)null);
@@ -529,7 +529,7 @@ public class PropHuntGamer extends BaseGamer {
             this.team.getScoreboardTeam().removeEntry(this.getName());
          }
 
-         this.game.y();
+         this.game.checkWinCondition();
       }
 
       super.leave();

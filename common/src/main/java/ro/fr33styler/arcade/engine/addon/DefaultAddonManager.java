@@ -37,7 +37,7 @@ public class DefaultAddonManager implements AddonManager {
 
    public void start() {
       this.engine.getLogger().sendInfo(" - Loading addons...");
-      this.a(this.file);
+      this.loadAddonsFromDirectory(this.file);
       this.githubAddonRepository.refresh(Bukkit.getConsoleSender());
    }
 
@@ -46,7 +46,7 @@ public class DefaultAddonManager implements AddonManager {
 
       for (Addon addon : this.map.values()) {
          addon.onUnload();
-         this.b(addon);
+         this.closeAddonClassLoader(addon);
       }
 
       this.map.clear();
@@ -72,19 +72,19 @@ public class DefaultAddonManager implements AddonManager {
       return this.map.get(text);
    }
 
-   private void a(JarFile jarFile, URLClassLoader uRLClassLoader, File file2) throws IOException {
+   private void loadAddonFromJar(JarFile jarFile, URLClassLoader uRLClassLoader, File file2) throws IOException {
       JarEntry jarEntry = jarFile.getJarEntry("addon.txt");
       if (jarEntry == null) {
          this.engine.getLogger().sendError("The addon must contain the addon.txt file!");
       } else {
-         this.a(jarFile.getInputStream(jarEntry), uRLClassLoader, file2);
+         this.loadAddonFromStream(jarFile.getInputStream(jarEntry), uRLClassLoader, file2);
       }
    }
 
-   private void a(InputStream inputStream, ClassLoader classLoader, File file2) {
+   private void loadAddonFromStream(InputStream inputStream, ClassLoader classLoader, File file2) {
       try {
          String text = new String(inputStream.readAllBytes());
-         this.a((Addon)Class.forName(text, true, classLoader).getConstructor().newInstance(), file2);
+         this.loadAddon((Addon)Class.forName(text, true, classLoader).getConstructor().newInstance(), file2);
       } catch (ClassNotFoundException | IOException ex) {
          this.engine.getLogger().sendError("Could not find path '" + ex.getMessage() + "'");
       } catch (ReflectiveOperationException ex2) {
@@ -100,13 +100,13 @@ public class DefaultAddonManager implements AddonManager {
 
       try (JarFile var2 = new JarFile(file2)) {
          URL[] uRLs = new URL[]{file2.toURI().toURL()};
-         this.a(var2, URLClassLoader.newInstance(uRLs, this.getClass().getClassLoader()), file2);
+         this.loadAddonFromJar(var2, URLClassLoader.newInstance(uRLs, this.getClass().getClassLoader()), file2);
       } catch (Exception ex) {
          this.engine.getPlugin().getLogger().log(Level.SEVERE, "The addon couldn't be loaded", ex);
       }
    }
 
-   public void a(Addon addon, File file2) {
+   public void loadAddon(Addon addon, File file2) {
       AddonDescription addonDescription = new AddonDescription(addon);
       File file3 = new File(this.file, addonDescription.getId());
       addon.initialize(this.engine, addonDescription, file3, file2);
@@ -115,24 +115,24 @@ public class DefaultAddonManager implements AddonManager {
    }
 
    public void loadAddon(Addon addon) {
-      this.a(addon, null);
+      this.loadAddon(addon, null);
    }
 
-   public void a(Addon addon) {
+   public void unloadAddon(Addon addon) {
       this.map.remove(addon.getDescription().getId());
       addon.onUnload();
-      this.b(addon);
+      this.closeAddonClassLoader(addon);
    }
 
-   public void a(String text) {
+   public void unloadAddon(String text) {
       Addon addon = this.map.remove(text);
       if (addon != null) {
          addon.onUnload();
-         this.b(addon);
+         this.closeAddonClassLoader(addon);
       }
    }
 
-   private void b(Addon addon) {
+   private void closeAddonClassLoader(Addon addon) {
       if (addon.getFile() != null) {
          try {
             ((URLClassLoader)addon.getClass().getClassLoader()).close();
@@ -142,8 +142,8 @@ public class DefaultAddonManager implements AddonManager {
       }
    }
 
-   public void a(File file2) {
-      Files.a(file2, file3 -> {
+   public void loadAddonsFromDirectory(File file2) {
+      Files.forEachChild(file2, file3 -> {
          if (file3.isFile() && file3.getName().endsWith(".jar")) {
             this.loadAddon(file3);
          }

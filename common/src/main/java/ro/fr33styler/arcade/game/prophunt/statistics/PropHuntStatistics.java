@@ -6,44 +6,44 @@ import ro.fr33styler.arcade.game.prophunt.PropHuntManager;
 import java.util.UUID;
 
 public class PropHuntStatistics extends BaseGameStatistics {
-   private int b;
-   private int c;
+   private int hiderWins;
+   private int seekerWins;
 
    public PropHuntStatistics(PropHuntManager propHuntManager, UUID uuid, String text) {
       super(propHuntManager, uuid, text);
    }
 
-   public int d() {
-      return this.b;
+   public int getHiderWins() {
+      return this.hiderWins;
    }
 
-   public void e(int index) {
-      this.b = index;
+   public void setHiderWins(int index) {
+      this.hiderWins = index;
    }
 
-   public int e() {
-      return this.c;
+   public int getSeekerWins() {
+      return this.seekerWins;
    }
 
-   public void f(int index) {
-      this.c = index;
+   public void setSeekerWins(int index) {
+      this.seekerWins = index;
    }
 
    @Override
-   public String a(String text) {
+   public String resolvePlaceholder(String text) {
       if (text.equals("stats_hider_wins")) {
-         return String.valueOf(this.b);
+         return String.valueOf(this.hiderWins);
       } else {
-         return text.equals("stats_seeker_wins") ? String.valueOf(this.c) : super.a(text);
+         return text.equals("stats_seeker_wins") ? String.valueOf(this.seekerWins) : super.resolvePlaceholder(text);
       }
    }
 
    @Override
    public String getVariable(String text) {
       if (text.equals("hider_wins")) {
-         return String.valueOf(this.b);
+         return String.valueOf(this.hiderWins);
       } else {
-         return text.equals("seeker_wins") ? String.valueOf(this.c) : super.getVariable(text);
+         return text.equals("seeker_wins") ? String.valueOf(this.seekerWins) : super.getVariable(text);
       }
    }
 }

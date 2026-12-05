@@ -25,23 +25,23 @@ public class SpleggPlayingPhase implements Phase {
    }
 
    public void start() {
-      this.game.a(this.game.getSettings().getTimeDuration());
-      this.game.setGamers((SpleggGamer[])this.game.getGamers().a(new SpleggGamer[this.game.getGamers().size()]));
+      this.game.setTimeLeft(this.game.getSettings().getTimeDuration());
+      this.game.setGamers((SpleggGamer[])this.game.getGamers().toArray(new SpleggGamer[this.game.getGamers().size()]));
       int index = 0;
       List list = this.game.getMap().getSpawn();
       Collections.shuffle(list);
 
       for (SpleggGamer spleggGamer : this.game.getGamers()) {
-         spleggGamer.a((Location)list.get(index++ % list.size()));
+         spleggGamer.teleport((Location)list.get(index++ % list.size()));
          spleggGamer.toPlayer().getInventory().setItem(0, new ItemBuilder(ArcadeMaterial.IRON_SHOVEL).setDisplayName(this.game.getMessages().getEggLauncher()).build());
       }
    }
 
    public void stop() {
-      this.game.u().values().forEach(Entity::remove);
-      this.game.u().clear();
+      this.game.getActiveEggs().values().forEach(Entity::remove);
+      this.game.getActiveEggs().clear();
       this.game.setGamers((ro.fr33styler.arcade.game.splegg.player.SpleggGamer[])null);
-      this.game.getMap().getPlayZone().b(chunk -> VersionAdapters.get().unloadArenaChunk(this.game.getManager().getEngine().getPlugin(), chunk));
+      this.game.getMap().getPlayZone().forEachChunk(chunk -> VersionAdapters.get().unloadArenaChunk(this.game.getManager().getEngine().getPlugin(), chunk));
       this.game.setPhase(this.game.getPhaseLifecycle().getEnding());
    }
 
@@ -55,27 +55,27 @@ public class SpleggPlayingPhase implements Phase {
 
    public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.game.v() > 0) {
-            this.game.a(this.game.v() - 1);
-            this.game.getGamers().a(this.game.getMessages().getSidebarPlaying());
+         if (this.game.getTimeLeft() > 0) {
+            this.game.setTimeLeft(this.game.getTimeLeft() - 1);
+            this.game.getGamers().updateSidebars(this.game.getMessages().getSidebarPlaying());
          } else {
-            this.game.x();
+            this.game.finishGame();
          }
       }
 
       for (SpleggGamer spleggGamer : this.game.getGamers()) {
-         if (!spleggGamer.f() && longVal % this.game.getSettings().getShootDelay() == 0L && spleggGamer.q() > 0) {
+         if (!spleggGamer.isSpectator() && longVal % this.game.getSettings().getShootDelay() == 0L && spleggGamer.getEggBurstRemaining() > 0) {
             Player player = spleggGamer.toPlayer();
             Location location = player.getEyeLocation();
             spleggGamer.playSound(ArcadeSound.GHAST_SHOOT, 0.4F, 2.0F);
-            spleggGamer.e(spleggGamer.q() - 1);
-            spleggGamer.d(spleggGamer.n() + 1);
+            spleggGamer.setEggBurstRemaining(spleggGamer.getEggBurstRemaining() - 1);
+            spleggGamer.setEggsFired(spleggGamer.getEggsFired() + 1);
             Vector vector = location.getDirection();
             Location spawnLoc = VersionAdapters.get().isSpleggEggSpawnOffset() ? location.add(vector) : location;
             Egg egg = player.getWorld().spawn(spawnLoc, Egg.class);
             egg.setShooter(player);
             egg.setVelocity(vector.multiply(this.game.getSettings().getEggSpeed()));
-            this.game.u().put(egg.getUniqueId(), egg);
+            this.game.getActiveEggs().put(egg.getUniqueId(), egg);
          }
       }
    }

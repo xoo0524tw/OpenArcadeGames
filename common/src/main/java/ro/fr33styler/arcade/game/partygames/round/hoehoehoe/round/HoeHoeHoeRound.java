@@ -12,92 +12,92 @@ import ro.fr33styler.arcade.game.partygames.team.PartyGamesTeamColor;
 import org.bukkit.Material;
 
 public class HoeHoeHoeRound extends PartyRound {
-   private int d;
+   private int remainingSeconds;
 
    public HoeHoeHoeRound(PartyGamesGame partyGamesGame) {
       super(partyGamesGame);
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getHoeHoeHoeName();
    }
 
-   public HoeHoeHoeMap b() {
+   public HoeHoeHoeMap getRoundMap() {
       return this.game.getMap().getPartyGamesHoehoehoe();
    }
 
    @Override
-   public PartyRoundGamer c() {
+   public PartyRoundGamer createRoundGamer() {
       return new HoeHoeHoeGamer(this.game.getMessages(), null);
    }
 
    @Override
-   public void f() {
-      this.d = this.game.getSettings().getHoeHoeHoePlayTime();
+   public void prepareRound() {
+      this.remainingSeconds = this.game.getSettings().getHoeHoeHoePlayTime();
       int index = 0;
       PartyGamesTeamColor[] partyGamesTeamColors = PartyGamesTeamColor.values();
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
-            partyGamesGamer.setGamer(this.c());
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
+            partyGamesGamer.setGamer(this.createRoundGamer());
          } else {
-            partyGamesGamer.a(this.b().getSpawn());
+            partyGamesGamer.teleport(this.getRoundMap().getSpawn());
             partyGamesGamer.setGamer(new HoeHoeHoeGamer(this.game.getMessages(), partyGamesTeamColors[index++]));
          }
 
          partyGamesGamer.sendMessages(this.game.getMessages().getHoeHoeHoeStart(), this.game);
       }
 
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
+   public void startRound() {
+      super.startRound();
       this.game.getBossBar().setVisible(true);
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (!partyGamesGamer.f()) {
-            partyGamesGamer.toPlayer().getInventory().setItem(0, new ItemBuilder(Material.DIAMOND_HOE).setDisplayName(this.game.getMessages().getHoeHoeHoeItem().a((HoeHoeHoeGamer)partyGamesGamer.getGamer())).build());
+         if (!partyGamesGamer.isSpectator()) {
+            partyGamesGamer.toPlayer().getInventory().setItem(0, new ItemBuilder(Material.DIAMOND_HOE).setDisplayName(this.game.getMessages().getHoeHoeHoeItem().render((HoeHoeHoeGamer)partyGamesGamer.getGamer())).build());
          }
       }
    }
 
    @Override
-   public void h() {
-      super.h();
+   public void finishRound() {
+      super.finishRound();
       this.game.getBossBar().setVisible(false);
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.d <= 0) {
-            this.h();
+         if (this.remainingSeconds <= 0) {
+            this.finishRound();
             return;
          }
 
-         this.d--;
-         this.j();
+         this.remainingSeconds--;
+         this.sortStandings();
 
          for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-            if (!partyGamesGamer.f()) {
+            if (!partyGamesGamer.isSpectator()) {
                partyGamesGamer.sendActionBar(this.game.getMessages().getHoeHoeHoeYourColor(), (HoeHoeHoeGamer)partyGamesGamer.getGamer());
             }
          }
 
-         this.game.getBossBar().setTitle(this.game.getMessages().getHoeHoeHoeTimeLeft().a(this));
+         this.game.getBossBar().setTitle(this.game.getMessages().getHoeHoeHoeTimeLeft().render(this));
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 
    @Override
    public String getVariable(String text) {
       if (text.equals("countdown")) {
-         return this.game.isRoundEnding() ? String.valueOf(this.d) : null;
+         return this.game.isRoundEnding() ? String.valueOf(this.remainingSeconds) : null;
       } else {
          return super.getVariable(text);
       }

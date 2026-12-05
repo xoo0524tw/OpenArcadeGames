@@ -16,6 +16,6 @@ public class AddonRepositoryAllCommand extends AddonRepositoryListCommand {
    }
 
    public void execute(CommandSender sender, String text, String[] texts, int index) {
-      this.a(sender, this.manager.getAddonRepository().getAddonRepository().values(), 1);
+      this.sendPage(sender, this.manager.getAddonRepository().getAddonRepository().values(), 1);
    }
 }

@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 public final class Files {
-   public static void a(File file, Consumer<File> consumer) {
+   public static void forEachChild(File file, Consumer<File> consumer) {
       File[] files = file.listFiles();
       if (files != null) {
          for (File file2 : files) {
@@ -18,7 +18,7 @@ public final class Files {
       }
    }
 
-   public static void a(File file, File file2) {
+   public static void copyDirectory(File file, File file2) {
       String text = file2.getPath();
       String text2 = file.getPath();
 
@@ -33,7 +33,7 @@ public final class Files {
       }
    }
 
-   public static void a(File file) {
+   public static void deleteDirectory(File file) {
       try (Stream<Path> var1 = java.nio.file.Files.walk(file.toPath())) {
          var1.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
       } catch (IOException ex) {

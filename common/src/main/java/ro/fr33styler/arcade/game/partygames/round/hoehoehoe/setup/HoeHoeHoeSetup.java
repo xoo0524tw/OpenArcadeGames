@@ -16,18 +16,18 @@ public class HoeHoeHoeSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "HoeHoeHoe");
    }
 
-   public HoeHoeHoeMap i() {
+   public HoeHoeHoeMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new HoeHoeHoeSetPlayerSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesHoehoehoe(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesHoehoehoe(this.map);
+      super.finish();
    }
 }

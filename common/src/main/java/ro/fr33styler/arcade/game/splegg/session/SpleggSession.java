@@ -22,11 +22,11 @@ public class SpleggSession extends BaseSession {
 
    @Override
    public void addPlayer(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          SpleggGamer spleggGamer = new SpleggGamer(this.game, defaultUser);
-         this.game.getGamers().a(spleggGamer);
-         spleggGamer.a(this.game.getMessages().getStart());
-         spleggGamer.a(this.game.getMap().getLobby());
+         this.game.getGamers().add(spleggGamer);
+         spleggGamer.sendMessages(this.game.getMessages().getStart());
+         spleggGamer.teleport(this.game.getMap().getLobby());
          return spleggGamer;
       });
    }
@@ -40,7 +40,7 @@ public class SpleggSession extends BaseSession {
    public Result canSpectate(User user) {
       if (user.getGamer() instanceof SpleggGamer var2) {
          SpleggGame spleggGame = var2.getGame();
-         if (spleggGame.getPhase() != spleggGame.getPhaseLifecycle().getEnding() || !var2.g()) {
+         if (spleggGame.getPhase() != spleggGame.getPhaseLifecycle().getEnding() || !var2.isActiveSpectator()) {
             return new Result(false, spleggGame.getMessages().getJoinAlreadyInGame());
          }
       }
@@ -50,12 +50,12 @@ public class SpleggSession extends BaseSession {
 
    @Override
    public void addSpectator(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          SpleggGamer spleggGamer = new SpleggGamer(this.game, defaultUser);
-         this.game.getGamers().a(spleggGamer);
-         spleggGamer.a(this.game.getMap().getSpectator());
-         spleggGamer.b(true);
-         spleggGamer.getSpectatorOptions().e(true);
+         this.game.getGamers().add(spleggGamer);
+         spleggGamer.teleport(this.game.getMap().getSpectator());
+         spleggGamer.setSpectator(true);
+         spleggGamer.getSpectatorOptions().setExternal(true);
          this.game.getSpectatorTeam().addEntry(spleggGamer.getName());
          return spleggGamer;
       });

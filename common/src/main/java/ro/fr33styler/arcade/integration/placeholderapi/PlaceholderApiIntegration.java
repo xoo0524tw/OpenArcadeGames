@@ -13,17 +13,17 @@ public class PlaceholderApiIntegration extends PluginIntegration {
    }
 
    @Override
-   public boolean a() {
+   public boolean canEnable() {
       return Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null;
    }
 
    @Override
-   public void b() {
+   public void onEnable() {
       this.engine.setPlaceholderResolver(new PlaceholderApiResolver());
    }
 
    @Override
-   public void c() {
+   public void onDisable() {
       this.engine.setPlaceholderResolver((ro.fr33styler.arcade.integration.placeholderapi.PlaceholderApiResolver)null);
    }
 }

@@ -6,26 +6,26 @@ import java.util.List;
 import java.util.UUID;
 
 public class NetworkJoinRequest {
-   private String a;
-   private UUID b;
+   private String sessionId;
+   private UUID playerId;
    private SessionRequestType sessionRequestType;
-   private String d;
+   private String managerId;
    private List<UUID> list;
 
-   public String a() {
-      return this.a;
+   public String getSessionId() {
+      return this.sessionId;
    }
 
-   public void a(String text) {
-      this.a = text;
+   public void setSessionId(String text) {
+      this.sessionId = text;
    }
 
-   public UUID b() {
-      return this.b;
+   public UUID getPlayerId() {
+      return this.playerId;
    }
 
-   public void a(UUID uuid) {
-      this.b = uuid;
+   public void setPlayerId(UUID uuid) {
+      this.playerId = uuid;
    }
 
    public SessionRequestType getSessionRequestType() {
@@ -36,15 +36,15 @@ public class NetworkJoinRequest {
       this.sessionRequestType = sessionRequestType2;
    }
 
-   public String d() {
-      return this.d;
+   public String getManagerId() {
+      return this.managerId;
    }
 
-   public void b(String text) {
-      this.d = text;
+   public void setManagerId(String text) {
+      this.managerId = text;
    }
 
-   public List<UUID> e() {
+   public List<UUID> getPartyMembers() {
       return this.list == null ? List.of() : this.list;
    }
 

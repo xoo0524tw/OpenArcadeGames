@@ -4,7 +4,7 @@ import java.util.function.Consumer;
 import org.bukkit.block.Block;
 
 public class BlockFloodFill {
-   public static void a(int index, Block block, Consumer<Block> consumer) {
+   public static void forEachInRadius(int index, Block block, Consumer<Block> consumer) {
       for (int index2 = -index; index2 <= index; index2++) {
          for (int index3 = -index; index3 <= index; index3++) {
             for (int index4 = -index; index4 <= index; index4++) {

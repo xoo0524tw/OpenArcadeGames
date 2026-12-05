@@ -39,7 +39,7 @@ public abstract class BaseSession implements Session {
       return this.defaultSessionStatus;
    }
 
-   protected int b() {
+   protected int getReservedCount() {
       int index = 0;
 
       for (SessionRequest sessionRequest : this.getGame().getEngine().getGameManagerRegistry().getMap().values()) {
@@ -56,7 +56,7 @@ public abstract class BaseSession implements Session {
          return new Result(false, this.getGame().getMessages().getJoinIsStarted());
       } else {
          return !this.getGame().getEngine().getGameManagerRegistry().getMap().containsKey(uuid)
-               && this.getGame().getGamers().size() + this.b() + collection.size() + 1 > this.getGame().getMap().getMaximumPlayers()
+               && this.getGame().getGamers().size() + this.getReservedCount() + collection.size() + 1 > this.getGame().getMap().getMaximumPlayers()
             ? new Result(false, this.getGame().getMessages().getJoinIsFull())
             : Result.SUCCESSFUL;
       }
@@ -74,7 +74,7 @@ public abstract class BaseSession implements Session {
       }
 
       if (!this.getGame().getEngine().getGameManagerRegistry().getMap().containsKey(user.getUUID())) {
-         if (user.getGamer() instanceof BaseGamer var5 && !var5.g()) {
+         if (user.getGamer() instanceof BaseGamer var5 && !var5.isActiveSpectator()) {
             return new Result(false, this.getGame().getMessages().getJoinAlreadyInGame());
          }
 
@@ -104,7 +104,7 @@ public abstract class BaseSession implements Session {
    public void addPlayerStarted(User user) {
    }
 
-   protected <T extends BaseGamer> T a(User user, Function<DefaultUser, T> function) {
+   protected <T extends BaseGamer> T joinGamer(User user, Function<DefaultUser, T> function) {
       Player player = user.toPlayer();
       DefaultUser defaultUser = (DefaultUser)user;
       if (defaultUser.isInGame()) {
@@ -112,15 +112,15 @@ public abstract class BaseSession implements Session {
       }
 
       DefaultEngine defaultEngine = defaultUser.getEngine();
-      defaultUser.i();
-      Players.a(defaultEngine.getPlatform(), player);
+      defaultUser.saveSnapshot();
+      Players.reset(defaultEngine.getPlatform(), player);
       defaultEngine.getPlatform().setWaypointReceiveRange(player, 0.0);
       BaseGamer baseGamer = (BaseGamer)function.apply(defaultUser);
-      baseGamer.a(this.getGame().getScoreboard());
+      baseGamer.applyScoreboard(this.getGame().getScoreboard());
       if (this.getGame().getSettings().isTabPrivate()) {
-         PlayerVisibility.a(defaultEngine.getPlugin(), player, this.getGame().getGamers(), defaultEngine.getUsers());
-         if (baseGamer.f()) {
-            PlayerVisibility.b(defaultEngine.getPlugin(), player, this.getGame().getGamers());
+         PlayerVisibility.syncVisibility(defaultEngine.getPlugin(), player, this.getGame().getGamers(), defaultEngine.getUsers());
+         if (baseGamer.isSpectator()) {
+            PlayerVisibility.hideFromRegistry(defaultEngine.getPlugin(), player, this.getGame().getGamers());
          }
       }
 
@@ -131,7 +131,7 @@ public abstract class BaseSession implements Session {
 
       defaultUser.setGamer(baseGamer);
       Bukkit.getPluginManager().callEvent(new GameJoinEvent(defaultUser.getGamer()));
-      Party party = baseGamer.d();
+      Party party = baseGamer.getParty();
       if (party != null && defaultUser.getUUID().equals(party.getLeader())) {
          for (UUID uuid : party.getMembers()) {
             DefaultUser defaultUser2 = (DefaultUser)defaultEngine.getUsers().a(uuid);

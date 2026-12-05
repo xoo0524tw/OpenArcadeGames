@@ -10,7 +10,7 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 import ro.fr33styler.arcade.api.engine.game.phase.PhaseType;
 
 public class EndingPhase implements Phase {
-   protected int a;
+   protected int remainingSeconds;
    private final AbstractGame game;
 
    public EndingPhase(AbstractGame game2) {
@@ -26,28 +26,28 @@ public class EndingPhase implements Phase {
    }
 
    public void start() {
-      this.a = this.game.getSettings().getEndingTime();
+      this.remainingSeconds = this.game.getSettings().getEndingTime();
 
       for (BaseGamer baseGamer : this.game.getGamers()) {
-         if (baseGamer.f()) {
+         if (baseGamer.isSpectator()) {
             baseGamer.toPlayer().closeInventory();
          } else {
-            baseGamer.b(true);
-            baseGamer.getSpectatorOptions().d(false);
+            baseGamer.setSpectator(true);
+            baseGamer.getSpectatorOptions().setTemporary(false);
          }
 
-         baseGamer.getHotbar().a(0, null, null);
+         baseGamer.getHotbar().setSlot(0, null, null);
       }
    }
 
    public void stop() {
-      if (!UserNonceMarkerProbe.a(this.game.getEngine().getPlugin())) {
+      if (!UserNonceMarkerProbe.probe(this.game.getEngine().getPlugin())) {
          this.game.getRollbackQueue().clear();
       }
 
       this.game.getGamers().leaveAll();
       if (this.game.getPhase() == this) {
-         this.game.getSpectatorMenu().a();
+         this.game.getSpectatorMenu().clear();
          if (this.game.getRollbackQueue().isEmpty()) {
             this.game.setPhase(this.game.getPhaseLifecycle().getWaiting());
          } else {
@@ -60,20 +60,20 @@ public class EndingPhase implements Phase {
       return text.equals("phase") ? this.game.getMessages().getGamePhaseEnding() : null;
    }
 
-   protected void a() {
+   protected void spawnFireworks() {
       for (Gamer gamer : this.game.getGamers()) {
-         Fireworks.a(gamer.toPlayer().getEyeLocation());
+         Fireworks.spawnRandom(gamer.toPlayer().getEyeLocation());
       }
    }
 
    public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.a > 0) {
-            if (this.a % 2 == 0) {
-               this.a();
+         if (this.remainingSeconds > 0) {
+            if (this.remainingSeconds % 2 == 0) {
+               this.spawnFireworks();
             }
 
-            this.a--;
+            this.remainingSeconds--;
          } else {
             this.stop();
          }

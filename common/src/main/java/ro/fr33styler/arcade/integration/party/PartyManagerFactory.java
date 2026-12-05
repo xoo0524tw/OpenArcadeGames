@@ -13,36 +13,36 @@ import ro.fr33styler.arcade.api.engine.party.PartyManager;
 
 public class PartyManagerFactory {
    private final DefaultEngine engine;
-   private PartyManager b = NoPartyManager.a;
+   private PartyManager partyManager = NoPartyManager.INSTANCE;
    private final PartySettings settings = new PartySettings();
 
    public PartyManagerFactory(DefaultEngine engine2) {
       this.engine = engine2;
    }
 
-   public void a() {
-      this.b = (PartyManager)(switch (this.settings.getMode()) {
+   public void load() {
+      this.partyManager = (PartyManager)(switch (this.settings.getMode()) {
          case "Internal" -> new InternalPartyManager(this.engine, this.settings.getInternal());
          case "PartyAndFriends" -> new PafSpigotPartyManager();
          case "PartyAndFriendsSpigot" -> new PartyAndFriendsManager();
          case "Parties" -> new PartiesManager();
          case "Voxy" -> new VoxyPartyManager();
-         default -> NoPartyManager.a;
+         default -> NoPartyManager.INSTANCE;
       });
-      if (!this.b.hasDependency()) {
-         this.b = NoPartyManager.a;
+      if (!this.partyManager.hasDependency()) {
+         this.partyManager = NoPartyManager.INSTANCE;
          this.engine.getLogger().sendError(this.settings.getMode() + " dependency not found!");
       }
 
-      this.b.load();
+      this.partyManager.load();
    }
 
-   public void b() {
-      this.b.unload();
+   public void unload() {
+      this.partyManager.unload();
    }
 
-   public PartyManager c() {
-      return this.b;
+   public PartyManager getPartyManager() {
+      return this.partyManager;
    }
 
    public PartySettings getSettings() {

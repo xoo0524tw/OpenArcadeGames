@@ -30,12 +30,12 @@ public class TNTTagManager extends AbstractGameManager {
    private final Command command;
    private final TNTTagStorage storage;
    private final TNTTagMessages messages = new TNTTagMessages();
-   private final Map<UUID, TNTTagStatistics> f = new HashMap<>();
+   private final Map<UUID, TNTTagStatistics> playerStatistics = new HashMap<>();
    private final TNTTagConfiguration configuration = new TNTTagConfiguration();
    private final TNTTagListener listener = new TNTTagListener(this);
-   private final Map<String, TNTTagConfiguration> i = new HashMap<>();
+   private final Map<String, TNTTagConfiguration> perGameConfigurations = new HashMap<>();
    private final TNTTagSessions sessions = new TNTTagSessions(this);
-   private final Map<String, Supplier<String>> k = Map.of(
+   private final Map<String, Supplier<String>> leaderboardSources = Map.of(
       "wins", this.messages::getStatisticWins, "win_streak", this.messages::getStatisticWinStreak, "current_win_streak", this.messages::getStatisticCurrentWinStreak, "loses", this.messages::getStatisticLoses, "kills", this.messages::getStatisticKills, "deaths", this.messages::getStatisticDeaths
    );
 
@@ -64,7 +64,7 @@ public class TNTTagManager extends AbstractGameManager {
       return this.sessions;
    }
 
-   public TNTTagConfiguration getConfiguration9() {
+   public TNTTagConfiguration getConfiguration() {
       return this.configuration;
    }
 
@@ -79,21 +79,21 @@ public class TNTTagManager extends AbstractGameManager {
    @Override
    public void loadPlayerData(Player player) {
       TNTTagStatistics tNTTagStatistics = new TNTTagStatistics(this, player.getUniqueId(), player.getName());
-      this.storage.e().a(tNTTagStatistics);
-      this.f.put(player.getUniqueId(), tNTTagStatistics);
+      this.storage.getStatisticsRepository().loadStatistics(tNTTagStatistics);
+      this.playerStatistics.put(player.getUniqueId(), tNTTagStatistics);
    }
 
    public TNTTagStatistics getData(UUID uuid) {
-      return this.f.get(uuid);
+      return this.playerStatistics.get(uuid);
    }
 
    @Override
    public void unloadPlayerData(UUID uuid) {
-      this.f.remove(uuid);
+      this.playerStatistics.remove(uuid);
    }
 
-   public Map<String, TNTTagConfiguration> G() {
-      return this.i;
+   public Map<String, TNTTagConfiguration> getPerGameConfigurations() {
+      return this.perGameConfigurations;
    }
 
    @Override
@@ -110,7 +110,7 @@ public class TNTTagManager extends AbstractGameManager {
 
    @Override
    public Map<String, Supplier<String>> getLeaderboardSources() {
-      return this.k;
+      return this.leaderboardSources;
    }
 
    @Override
@@ -118,16 +118,16 @@ public class TNTTagManager extends AbstractGameManager {
       return new StoredLeaderboard(this, gameLeaderboardSettings, "tnt_tag");
    }
 
-   private void H() {
+   private void loadPerGameConfigurations() {
       File file = new File(this.getDataFolder(), "tweaks/per game/");
       TNTTagConfiguration tNTTagConfiguration = new TNTTagConfiguration();
-      tNTTagConfiguration.a(this.getConfigManager(), new File(file, "id_1"));
-      this.i.put("id_1", this.configuration);
-      Files.a(file, file2 -> {
+      tNTTagConfiguration.load(this.getConfigManager(), new File(file, "id_1"));
+      this.perGameConfigurations.put("id_1", this.configuration);
+      Files.forEachChild(file, file2 -> {
          if (file2.isDirectory()) {
             TNTTagConfiguration tNTTagConfiguration2 = new TNTTagConfiguration();
-            tNTTagConfiguration2.a(this.getConfigManager(), file2);
-            this.i.put(file2.getName(), tNTTagConfiguration2);
+            tNTTagConfiguration2.load(this.getConfigManager(), file2);
+            this.perGameConfigurations.put(file2.getName(), tNTTagConfiguration2);
          }
       });
    }
@@ -135,15 +135,15 @@ public class TNTTagManager extends AbstractGameManager {
    @Override
    protected void reloadConfig() {
       super.reloadConfig();
-      this.configuration.a(this.getEngine().getConfigManager(), this.getDataFolder());
-      this.H();
+      this.configuration.load(this.getEngine().getConfigManager(), this.getDataFolder());
+      this.loadPerGameConfigurations();
    }
 
    @Override
    public void start() {
-      this.storage.e().b();
+      this.storage.getStatisticsRepository().createTables();
       super.start();
-      this.getMenuPage().page().a(35, null, null);
+      this.getMenuPage().page().setSlot(35, null, null);
       this.getEngine().getAddonManager().registerListener(this.listener);
    }
 

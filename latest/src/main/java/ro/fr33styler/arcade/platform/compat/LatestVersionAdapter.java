@@ -345,7 +345,7 @@ public class LatestVersionAdapter implements VersionAdapter {
    @Override
    public void registerVariantGameIntegrations(Object integrationRegistry, Object gameManager) {
       if (integrationRegistry instanceof IntegrationManager manager && gameManager instanceof AbstractGameManager gm) {
-         manager.a(new AdvancedSlimePaperIntegration(gm));
+         manager.register(new AdvancedSlimePaperIntegration(gm));
       }
    }
 

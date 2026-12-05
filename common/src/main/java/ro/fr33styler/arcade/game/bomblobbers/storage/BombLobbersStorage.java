@@ -12,20 +12,20 @@ import ro.fr33styler.arcade.game.bomblobbers.statistics.storage.BombLobbersStati
 
 public class BombLobbersStorage extends GameStorage {
    private final GameMapStorage<BombLobbersMap> storage;
-   private final NpcStorage storage2;
-   private final SignStorage storage3;
+   private final NpcStorage npcStorage;
+   private final SignStorage signStorage;
    private final BombLobbersStatisticsRepository bombLobbersStatisticsRepository;
-   private final LeaderboardStorage storage4;
-   private final GameTemplateStorage<BombLobbersMap> storage5;
+   private final LeaderboardStorage leaderboardStorage;
+   private final GameTemplateStorage<BombLobbersMap> templateStorage;
 
    public BombLobbersStorage(BombLobbersManager bombLobbersManager) {
       super(bombLobbersManager);
       this.storage = new GameMapStorage(bombLobbersManager.getConfigManager(), this.file, BombLobbersMap::new);
-      this.storage2 = new NpcStorage(bombLobbersManager.getConfigManager(), this.file);
-      this.storage3 = new SignStorage(bombLobbersManager.getConfigManager(), this.file);
+      this.npcStorage = new NpcStorage(bombLobbersManager.getConfigManager(), this.file);
+      this.signStorage = new SignStorage(bombLobbersManager.getConfigManager(), this.file);
       this.bombLobbersStatisticsRepository = new BombLobbersStatisticsRepository(bombLobbersManager.getEngine());
-      this.storage4 = new LeaderboardStorage(bombLobbersManager.getConfigManager(), this.file);
-      this.storage5 = new GameTemplateStorage(bombLobbersManager.getConfigManager(), this.file, BombLobbersMap::new);
+      this.leaderboardStorage = new LeaderboardStorage(bombLobbersManager.getConfigManager(), this.file);
+      this.templateStorage = new GameTemplateStorage(bombLobbersManager.getConfigManager(), this.file, BombLobbersMap::new);
    }
 
    @Override
@@ -34,26 +34,26 @@ public class BombLobbersStorage extends GameStorage {
    }
 
    @Override
-   public NpcStorage getStorage2() {
-      return this.storage2;
+   public NpcStorage getNpcStorage() {
+      return this.npcStorage;
    }
 
    @Override
-   public SignStorage getStorage3() {
-      return this.storage3;
+   public SignStorage getSignStorage() {
+      return this.signStorage;
    }
 
-   public BombLobbersStatisticsRepository e() {
+   public BombLobbersStatisticsRepository getStatisticsRepository() {
       return this.bombLobbersStatisticsRepository;
    }
 
    @Override
-   public LeaderboardStorage getStorage4() {
-      return this.storage4;
+   public LeaderboardStorage getLeaderboardStorage() {
+      return this.leaderboardStorage;
    }
 
    @Override
-   public GameTemplateStorage<BombLobbersMap> getStorage5() {
-      return this.storage5;
+   public GameTemplateStorage<BombLobbersMap> getTemplateStorage() {
+      return this.templateStorage;
    }
 }

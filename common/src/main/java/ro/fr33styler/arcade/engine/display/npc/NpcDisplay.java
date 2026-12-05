@@ -26,7 +26,7 @@ public class NpcDisplay implements Viewable {
    private final Npc npc;
    private final Hologram hologram;
    private final DefaultEngine engine;
-   private final String e = Randoms.a(8);
+   private final String npcName = Randoms.randomAlphanumeric(8);
    private final Set<UUID> set = new HashSet<>();
 
    public NpcDisplay(DefaultEngine engine2, NpcDisplaySettings settings2) {
@@ -35,11 +35,11 @@ public class NpcDisplay implements Viewable {
       SkinTexture skinTexture = settings2.getSkinTexture();
       NpcEquipment npcEquipment = settings2.getNpcEquipment();
       Location location = settings2.getLocation();
-      this.hologram = new Hologram(Locations.a(location).add(0.0, 1.9, 0.0), this.set);
-      this.npc = engine2.getPlatform().getNpcFactory().createNpc(location, this.e, skinTexture, npcEquipment);
+      this.hologram = new Hologram(Locations.copy(location).add(0.0, 1.9, 0.0), this.set);
+      this.npc = engine2.getPlatform().getNpcFactory().createNpc(location, this.npcName, skinTexture, npcEquipment);
    }
 
-   public int a() {
+   public int getEntityId() {
       return this.npc.getEntityId();
    }
 
@@ -51,21 +51,21 @@ public class NpcDisplay implements Viewable {
       return this.set;
    }
 
-   public void a(Player player) {
-      player.performCommand(this.settings.d());
+   public void executeCommand(Player player) {
+      player.performCommand(this.settings.getCommand());
    }
 
-   public void a(Player player, boolean flag) {
+   public void setVisible(Player player, boolean flag) {
       if (flag) {
-         this.b(player);
+         this.hideNameTag(player);
          Bukkit.getScheduler().runTaskLater(this.engine.getPlugin(), () -> this.npc.removeFromTabList(player), 60L);
       }
 
       this.npc.setVisible(player, flag);
-      this.hologram.a(player, flag);
+      this.hologram.setVisible(player, flag);
    }
 
-   private void b(Player player) {
+   private void hideNameTag(Player player) {
       Team team = player.getScoreboard().getTeam("GameEngineNpc");
       if (team == null) {
          team = player.getScoreboard().registerNewTeam("GameEngineNpc");
@@ -73,10 +73,10 @@ public class NpcDisplay implements Viewable {
          VersionAdapters.get().applyTeamNameTagVisibility(team, TeamRule.NEVER);
       }
 
-      team.addEntry(this.e);
+      team.addEntry(this.npcName);
    }
 
-   public void b() {
-      this.hologram.a(this.engine.getPlatform(), TextRenderer.a(this.settings.getList(), this.settings.getContext()));
+   public void updateHologram() {
+      this.hologram.setLines(this.engine.getPlatform(), TextRenderer.render(this.settings.getList(), this.settings.getContext()));
    }
 }

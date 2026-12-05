@@ -13,17 +13,17 @@ import ro.fr33styler.arcade.api.engine.game.session.Searcher;
 import ro.fr33styler.arcade.api.engine.game.session.Session;
 
 public class DefaultSessionSearcher implements Searcher {
-   private final Iterable<AbstractGameManager> a;
+   private final Iterable<AbstractGameManager> managers;
 
    public DefaultSessionSearcher(AbstractGameManager abstractGameManager) {
-      this.a = Collections.singletonList(abstractGameManager);
+      this.managers = Collections.singletonList(abstractGameManager);
    }
 
    public DefaultSessionSearcher(Iterable<AbstractGameManager> iterable) {
-      this.a = iterable;
+      this.managers = iterable;
    }
 
-   private void a(List<Session> list, Session session) {
+   private void collectBestSession(List<Session> list, Session session) {
       if (list.isEmpty() || ((Session)list.get(0)).getStatus().players() == session.getStatus().players()) {
          list.add(session);
       } else if (((Session)list.get(0)).getStatus().players() < session.getStatus().players()) {
@@ -39,14 +39,14 @@ public class DefaultSessionSearcher implements Searcher {
    public Session get(Predicate<Session> predicate) {
       ArrayList list = new ArrayList();
 
-      for (AbstractGameManager abstractGameManager : this.a) {
-         for (Session session : abstractGameManager.getSessions().f().values()) {
+      for (AbstractGameManager abstractGameManager : this.managers) {
+         for (Session session : abstractGameManager.getSessions().getSessions().values()) {
             if (predicate.test(session) && !session.getStatus().isUnlisted()) {
-               this.a(list, session);
+               this.collectBestSession(list, session);
             }
          }
       }
 
-      return list.isEmpty() ? null : (Session)Randoms.a(list);
+      return list.isEmpty() ? null : (Session)Randoms.pickRandom(list);
    }
 }

@@ -22,7 +22,7 @@ public class AddonRepositoryPageCommand extends AddonRepositoryListCommand {
    public void execute(CommandSender sender, String text, String[] texts, int index) {
       try {
          int index2 = Integer.parseInt(texts[index]);
-         this.a(sender, this.manager.getAddonRepository().getAddonRepository().values(), index2);
+         this.sendPage(sender, this.manager.getAddonRepository().getAddonRepository().values(), index2);
       } catch (NumberFormatException ex) {
          sender.sendMessage("§cThe page must be a number!");
       }

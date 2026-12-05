@@ -7,24 +7,24 @@ import ro.fr33styler.arcade.integration.PluginIntegration;
 import org.bukkit.Bukkit;
 
 public class SlimeWorldManagerIntegration extends PluginIntegration {
-   private final AbstractGameManager a;
+   private final AbstractGameManager manager;
 
    public SlimeWorldManagerIntegration(AbstractGameManager abstractGameManager) {
-      this.a = abstractGameManager;
+      this.manager = abstractGameManager;
    }
 
    @Override
-   public boolean a() {
+   public boolean canEnable() {
       return Bukkit.getPluginManager().getPlugin("SlimeWorldManager") != null;
    }
 
    @Override
-   public void b() {
-      this.a.setWorldProvider(new SlimeWorldProvider(this.a));
+   public void onEnable() {
+      this.manager.setWorldProvider(new SlimeWorldProvider(this.manager));
    }
 
    @Override
-   public void c() {
-      this.a.setWorldProvider((ro.fr33styler.arcade.engine.world.spi.WorldProvider)null);
+   public void onDisable() {
+      this.manager.setWorldProvider((ro.fr33styler.arcade.engine.world.spi.WorldProvider)null);
    }
 }

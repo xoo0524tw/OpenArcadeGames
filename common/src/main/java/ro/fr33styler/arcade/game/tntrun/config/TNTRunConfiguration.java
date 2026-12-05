@@ -9,7 +9,7 @@ public class TNTRunConfiguration {
    private final TNTRunRewards rewards = new TNTRunRewards();
    private final TNTRunSettings settings = new TNTRunSettings();
 
-   public void a(ConfigManager configManager, File file) {
+   public void load(ConfigManager configManager, File file) {
       configManager.tryLoad(this.rewards, new File(file, "reward.yml"));
       configManager.tryLoad(this.settings, new File(file, "settings.yml"));
    }

@@ -13,7 +13,7 @@ public enum GameAction {
    BLOCK_PLACE,
    HEALTH_REGAIN;
 
-   private static final GameAction[] l = {
+   private static final GameAction[] VALUES = {
       CLICK, DAMAGE, ATTACK, HUNGER, INTERACT, ENTITY_INTERACT,
       ITEM_DROP, ITEM_PICKUP, BLOCK_BREAK, BLOCK_PLACE, HEALTH_REGAIN
    };

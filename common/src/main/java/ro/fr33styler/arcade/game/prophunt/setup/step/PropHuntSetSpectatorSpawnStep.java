@@ -16,19 +16,19 @@ public class PropHuntSetSpectatorSpawnStep implements ClickSetupStep {
         this.propHuntSetup = propHuntSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.propHuntSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the spectators");
         defaultUser.sendMessage("§e  are teleported to.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.propHuntSetup.getUser().toPlayer();
-        this.propHuntSetup.getHotbar().a(0, () -> {
+        this.propHuntSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.propHuntSetup.getMap35().getPlayZone().a(location)) {
-                this.propHuntSetup.getMap35().setSpectator(location);
-                this.propHuntSetup.a(new PropHuntSetSeekerSpawnStep(this.propHuntSetup));
+            if (this.propHuntSetup.getMap().getPlayZone().contains(location)) {
+                this.propHuntSetup.getMap().setSpectator(location);
+                this.propHuntSetup.advanceStep(new PropHuntSetSeekerSpawnStep(this.propHuntSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

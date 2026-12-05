@@ -24,11 +24,11 @@ public class AutoJoinListener implements Listener {
    }
 
    @EventHandler(priority = EventPriority.HIGH)
-   public void a(PlayerJoinEvent event) {
-      DefaultUser defaultUser = (DefaultUser)this.autoJoinController.d().getUsers().c(event.getPlayer());
+   public void onPlayerJoin(PlayerJoinEvent event) {
+      DefaultUser defaultUser = (DefaultUser)this.autoJoinController.getEngine().getUsers().c(event.getPlayer());
       event.setJoinMessage((java.lang.String)null);
       Player player = defaultUser.toPlayer();
-      Session session = this.autoJoinController.c();
+      Session session = this.autoJoinController.findAvailableSession();
       if (session == null) {
          player.kickPlayer(defaultUser.getEngine().getMessages().getQuickjoinNotFound());
       } else {
@@ -42,13 +42,13 @@ public class AutoJoinListener implements Listener {
    }
 
    @EventHandler
-   public void a(PlayerQuitEvent event) {
+   public void onPlayerQuit(PlayerQuitEvent event) {
       event.setQuitMessage((java.lang.String)null);
    }
 
    @EventHandler
-   public void a(ServerListPingEvent event) {
-      Session session = this.autoJoinController.c();
+   public void onServerListPing(ServerListPingEvent event) {
+      Session session = this.autoJoinController.findAvailableSession();
       if (session == null) {
          event.setMotd("§c§lYou need to have games to activate AutoJoin");
       } else {
@@ -58,11 +58,11 @@ public class AutoJoinListener implements Listener {
    }
 
    @EventHandler
-   public void a(PlayerLoginEvent event) {
-      if (this.autoJoinController.c() == null) {
-         event.disallow(org.bukkit.event.player.PlayerLoginEvent.Result.KICK_OTHER, this.autoJoinController.d().getMessages().getQuickjoinNotFound());
+   public void onPlayerLogin(PlayerLoginEvent event) {
+      if (this.autoJoinController.findAvailableSession() == null) {
+         event.disallow(org.bukkit.event.player.PlayerLoginEvent.Result.KICK_OTHER, this.autoJoinController.getEngine().getMessages().getQuickjoinNotFound());
       } else {
-         Result result = this.autoJoinController.c().canPlay(EngineUtils.b, List.of());
+         Result result = this.autoJoinController.findAvailableSession().canPlay(EngineUtils.ZERO_UUID, List.of());
          if (!result.successful()) {
             event.disallow(org.bukkit.event.player.PlayerLoginEvent.Result.KICK_OTHER, result.errorMessage());
          }
@@ -70,10 +70,10 @@ public class AutoJoinListener implements Listener {
    }
 
    @EventHandler
-   public void a(GameLeaveEvent event) {
-      this.autoJoinController.getManager().a(event.getPlayer(), this.autoJoinController.getSettings().getReturnServer());
+   public void onGameLeave(GameLeaveEvent event) {
+      this.autoJoinController.getManager().sendToServer(event.getPlayer(), this.autoJoinController.getSettings().getReturnServer());
       if (this.autoJoinController.getSettings().isKickPlayerOnLeave()) {
-         this.autoJoinController.getManager().a(event.getPlayer());
+         this.autoJoinController.getManager().kickPlayerDelayed(event.getPlayer());
       }
    }
 }

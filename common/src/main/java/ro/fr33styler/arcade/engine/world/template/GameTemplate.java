@@ -3,28 +3,28 @@ package ro.fr33styler.arcade.engine.world.template;
 import ro.fr33styler.arcade.engine.game.map.BaseGameMap;
 
 public class GameTemplate<M extends BaseGameMap> {
-   private final String a;
+   private final String id;
    private final M map;
-   private byte[] c;
+   private byte[] worldData;
 
    public GameTemplate(String text, M baseGameMap) {
-      this.a = text;
+      this.id = text;
       this.map = (M)baseGameMap;
    }
 
-   public String a() {
-      return this.a;
+   public String getId() {
+      return this.id;
    }
 
    public M getMap() {
       return this.map;
    }
 
-   public byte[] c() {
-      return this.c;
+   public byte[] getWorldData() {
+      return this.worldData;
    }
 
-   public void a(byte[] byteVals) {
-      this.c = byteVals;
+   public void setWorldData(byte[] byteVals) {
+      this.worldData = byteVals;
    }
 }

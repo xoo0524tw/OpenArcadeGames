@@ -41,23 +41,23 @@ public class AddLeaderboardCommand implements CommandExecutor {
          player.sendMessage("§cThe id is already in use!");
       } else {
          Location location = player.getLocation();
-         this.engine.getDisplayManager().a(text2, location);
-         LeaderboardGroup leaderboardGroup = (LeaderboardGroup)this.engine.getDisplayManager().b().get(text2);
+         this.engine.getDisplayManager().addLeaderboardGroup(text2, location);
+         LeaderboardGroup leaderboardGroup = (LeaderboardGroup)this.engine.getDisplayManager().getLeaderboardGroups().get(text2);
 
          for (AbstractGameManager abstractGameManager : this.engine.getGameManagerRegistry()) {
-            for (GameLeaderboardSettings gameLeaderboardSettings : abstractGameManager.getStorage().getStorage4().getLeaderboards().values()) {
-               if (gameLeaderboardSettings.getId().equals(leaderboardGroup.a()) && abstractGameManager.getLeaderboardSources().containsKey(gameLeaderboardSettings.getColumn())) {
+            for (GameLeaderboardSettings gameLeaderboardSettings : abstractGameManager.getStorage().getLeaderboardStorage().getLeaderboards().values()) {
+               if (gameLeaderboardSettings.getId().equals(leaderboardGroup.getId()) && abstractGameManager.getLeaderboardSources().containsKey(gameLeaderboardSettings.getColumn())) {
                   LeaderboardSource leaderboardSource = abstractGameManager.createLeaderboardSource(gameLeaderboardSettings);
                   leaderboardGroup.getMap().put(leaderboardSource.getSettings().getMode(), leaderboardSource);
-                  leaderboardSource.d();
+                  leaderboardSource.refreshCache();
                }
             }
          }
 
-         this.engine.getDisplayManager().g();
-         this.engine.getUsers().c(leaderboardGroup);
+         this.engine.getDisplayManager().refreshLeaderboardToggles();
+         this.engine.getUsers().refreshLeaderboardGroup(leaderboardGroup);
          this.engine.getDatabaseManager().getLeaderboards().put(text2, location);
-         this.engine.getDatabaseManager().f();
+         this.engine.getDatabaseManager().saveConfig();
          player.sendMessage("§aLeaderboard added!");
       }
    }

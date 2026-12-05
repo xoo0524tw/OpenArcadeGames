@@ -39,7 +39,7 @@ public class RemoteJoinController implements NetworkFeature {
       return this.gson;
    }
 
-   public DefaultEngine d() {
+   public DefaultEngine getEngine() {
       return this.manager.getEngine();
    }
 
@@ -47,16 +47,16 @@ public class RemoteJoinController implements NetworkFeature {
       return this.networkEndpoint;
    }
 
-   public RemoteJoinSettings getSettings7() {
+   public RemoteJoinSettings getSettings() {
       return this.settings;
    }
 
-   public NetworkManager getManager25() {
+   public NetworkManager getManager() {
       return this.manager;
    }
 
-   public void a() {
-      this.executor = this.d().getJdkFeatures().startSingleThreadExecutor();
+   public void enable() {
+      this.executor = this.getEngine().getJdkFeatures().startSingleThreadExecutor();
       if (this.settings.getServerType().equals("Hub")) {
          this.networkEndpoint = new HubEndpoint(this);
       } else {
@@ -64,25 +64,25 @@ public class RemoteJoinController implements NetworkFeature {
       }
 
       try {
-         this.networkEndpoint.a();
+         this.networkEndpoint.start();
       } catch (IOException ex) {
-         this.d().getLogger().sendError("Remote AutoJoin failed to load: " + ex.getMessage());
-         EngineUtils.a(5000L);
+         this.getEngine().getLogger().sendError("Remote AutoJoin failed to load: " + ex.getMessage());
+         EngineUtils.sleepQuietly(5000L);
       }
    }
 
-   public void b() {
+   public void disable() {
       this.executor.shutdownNow();
-      this.networkEndpoint.b();
+      this.networkEndpoint.stop();
    }
 
-   public void a(Runnable runnable) {
-      if (this.d().getPlugin().isEnabled()) {
-         Bukkit.getScheduler().runTask(this.d().getPlugin(), runnable);
+   public void runSync(Runnable runnable) {
+      if (this.getEngine().getPlugin().isEnabled()) {
+         Bukkit.getScheduler().runTask(this.getEngine().getPlugin(), runnable);
       }
    }
 
-   public void a(Callable<Void> callable) {
+   public void submitAsync(Callable<Void> callable) {
       this.executor.submit(callable);
    }
 }

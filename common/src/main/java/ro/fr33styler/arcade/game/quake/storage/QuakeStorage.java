@@ -12,20 +12,20 @@ import ro.fr33styler.arcade.game.quake.statistics.storage.QuakeStatisticsReposit
 
 public class QuakeStorage extends GameStorage {
    private final GameMapStorage<QuakeMap> storage;
-   private final NpcStorage storage2;
-   private final SignStorage storage3;
+   private final NpcStorage npcStorage;
+   private final SignStorage signStorage;
    private final QuakeStatisticsRepository quakeStatisticsRepository;
-   private final LeaderboardStorage storage4;
-   private final GameTemplateStorage<QuakeMap> storage5;
+   private final LeaderboardStorage leaderboardStorage;
+   private final GameTemplateStorage<QuakeMap> templateStorage;
 
    public QuakeStorage(QuakeManager quakeManager) {
       super(quakeManager);
       this.storage = new GameMapStorage(quakeManager.getConfigManager(), this.file, QuakeMap::new);
-      this.storage2 = new NpcStorage(quakeManager.getConfigManager(), this.file);
-      this.storage3 = new SignStorage(quakeManager.getConfigManager(), this.file);
+      this.npcStorage = new NpcStorage(quakeManager.getConfigManager(), this.file);
+      this.signStorage = new SignStorage(quakeManager.getConfigManager(), this.file);
       this.quakeStatisticsRepository = new QuakeStatisticsRepository(quakeManager.getEngine());
-      this.storage4 = new LeaderboardStorage(quakeManager.getConfigManager(), this.file);
-      this.storage5 = new GameTemplateStorage(quakeManager.getConfigManager(), this.file, QuakeMap::new);
+      this.leaderboardStorage = new LeaderboardStorage(quakeManager.getConfigManager(), this.file);
+      this.templateStorage = new GameTemplateStorage(quakeManager.getConfigManager(), this.file, QuakeMap::new);
    }
 
    @Override
@@ -34,26 +34,26 @@ public class QuakeStorage extends GameStorage {
    }
 
    @Override
-   public NpcStorage getStorage2() {
-      return this.storage2;
+   public NpcStorage getNpcStorage() {
+      return this.npcStorage;
    }
 
    @Override
-   public SignStorage getStorage3() {
-      return this.storage3;
+   public SignStorage getSignStorage() {
+      return this.signStorage;
    }
 
-   public QuakeStatisticsRepository e() {
+   public QuakeStatisticsRepository getStatisticsRepository() {
       return this.quakeStatisticsRepository;
    }
 
    @Override
-   public LeaderboardStorage getStorage4() {
-      return this.storage4;
+   public LeaderboardStorage getLeaderboardStorage() {
+      return this.leaderboardStorage;
    }
 
    @Override
-   public GameTemplateStorage<QuakeMap> getStorage5() {
-      return this.storage5;
+   public GameTemplateStorage<QuakeMap> getTemplateStorage() {
+      return this.templateStorage;
    }
 }

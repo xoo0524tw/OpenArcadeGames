@@ -15,17 +15,17 @@ public class MiniWallsSetLobbySpawnStep implements ClickSetupStep {
         this.miniWallsSetup = miniWallsSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.miniWallsSetup.getUser();
         defaultUser.sendMessage("§e  Please click the green dye to set where the");
         defaultUser.sendMessage("§e  players spawn in the lobby.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.miniWallsSetup.getUser().toPlayer();
-        this.miniWallsSetup.getHotbar().a(0, () -> {
-            this.miniWallsSetup.getMap17().setLobby(player.getLocation());
-            this.miniWallsSetup.a(new MiniWallsSetLobbyRemovalRegionStep(this.miniWallsSetup));
+        this.miniWallsSetup.getHotbar().setSlot(0, () -> {
+            this.miniWallsSetup.getMap().setLobby(player.getLocation());
+            this.miniWallsSetup.advanceStep(new MiniWallsSetLobbyRemovalRegionStep(this.miniWallsSetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby").build());
     }
 }

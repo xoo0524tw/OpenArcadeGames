@@ -27,27 +27,27 @@ import ro.fr33styler.arcade.api.engine.game.session.Session;
 import ro.fr33styler.arcade.api.engine.game.session.Sessions;
 
 public abstract class BaseSessions<G extends AbstractGame, M extends BaseGameMap> implements Sessions {
-   private int a = 1;
+   private int nextTempId = 1;
    private final DefaultSessionSearcher defaultSessionSearcher;
-   private final Map<String, G> c = new LinkedHashMap<>();
-   private final Map<String, Session> d = new LinkedHashMap<>();
-   private final Map<String, GameTemplate<M>> e = new HashMap<>();
-   private final Map<String, List<GameTemplate<M>>> f = new HashMap<>();
-   private final Map<UUID, String> g = new HashMap<>();
+   private final Map<String, G> games = new LinkedHashMap<>();
+   private final Map<String, Session> sessions = new LinkedHashMap<>();
+   private final Map<String, GameTemplate<M>> templates = new HashMap<>();
+   private final Map<String, List<GameTemplate<M>>> templatesByMode = new HashMap<>();
+   private final Map<UUID, String> rejoinGames = new HashMap<>();
 
    public BaseSessions(AbstractGameManager abstractGameManager) {
       this.defaultSessionSearcher = new DefaultSessionSearcher(abstractGameManager);
    }
 
-   public abstract void a();
+   public abstract void load();
 
    protected abstract AbstractGameManager getManager();
 
-   public void c() {
-      this.g.clear();
-      this.d.clear();
+   public void unload() {
+      this.rejoinGames.clear();
+      this.sessions.clear();
 
-      for (AbstractGame abstractGame : this.c.values()) {
+      for (AbstractGame abstractGame : this.games.values()) {
          abstractGame.forceStop();
          if (abstractGame.isTemporary()) {
             World world = abstractGame.getMap().getLobby().getWorld();
@@ -57,58 +57,58 @@ public abstract class BaseSessions<G extends AbstractGame, M extends BaseGameMap
          }
       }
 
-      this.c.clear();
+      this.games.clear();
    }
 
-   public Map<String, G> d() {
-      return this.c;
+   public Map<String, G> getGames() {
+      return this.games;
    }
 
-   public Map<UUID, String> e() {
-      return this.g;
+   public Map<UUID, String> getRejoinGames() {
+      return this.rejoinGames;
    }
 
-   public Map<String, Session> f() {
-      return this.d;
+   public Map<String, Session> getSessions() {
+      return this.sessions;
    }
 
    public DefaultSessionSearcher getGameSearcher() {
       return this.defaultSessionSearcher;
    }
 
-   public boolean a(String text) {
-      return this.c.containsKey(text);
+   public boolean hasGame(String text) {
+      return this.games.containsKey(text);
    }
 
-   public G b(String text) {
-      return this.c.get(text);
+   public G getGame(String text) {
+      return this.games.get(text);
    }
 
    public void registerGame(G abstractGame) {
-      this.c.entrySet().removeIf(entry -> entry.getKey().equalsIgnoreCase(abstractGame.getMap().getId()));
-      this.c.put(abstractGame.getMap().getId(), (G)abstractGame);
-      this.d.entrySet().removeIf(entry2 -> entry2.getKey().equalsIgnoreCase(abstractGame.getMap().getId()));
-      this.d.put(abstractGame.getMap().getId(), this.createSession((G)abstractGame));
+      this.games.entrySet().removeIf(entry -> entry.getKey().equalsIgnoreCase(abstractGame.getMap().getId()));
+      this.games.put(abstractGame.getMap().getId(), (G)abstractGame);
+      this.sessions.entrySet().removeIf(entry2 -> entry2.getKey().equalsIgnoreCase(abstractGame.getMap().getId()));
+      this.sessions.put(abstractGame.getMap().getId(), this.createSession((G)abstractGame));
    }
 
-   public void a(GameTemplate<M> gameTemplate) {
+   public void createTemporaryGame(GameTemplate<M> gameTemplate) {
       if (this.getManager().hasWorldProvider()) {
-         String text = Integer.toString(this.a++, 32);
-         World world = this.getManager().getWorldProvider().a(gameTemplate, this.getManager().getId() + "-" + text);
+         String text = Integer.toString(this.nextTempId++, 32);
+         World world = this.getManager().getWorldProvider().createWorld(gameTemplate, this.getManager().getId() + "-" + text);
          if (world != null) {
-            BaseGameMap baseGameMap = this.h("tmp" + text);
-            this.a((M)gameTemplate.getMap(), world, (M)baseGameMap);
-            AbstractGame abstractGame = this.a((M)baseGameMap);
+            BaseGameMap baseGameMap = this.createMap("tmp" + text);
+            this.copyMap((M)gameTemplate.getMap(), world, (M)baseGameMap);
+            AbstractGame abstractGame = this.createGame((M)baseGameMap);
             abstractGame.setTemporary(true);
             this.registerGame((G)abstractGame);
          }
       }
    }
 
-   public boolean c(String text) {
-      AbstractGame abstractGame = this.c.remove(text);
+   public boolean unregisterGame(String text) {
+      AbstractGame abstractGame = this.games.remove(text);
       if (abstractGame != null) {
-         this.d.remove(text);
+         this.sessions.remove(text);
          abstractGame.forceStop();
          return true;
       } else {
@@ -116,96 +116,96 @@ public abstract class BaseSessions<G extends AbstractGame, M extends BaseGameMap
       }
    }
 
-   public List<String> h() {
-      return List.copyOf(this.e.keySet());
+   public List<String> getTemplateNames() {
+      return List.copyOf(this.templates.keySet());
    }
 
-   public boolean d(String text) {
-      return this.e.containsKey(text);
+   public boolean hasTemplate(String text) {
+      return this.templates.containsKey(text);
    }
 
-   public GameTemplate<M> e(String text) {
-      return this.e.get(text);
+   public GameTemplate<M> getTemplate(String text) {
+      return this.templates.get(text);
    }
 
-   public void b(GameTemplate<M> gameTemplate) {
-      this.e.entrySet().removeIf(entry -> entry.getKey().equalsIgnoreCase(gameTemplate.a()));
-      this.e.put(gameTemplate.a(), gameTemplate);
-      this.f.computeIfAbsent(gameTemplate.getMap().getMode(), text -> new ArrayList<>()).add(gameTemplate);
+   public void registerTemplate(GameTemplate<M> gameTemplate) {
+      this.templates.entrySet().removeIf(entry -> entry.getKey().equalsIgnoreCase(gameTemplate.getId()));
+      this.templates.put(gameTemplate.getId(), gameTemplate);
+      this.templatesByMode.computeIfAbsent(gameTemplate.getMap().getMode(), text -> new ArrayList<>()).add(gameTemplate);
    }
 
-   public void f(String text) {
-      GameTemplate gameTemplate = this.e.remove(text);
-      List list = this.f.get(gameTemplate.getMap().getMode());
+   public void unregisterTemplate(String text) {
+      GameTemplate gameTemplate = this.templates.remove(text);
+      List list = this.templatesByMode.get(gameTemplate.getMap().getMode());
       if (list != null) {
          list.remove(gameTemplate);
          if (list.isEmpty()) {
-            this.f.remove(gameTemplate.getMap().getMode());
+            this.templatesByMode.remove(gameTemplate.getMap().getMode());
          }
       }
    }
 
-   public void a(String text, Session session) {
-      this.d.put(text, session);
+   public void registerSession(String text, Session session) {
+      this.sessions.put(text, session);
    }
 
    public Session getSession(String text) {
-      return this.d.get(text);
+      return this.sessions.get(text);
    }
 
-   public void g(String text) {
-      this.d.remove(text);
+   public void unregisterSession(String text) {
+      this.sessions.remove(text);
    }
 
-   protected abstract M h(String var1);
+   protected abstract M createMap(String var1);
 
-   protected abstract G a(M var1);
+   protected abstract G createGame(M var1);
 
    protected abstract Session createSession(G var1);
 
-   protected void a(M baseGameMap, World world, M baseGameMap2) {
+   protected void copyMap(M baseGameMap, World world, M baseGameMap2) {
       baseGameMap2.setName(baseGameMap.getName());
       baseGameMap2.setMinimumPlayers(baseGameMap.getMinimumPlayers());
       baseGameMap2.setMaximumPlayers(baseGameMap.getMaximumPlayers());
-      baseGameMap2.setLobby(Locations.a(world, baseGameMap.getLobby()));
+      baseGameMap2.setLobby(Locations.withWorld(world, baseGameMap.getLobby()));
       if (baseGameMap.getLobbyZone() != null) {
-         baseGameMap2.setLobbyZone(baseGameMap.getLobbyZone().a(world));
+         baseGameMap2.setLobbyZone(baseGameMap.getLobbyZone().withWorld(world));
       }
 
       baseGameMap2.setUnlisted(baseGameMap.isUnlisted());
    }
 
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 100L == 0L) {
-         this.f.keySet().forEach(this::j);
+         this.templatesByMode.keySet().forEach(this::balanceTemporaryGames);
       }
 
-      for (AbstractGame abstractGame : this.c.values()) {
+      for (AbstractGame abstractGame : this.games.values()) {
          abstractGame.getPhase().onTick(longVal);
          if (longVal % 20L == 0L && abstractGame.getPhase() == abstractGame.getPhaseLifecycle().getPlaying()) {
-            abstractGame.getSpectatorMenu().b();
+            abstractGame.getSpectatorMenu().update();
 
             for (BaseGamer baseGamer : abstractGame.getGamers()) {
-               baseGamer.a(longVal);
+               baseGamer.onTick(longVal);
             }
          }
       }
    }
 
-   public int i() {
+   public int getTotalPlayers() {
       int index = 0;
 
-      for (Session session : this.d.values()) {
+      for (Session session : this.sessions.values()) {
          index += session.getStatus().players();
       }
 
       return index;
    }
 
-   public int i(String text) {
+   public int getAvailableGamesCount(String text) {
       int index = 0;
 
-      for (AbstractGame abstractGame : this.c.values()) {
+      for (AbstractGame abstractGame : this.games.values()) {
          if (abstractGame.getPhase() == abstractGame.getPhaseLifecycle().getWaiting()
             && abstractGame.getMap().getMode().equalsIgnoreCase(text)
             && abstractGame.getGamers().size() < abstractGame.getMap().getMaximumPlayers()) {
@@ -216,10 +216,10 @@ public abstract class BaseSessions<G extends AbstractGame, M extends BaseGameMap
       return index;
    }
 
-   private Deque<G> j() {
+   private Deque<G> getTemporaryGames() {
       ArrayDeque arrayDeque = new ArrayDeque();
 
-      for (AbstractGame abstractGame : this.c.values()) {
+      for (AbstractGame abstractGame : this.games.values()) {
          if (abstractGame.isTemporary()) {
             arrayDeque.addLast(abstractGame);
          }
@@ -228,16 +228,16 @@ public abstract class BaseSessions<G extends AbstractGame, M extends BaseGameMap
       return arrayDeque;
    }
 
-   private void j(String text) {
-      if (this.getManager().hasWorldProvider() && this.getManager().getEngine().getSettings().getMaximumTemporaryGames() > this.c.size()) {
-         int index = this.i(text);
+   private void balanceTemporaryGames(String text) {
+      if (this.getManager().hasWorldProvider() && this.getManager().getEngine().getSettings().getMaximumTemporaryGames() > this.games.size()) {
+         int index = this.getAvailableGamesCount(text);
          if (index > this.getManager().getEngine().getSettings().getTemporaryAvailableGames()) {
-            Deque deque = this.j();
+            Deque deque = this.getTemporaryGames();
 
             while (!deque.isEmpty()) {
                AbstractGame abstractGame = (AbstractGame)deque.removeLast();
                if (abstractGame.getPhase() == abstractGame.getPhaseLifecycle().getWaiting() && abstractGame.getGamers().size() == 0) {
-                  this.c(abstractGame.getMap().getId());
+                  this.unregisterGame(abstractGame.getMap().getId());
                   World world = abstractGame.getMap().getLobby().getWorld();
                   if (world != null) {
                      Bukkit.unloadWorld(world, false);
@@ -249,24 +249,24 @@ public abstract class BaseSessions<G extends AbstractGame, M extends BaseGameMap
                }
             }
          } else {
-            List<GameTemplate<M>> list = this.f.get(text);
+            List<GameTemplate<M>> list = this.templatesByMode.get(text);
             if (list == null || list.isEmpty()) {
                return;
             }
 
             list = new ArrayList<>(list);
-            list.removeIf(gameTemplate -> gameTemplate.c() == null);
+            list.removeIf(gameTemplate -> gameTemplate.getWorldData() == null);
 
             while (!list.isEmpty() && index < this.getManager().getEngine().getSettings().getTemporaryAvailableGames()) {
-               this.a((GameTemplate<M>)Randoms.a(list));
+               this.createTemporaryGame((GameTemplate<M>)Randoms.pickRandom(list));
                index++;
             }
          }
       }
    }
 
-   public void a(DefaultUser defaultUser) {
-      String text = this.g.get(defaultUser.getUUID());
+   public void rejoin(DefaultUser defaultUser) {
+      String text = this.rejoinGames.get(defaultUser.getUUID());
       if (text == null) {
          defaultUser.sendMessage(this.getManager().getMessages().getRejoin());
       } else {
@@ -285,6 +285,6 @@ public abstract class BaseSessions<G extends AbstractGame, M extends BaseGameMap
    }
 
    public Iterator<Session> iterator() {
-      return Iterators.unmodifiableIterator(this.d.values().iterator());
+      return Iterators.unmodifiableIterator(this.sessions.values().iterator());
    }
 }

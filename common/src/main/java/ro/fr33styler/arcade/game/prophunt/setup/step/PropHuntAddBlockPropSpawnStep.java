@@ -18,7 +18,7 @@ public class PropHuntAddBlockPropSpawnStep implements ClickSetupStep, Repeatable
         this.propHuntSetup = propHuntSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.propHuntSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the block props");
         defaultUser.sendMessage("§e  spawn at. If you made a mistake click the");
@@ -26,31 +26,31 @@ public class PropHuntAddBlockPropSpawnStep implements ClickSetupStep, Repeatable
         defaultUser.sendMessage("§e  yellow dye to continue.");
     }
 
-    public void b() {
-        this.propHuntSetup.getMap35().getToolSpawns().clear();
+    public void onUndo() {
+        this.propHuntSetup.getMap().getToolSpawns().clear();
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.propHuntSetup.getUser().toPlayer();
-        this.propHuntSetup.getHotbar().a(0, () -> {
+        this.propHuntSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.propHuntSetup.getMap35().getPlayZone().a(location)) {
-                this.propHuntSetup.getMap35().getBlockSpawns().add(location);
-                player.sendMessage("§eSpawn location added. §8(§b" + this.propHuntSetup.getMap35().getBlockSpawns().size() + "§8)");
-                if (this.propHuntSetup.getMap35().getBlockSpawns().size() == this.propHuntSetup.getMap35().getMaximumPlayers()) {
-                    this.e();
+            if (this.propHuntSetup.getMap().getPlayZone().contains(location)) {
+                this.propHuntSetup.getMap().getBlockSpawns().add(location);
+                player.sendMessage("§eSpawn location added. §8(§b" + this.propHuntSetup.getMap().getBlockSpawns().size() + "§8)");
+                if (this.propHuntSetup.getMap().getBlockSpawns().size() == this.propHuntSetup.getMap().getMaximumPlayers()) {
+                    this.addFinishButton();
                 }
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lAdd spawn").build());
-        this.propHuntSetup.getHotbar().a(1, () -> {
-            this.b();
+        this.propHuntSetup.getHotbar().setSlot(1, () -> {
+            this.onUndo();
             player.sendMessage("§eBlock spawns have been reset!");
         }, new ItemBuilder(ArcadeMaterial.RED_DYE).setDisplayName("§c§lReset block spawns").build());
     }
 
-    private void e() {
-        this.propHuntSetup.getHotbar().a(2, () -> this.propHuntSetup.a((ro.fr33styler.arcade.engine.setup.SetupStep) null), new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§a§lFinish setup").build());
+    private void addFinishButton() {
+        this.propHuntSetup.getHotbar().setSlot(2, () -> this.propHuntSetup.advanceStep((ro.fr33styler.arcade.engine.setup.SetupStep) null), new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§a§lFinish setup").build());
     }
 }

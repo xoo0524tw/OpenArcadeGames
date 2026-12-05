@@ -8,21 +8,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TextParser {
-   public static Text a(String text) {
-      return a(text.toCharArray(), 0, '\u0000').text();
+   public static Text parse(String text) {
+      return parseSegment(text.toCharArray(), 0, '\u0000').text();
    }
 
-   public static List<Text> a(String... texts) {
+   public static List<Text> parseAll(String... texts) {
       ArrayList list = new ArrayList(texts.length);
 
       for (String text : texts) {
-         list.add(a(text));
+         list.add(parse(text));
       }
 
       return list;
    }
 
-   private static TextParseResult a(char[] chs, int index) {
+   private static TextParseResult parsePlaceholder(char[] chs, int index) {
       StringBuilder stringBuilder = new StringBuilder();
 
       for (int index2 = index; index2 < chs.length; index2++) {
@@ -31,7 +31,7 @@ public class TextParser {
             return null;
          }
 
-         if (index != index2 && ch == TextSyntaxSettings.a.getPlaceholderDelimiter()) {
+         if (index != index2 && ch == TextSyntaxSettings.INSTANCE.getPlaceholderDelimiter()) {
             return new TextParseResult(new LiteralText(stringBuilder.toString()), index2);
          }
 
@@ -41,23 +41,23 @@ public class TextParser {
       return null;
    }
 
-   private static TextParseResult a(StringBuilder stringBuilder, char[] chs, int index) {
-      TextParseResult textParseResult = a(chs, index + 1, TextSyntaxSettings.a.getConditionSeparator());
+   private static TextParseResult parseConditionBranches(StringBuilder stringBuilder, char[] chs, int index) {
+      TextParseResult textParseResult = parseSegment(chs, index + 1, TextSyntaxSettings.INSTANCE.getConditionSeparator());
       if (textParseResult == null) {
          return null;
       }
 
-      TextParseResult textParseResult2 = a(chs, textParseResult.position() + 1, TextSyntaxSettings.a.getConditionEndDelimiter());
+      TextParseResult textParseResult2 = parseSegment(chs, textParseResult.position() + 1, TextSyntaxSettings.INSTANCE.getConditionEndDelimiter());
       return textParseResult2 == null ? null : new TextParseResult(new ConditionalText(stringBuilder.toString(), textParseResult.text(), textParseResult2.text()), textParseResult2.position());
    }
 
-   private static TextParseResult b(char[] chs, int index) {
+   private static TextParseResult parseCondition(char[] chs, int index) {
       StringBuilder stringBuilder = new StringBuilder();
 
       for (int index2 = index + 1; index2 < chs.length; index2++) {
          char ch = chs[index2];
-         if (ch == TextSyntaxSettings.a.getConditionPlaceholderDelimiter()) {
-            return a(stringBuilder, chs, index2);
+         if (ch == TextSyntaxSettings.INSTANCE.getConditionPlaceholderDelimiter()) {
+            return parseConditionBranches(stringBuilder, chs, index2);
          }
 
          stringBuilder.append(ch);
@@ -66,39 +66,39 @@ public class TextParser {
       return null;
    }
 
-   private static TextParseResult c(char[] chs, int index) {
+   private static TextParseResult parseToken(char[] chs, int index) {
       char ch = chs[index];
-      if (ch == TextSyntaxSettings.a.getPlaceholderDelimiter()) {
-         return a(chs, index + 1);
+      if (ch == TextSyntaxSettings.INSTANCE.getPlaceholderDelimiter()) {
+         return parsePlaceholder(chs, index + 1);
       } else {
-         return ch == TextSyntaxSettings.a.getConditionStartDelimiter() ? b(chs, index) : null;
+         return ch == TextSyntaxSettings.INSTANCE.getConditionStartDelimiter() ? parseCondition(chs, index) : null;
       }
    }
 
-   private static int a(char[] chs, int index, StringBuilder stringBuilder, List<Text> list) {
-      TextParseResult textParseResult = c(chs, index);
+   private static int consumeChar(char[] chs, int index, StringBuilder stringBuilder, List<Text> list) {
+      TextParseResult textParseResult = parseToken(chs, index);
       if (textParseResult == null) {
          stringBuilder.append(chs[index]);
          return index;
       } else {
-         TextRenderer.a(stringBuilder, list);
+         TextRenderer.flushLiteral(stringBuilder, list);
          list.add(textParseResult.text());
          return textParseResult.position();
       }
    }
 
-   private static TextParseResult a(char[] chs, int index, char ch) {
+   private static TextParseResult parseSegment(char[] chs, int index, char ch) {
       ArrayList list = new ArrayList();
       StringBuilder stringBuilder = new StringBuilder();
 
       for (int index2 = index; index2 < chs.length; index2++) {
          if (ch != 0 && chs[index2] == ch) {
-            return TextRenderer.a(stringBuilder, list, index2);
+            return TextRenderer.buildParseResult(stringBuilder, list, index2);
          }
 
-         index2 = a(chs, index2, stringBuilder, list);
+         index2 = consumeChar(chs, index2, stringBuilder, list);
       }
 
-      return ch == 0 ? TextRenderer.a(stringBuilder, list, chs.length - 1) : null;
+      return ch == 0 ? TextRenderer.buildParseResult(stringBuilder, list, chs.length - 1) : null;
    }
 }

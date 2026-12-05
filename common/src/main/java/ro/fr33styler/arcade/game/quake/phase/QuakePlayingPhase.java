@@ -24,14 +24,14 @@ public class QuakePlayingPhase implements Phase {
    }
 
    public void start() {
-      this.game.a(this.game.getSettings().getTimeDuration());
-      this.game.setGamers((QuakeGamer[])this.game.getGamers().a(new QuakeGamer[this.game.getGamers().size()]));
+      this.game.setTimeLeft(this.game.getSettings().getTimeDuration());
+      this.game.setGamers((QuakeGamer[])this.game.getGamers().toArray(new QuakeGamer[this.game.getGamers().size()]));
       int index = 0;
       List list = this.game.getMap().getSpawns();
       Collections.shuffle(list);
 
       for (QuakeGamer quakeGamer : this.game.getGamers()) {
-         quakeGamer.a((Location)list.get(index++ % list.size()));
+         quakeGamer.teleport((Location)list.get(index++ % list.size()));
          this.game.getScoreboardTeam().addEntry(quakeGamer.getName());
          quakeGamer.playSound(ArcadeSound.NOTE_PLING, 1.0F, 2.0F);
          quakeGamer.toPlayer().addPotionEffect(VersionAdapters.get().createPotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 1, false, false, false));
@@ -57,32 +57,32 @@ public class QuakePlayingPhase implements Phase {
 
    public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         if (this.game.v() > 0) {
-            Arrays.sort(this.game.getGamers8(), Comparator.comparingInt(QuakeGamer::m).reversed());
+         if (this.game.getTimeLeft() > 0) {
+            Arrays.sort(this.game.getStandings(), Comparator.comparingInt(QuakeGamer::getKills).reversed());
 
             for (QuakeGamer quakeGamer : this.game.getGamers()) {
-               quakeGamer.r();
-               quakeGamer.a(this.game.getMessages().getSidebarPlaying(), quakeGamer);
+               quakeGamer.updateCompassTarget();
+               quakeGamer.updateSidebar(this.game.getMessages().getSidebarPlaying(), quakeGamer);
             }
 
-            this.game.a(this.game.v() - 1);
+            this.game.setTimeLeft(this.game.getTimeLeft() - 1);
          } else {
-            this.game.w();
+            this.game.finishGame();
          }
       }
 
       for (QuakeGamer quakeGamer2 : this.game.getGamers()) {
-         if (quakeGamer2.o() > 0) {
-            quakeGamer2.e(quakeGamer2.o() - 1);
-            if (quakeGamer2.o() > 0) {
-               quakeGamer2.b(this.game.getMessages().getRailGunCooldown());
+         if (quakeGamer2.getShotCooldown() > 0) {
+            quakeGamer2.setShotCooldown(quakeGamer2.getShotCooldown() - 1);
+            if (quakeGamer2.getShotCooldown() > 0) {
+               quakeGamer2.sendActionBar(this.game.getMessages().getRailGunCooldown());
             } else {
                quakeGamer2.sendActionBar("");
             }
          }
 
-         if (quakeGamer2.q() > 0) {
-            quakeGamer2.f(quakeGamer2.q() - 1);
+         if (quakeGamer2.getDashCooldown() > 0) {
+            quakeGamer2.setDashCooldown(quakeGamer2.getDashCooldown() - 1);
          }
       }
    }

@@ -10,12 +10,12 @@ public class MiniWallsSetArenaNameStep implements ChatSetupStep {
       this.miniWallsSetup = miniWallsSetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.miniWallsSetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
-      this.miniWallsSetup.getMap17().setName(text);
-      this.miniWallsSetup.a(new MiniWallsSetLobbySpawnStep(this.miniWallsSetup));
+   public void onChatInput(String text) {
+      this.miniWallsSetup.getMap().setName(text);
+      this.miniWallsSetup.advanceStep(new MiniWallsSetLobbySpawnStep(this.miniWallsSetup));
    }
 }

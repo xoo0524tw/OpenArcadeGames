@@ -13,75 +13,75 @@ import org.bukkit.scoreboard.Scoreboard;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class PlayerSnapshot {
-   private final float a;
-   private final int b;
-   private final int c;
-   private final GameMode d;
-   private final double e;
-   private final int f;
-   private final float g;
-   private final float h;
-   private final boolean i;
-   private final Scoreboard j;
-   private final Location k;
-   private final boolean l;
-   private final double m;
-   private final double n;
-   private final ItemStack[] o;
-   private final ItemStack[] p;
-   private final Location q;
-   private final float r;
-   private final ItemStack s;
-   private final ItemStack[] t;
-   private final Collection<PotionEffect> u;
-   private final double v;
+   private final float exp;
+   private final int foodLevel;
+   private final int level;
+   private final GameMode gameMode;
+   private final double health;
+   private final int fireTicks;
+   private final float flySpeed;
+   private final float walkSpeed;
+   private final boolean allowFlight;
+   private final Scoreboard scoreboard;
+   private final Location compassTarget;
+   private final boolean flying;
+   private final double maxHealth;
+   private final double waypointReceiveRange;
+   private final ItemStack[] enderChestContents;
+   private final ItemStack[] armorContents;
+   private final Location location;
+   private final float fallDistance;
+   private final ItemStack offHandItem;
+   private final ItemStack[] storageContents;
+   private final Collection<PotionEffect> potionEffects;
+   private final double attackSpeed;
 
    public PlayerSnapshot(ServerPlatform serverPlatform, Player player, Location location) {
-      this.a = player.getExp();
-      this.q = location;
-      this.c = player.getLevel();
-      this.e = player.getHealth();
-      this.d = player.getGameMode();
-      this.b = player.getFoodLevel();
-      this.l = player.isFlying();
-      this.j = player.getScoreboard();
-      this.g = player.getFlySpeed();
-      this.i = player.getAllowFlight();
-      this.f = player.getFireTicks();
-      this.h = player.getWalkSpeed();
-      this.k = player.getCompassTarget();
-      this.r = player.getFallDistance();
-      this.u = player.getActivePotionEffects();
-      this.o = player.getEnderChest().getContents();
-      this.s = VersionAdapters.get().getOffHandItem(serverPlatform, player);
-      this.t = VersionAdapters.get().getStorageContents(player);
-      this.p = player.getInventory().getArmorContents();
-      this.m = VersionAdapters.get().getMaxHealth(player);
-      this.v = VersionAdapters.get().getAttackSpeed(player);
-      this.n = serverPlatform.getWaypointReceiveRange(player);
+      this.exp = player.getExp();
+      this.location = location;
+      this.level = player.getLevel();
+      this.health = player.getHealth();
+      this.gameMode = player.getGameMode();
+      this.foodLevel = player.getFoodLevel();
+      this.flying = player.isFlying();
+      this.scoreboard = player.getScoreboard();
+      this.flySpeed = player.getFlySpeed();
+      this.allowFlight = player.getAllowFlight();
+      this.fireTicks = player.getFireTicks();
+      this.walkSpeed = player.getWalkSpeed();
+      this.compassTarget = player.getCompassTarget();
+      this.fallDistance = player.getFallDistance();
+      this.potionEffects = player.getActivePotionEffects();
+      this.enderChestContents = player.getEnderChest().getContents();
+      this.offHandItem = VersionAdapters.get().getOffHandItem(serverPlatform, player);
+      this.storageContents = VersionAdapters.get().getStorageContents(player);
+      this.armorContents = player.getInventory().getArmorContents();
+      this.maxHealth = VersionAdapters.get().getMaxHealth(player);
+      this.attackSpeed = VersionAdapters.get().getAttackSpeed(player);
+      this.waypointReceiveRange = serverPlatform.getWaypointReceiveRange(player);
    }
 
-   public Location a() {
-      return this.q;
+   public Location getLocation() {
+      return this.location;
    }
 
-   public void a(ServerPlatform serverPlatform, Player player) {
-      player.teleport(this.q);
-      player.setExp(this.a);
-      player.setLevel(this.c);
-      player.setGameMode(this.d);
-      player.setFoodLevel(this.b);
-      player.setFlySpeed(this.g);
-      player.setFireTicks(this.f);
-      player.setWalkSpeed(this.h);
-      if (this.k != null) {
-         player.setCompassTarget(this.k);
+   public void restore(ServerPlatform serverPlatform, Player player) {
+      player.teleport(this.location);
+      player.setExp(this.exp);
+      player.setLevel(this.level);
+      player.setGameMode(this.gameMode);
+      player.setFoodLevel(this.foodLevel);
+      player.setFlySpeed(this.flySpeed);
+      player.setFireTicks(this.fireTicks);
+      player.setWalkSpeed(this.walkSpeed);
+      if (this.compassTarget != null) {
+         player.setCompassTarget(this.compassTarget);
       }
 
-      player.getEnderChest().setContents(this.o);
-      VersionAdapters.get().setStorageContents(player, this.t);
-      VersionAdapters.get().setOffHandItem(serverPlatform, player, this.s);
-      player.getInventory().setArmorContents(this.p);
+      player.getEnderChest().setContents(this.enderChestContents);
+      VersionAdapters.get().setStorageContents(player, this.storageContents);
+      VersionAdapters.get().setOffHandItem(serverPlatform, player, this.offHandItem);
+      player.getInventory().setArmorContents(this.armorContents);
       if (!VersionAdapters.get().isLatestVariant()) {
          player.updateInventory();
       }
@@ -92,19 +92,19 @@ public class PlayerSnapshot {
          }
       }
 
-      player.addPotionEffects(this.u);
-      VersionAdapters.get().setMaxHealth(player, this.m);
-      player.setHealth(this.e);
+      player.addPotionEffects(this.potionEffects);
+      VersionAdapters.get().setMaxHealth(player, this.maxHealth);
+      player.setHealth(this.health);
       serverPlatform.sendHealthUpdate(player);
-      player.setAllowFlight(this.i);
-      if (this.i) {
-         player.setFlying(this.l);
+      player.setAllowFlight(this.allowFlight);
+      if (this.allowFlight) {
+         player.setFlying(this.flying);
       }
 
-      player.setFallDistance(this.r);
-      VersionAdapters.get().setAttackSpeed(player, this.v);
-      serverPlatform.setWaypointReceiveRange(player, this.n);
-      player.setScoreboard(this.j);
+      player.setFallDistance(this.fallDistance);
+      VersionAdapters.get().setAttackSpeed(player, this.attackSpeed);
+      serverPlatform.setWaypointReceiveRange(player, this.waypointReceiveRange);
+      player.setScoreboard(this.scoreboard);
       player.updateInventory();
    }
 }

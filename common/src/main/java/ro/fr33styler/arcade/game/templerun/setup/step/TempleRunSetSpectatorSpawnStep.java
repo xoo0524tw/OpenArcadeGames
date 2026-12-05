@@ -16,19 +16,19 @@ public class TempleRunSetSpectatorSpawnStep implements ClickSetupStep {
         this.templeRunSetup = templeRunSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.templeRunSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the spectators");
         defaultUser.sendMessage("§e  are teleported to.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.templeRunSetup.getUser().toPlayer();
-        this.templeRunSetup.getHotbar().a(0, () -> {
+        this.templeRunSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.templeRunSetup.getMap39().getPlayZone().a(location)) {
-                this.templeRunSetup.getMap39().setSpectator(location);
-                this.templeRunSetup.a(new TempleRunSetPlayerSpawnStep(this.templeRunSetup));
+            if (this.templeRunSetup.getMap().getPlayZone().contains(location)) {
+                this.templeRunSetup.getMap().setSpectator(location);
+                this.templeRunSetup.advanceStep(new TempleRunSetPlayerSpawnStep(this.templeRunSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

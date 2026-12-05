@@ -33,54 +33,54 @@ import ro.fr33styler.arcade.api.engine.game.phase.Lifecycle;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class PropHuntGame extends AbstractGame implements GameEventHandler {
-   private int c;
+   private int timeLeft;
    private final PropHuntTeam team;
-   private final PropHuntTeam team2;
+   private final PropHuntTeam seekerTeam;
    private PropHuntGamer[] gamers;
-   private final PropHuntMap g;
+   private final PropHuntMap map;
    private final PropHuntManager manager;
-   private final Map<UUID, PropHuntProp> i = new HashMap<>();
+   private final Map<UUID, PropHuntProp> props = new HashMap<>();
    private final Lifecycle lifecycle = new PropHuntLifecycle(this);
-   private final Map<UUID, List<UUID>> k = new HashMap<>();
-   private final DefaultGamerSet<PropHuntGamer> gamers2 = new DefaultGamerSet();
+   private final Map<UUID, List<UUID>> propInspectors = new HashMap<>();
+   private final DefaultGamerSet<PropHuntGamer> gamerSet = new DefaultGamerSet();
    private final Set<GameAction> set = EnumSet.of(GameAction.HUNGER, GameAction.HEALTH_REGAIN, GameAction.BLOCK_BREAK, GameAction.BLOCK_PLACE, GameAction.ITEM_DROP, GameAction.ITEM_PICKUP, GameAction.CLICK);
 
    public PropHuntGame(PropHuntManager manager2, PropHuntMap propHuntMap) {
-      this.g = propHuntMap;
+      this.map = propHuntMap;
       this.manager = manager2;
       this.setPhase(this.lifecycle.getWaiting());
       this.team = new PropHuntTeam(this.getMessages().getTeamHider(), this.getScoreboard());
       this.team.getScoreboardTeam().setColor(ChatColor.GRAY);
       this.team.getScoreboardTeam().setCanSeeFriendlyInvisibles(true);
-      this.team2 = new PropHuntTeam(this.getMessages().getTeamSeeker(), this.getScoreboard());
-      this.team2.getScoreboardTeam().setColor(ChatColor.GREEN);
+      this.seekerTeam = new PropHuntTeam(this.getMessages().getTeamSeeker(), this.getScoreboard());
+      this.seekerTeam.getScoreboardTeam().setColor(ChatColor.GREEN);
       if (this.getSettings().isHideSeekerNameTag()) {
-         this.team2.getScoreboardTeam().setNameTagVisibility(TeamRule.FOR_OWN_TEAM);
+         this.seekerTeam.getScoreboardTeam().setNameTagVisibility(TeamRule.FOR_OWN_TEAM);
       }
    }
 
-   public int o() {
-      return this.c;
+   public int getTimeLeft() {
+      return this.timeLeft;
    }
 
-   public void a(int index) {
-      this.c = index;
+   public void setTimeLeft(int index) {
+      this.timeLeft = index;
    }
 
    public PropHuntMap getMap() {
-      return this.g;
+      return this.map;
    }
 
-   public PropHuntTeam getTeam4() {
+   public PropHuntTeam getHiderTeam() {
       return this.team;
    }
 
-   public PropHuntTeam getTeam2() {
-      return this.team2;
+   public PropHuntTeam getSeekerTeam() {
+      return this.seekerTeam;
    }
 
-   public Map<UUID, PropHuntProp> s() {
-      return this.i;
+   public Map<UUID, PropHuntProp> getProps() {
+      return this.props;
    }
 
    public Lifecycle getPhaseLifecycle() {
@@ -91,17 +91,17 @@ public class PropHuntGame extends AbstractGame implements GameEventHandler {
       return this.manager.getMessages();
    }
 
-   private PropHuntConfiguration z() {
-      PropHuntConfiguration propHuntConfiguration = (PropHuntConfiguration)this.getManager().H().get(this.getMap().getId());
-      return propHuntConfiguration == null ? this.getManager().getConfiguration4() : propHuntConfiguration;
+   private PropHuntConfiguration getConfiguration() {
+      PropHuntConfiguration propHuntConfiguration = (PropHuntConfiguration)this.getManager().getPerGameConfigurations().get(this.getMap().getId());
+      return propHuntConfiguration == null ? this.getManager().getConfiguration() : propHuntConfiguration;
    }
 
    public PropHuntSettings getSettings() {
-      return this.z().getSettings();
+      return this.getConfiguration().getSettings();
    }
 
-   public PropHuntRewards v() {
-      return this.z().getRewards();
+   public PropHuntRewards getRewards() {
+      return this.getConfiguration().getRewards();
    }
 
    public PropHuntManager getManager() {
@@ -116,30 +116,30 @@ public class PropHuntGame extends AbstractGame implements GameEventHandler {
       this.gamers = gamers3;
    }
 
-   public Map<UUID, List<UUID>> x() {
-      return this.k;
+   public Map<UUID, List<UUID>> getPropInspectors() {
+      return this.propInspectors;
    }
 
    @Override
    public DefaultGamerSet<PropHuntGamer> getGamers() {
-      return this.gamers2;
+      return this.gamerSet;
    }
 
    @Override
    public String getVariable(String text) {
       return switch (text) {
-         case "time_left" -> Strings.a(this.c);
+         case "time_left" -> Strings.formatDuration(this.timeLeft);
          case "hiders_alive" -> String.valueOf(this.team.getList().size());
-         case "seekers_alive" -> String.valueOf(this.team2.getList().size());
+         case "seekers_alive" -> String.valueOf(this.seekerTeam.getList().size());
          default -> super.getVariable(text);
       };
    }
 
-   public PropHuntProp a(Location location) {
+   public PropHuntProp findPropAt(Location location) {
       PropHuntProp propHuntProp = null;
 
-      for (PropHuntProp propHuntProp2 : this.i.values()) {
-         if (Locations.b(propHuntProp2.getLocation(), location) <= 0.7) {
+      for (PropHuntProp propHuntProp2 : this.props.values()) {
+         if (Locations.distanceSquared(propHuntProp2.getLocation(), location) <= 0.7) {
             if (propHuntProp2.getOwner() != null) {
                return propHuntProp2;
             }
@@ -153,13 +153,13 @@ public class PropHuntGame extends AbstractGame implements GameEventHandler {
       return propHuntProp;
    }
 
-   public PropHuntProp b(Location location) {
+   public PropHuntProp raycastProp(Location location) {
       PropHuntProp propHuntProp = null;
       Vector vector = location.getDirection().multiply(0.3);
 
       for (int index = 0; index < 10; index++) {
-         for (PropHuntProp propHuntProp2 : this.i.values()) {
-            if (Locations.b(propHuntProp2.getLocation(), location) <= 0.7) {
+         for (PropHuntProp propHuntProp2 : this.props.values()) {
+            if (Locations.distanceSquared(propHuntProp2.getLocation(), location) <= 0.7) {
                if (propHuntProp2.getOwner() != null) {
                   return propHuntProp2;
                }
@@ -176,54 +176,54 @@ public class PropHuntGame extends AbstractGame implements GameEventHandler {
       return propHuntProp;
    }
 
-   public void y() {
+   public void checkWinCondition() {
       if (this.team.getList().isEmpty()) {
-         for (PropHuntGamer propHuntGamer : this.gamers2) {
+         for (PropHuntGamer propHuntGamer : this.gamerSet) {
             propHuntGamer.sendTitle(this.getMessages().getTitleSeekersWon(), this.getMessages().getSubtitleSeekersWon(), 0, 80, 0);
          }
 
-         this.a(this.team2);
-      } else if (this.team2.getList().isEmpty()) {
-         for (PropHuntGamer propHuntGamer2 : this.gamers2) {
+         this.finishGame(this.seekerTeam);
+      } else if (this.seekerTeam.getList().isEmpty()) {
+         for (PropHuntGamer propHuntGamer2 : this.gamerSet) {
             propHuntGamer2.sendTitle(this.getMessages().getTitleHidersWon(), this.getMessages().getTitleHidersWonOnQuit(), 0, 80, 0);
          }
 
-         this.a(this.team);
+         this.finishGame(this.team);
       }
    }
 
-   public void a(PropHuntTeam propHuntTeam) {
-      Arrays.sort(this.gamers, Comparator.comparingInt(PropHuntGamer::n).reversed());
-      Context context = Contexts.a(Contexts.a(this.manager, this.gamers), text -> {
+   public void finishGame(PropHuntTeam propHuntTeam) {
+      Arrays.sort(this.gamers, Comparator.comparingInt(PropHuntGamer::getKills).reversed());
+      Context context = Contexts.withVariables(Contexts.withPodium(this.manager, this.gamers), text -> {
          return switch (text) {
-            case "winner" -> propHuntTeam.a();
+            case "winner" -> propHuntTeam.getName();
             case "winner_color" -> (propHuntTeam == this.team ? ChatColor.AQUA : ChatColor.RED).toString();
-            case "first_kills" -> String.valueOf(this.gamers.length > 0 ? this.gamers[0].n() : 0);
-            case "second_kills" -> String.valueOf(this.gamers.length > 1 ? this.gamers[1].n() : 0);
-            case "third_kills" -> String.valueOf(this.gamers.length > 2 ? this.gamers[2].n() : 0);
+            case "first_kills" -> String.valueOf(this.gamers.length > 0 ? this.gamers[0].getKills() : 0);
+            case "second_kills" -> String.valueOf(this.gamers.length > 1 ? this.gamers[1].getKills() : 0);
+            case "third_kills" -> String.valueOf(this.gamers.length > 2 ? this.gamers[2].getKills() : 0);
             default -> null;
          };
       });
 
-      for (PropHuntGamer propHuntGamer : this.gamers2) {
+      for (PropHuntGamer propHuntGamer : this.gamerSet) {
          propHuntGamer.sendMessages(this.getMessages().getEndingTop(), context);
-         propHuntGamer.a(this.getMessages().getSidebarPlaying(), propHuntGamer);
-         if (!propHuntGamer.getSpectatorOptions().g()) {
-            if (propHuntTeam == propHuntGamer.getTeam6()) {
+         propHuntGamer.updateSidebar(this.getMessages().getSidebarPlaying(), propHuntGamer);
+         if (!propHuntGamer.getSpectatorOptions().isExternal()) {
+            if (propHuntTeam == propHuntGamer.getTeam()) {
                if (propHuntGamer.getLoses() == 0) {
-                  propHuntGamer.a(1);
+                  propHuntGamer.setWins(1);
                   if (propHuntTeam == this.team) {
-                     propHuntGamer.c(1);
+                     propHuntGamer.setHiderWins(1);
                   } else {
-                     propHuntGamer.d(1);
+                     propHuntGamer.setSeekerWins(1);
                   }
                }
 
-               if (this.v().isEnabled()) {
-                  propHuntGamer.a(this.v().getWinners(), text2 -> text2.replace("%team%", propHuntGamer.getTeam6().a()));
+               if (this.getRewards().isEnabled()) {
+                  propHuntGamer.setRewardCommands(this.getRewards().getWinners(), text2 -> text2.replace("%team%", propHuntGamer.getTeam().getName()));
                }
-            } else if (this.v().isEnabled()) {
-               propHuntGamer.a(this.v().getLosers(), text3 -> text3.replace("%team%", propHuntGamer.getTeam6().a()));
+            } else if (this.getRewards().isEnabled()) {
+               propHuntGamer.setRewardCommands(this.getRewards().getLosers(), text3 -> text3.replace("%team%", propHuntGamer.getTeam().getName()));
             }
          }
       }

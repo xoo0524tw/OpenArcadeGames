@@ -13,18 +13,18 @@ public enum BombLobbersTeamColor {
 
    private final ChatColor chatColor;
    private final Color color;
-   private static final BombLobbersTeamColor[] e = {RED, BLUE};
+   private static final BombLobbersTeamColor[] VALUES = {RED, BLUE};
 
    BombLobbersTeamColor(ChatColor chatColor2, Color color2) {
       this.chatColor = chatColor2;
       this.color = color2;
    }
 
-   public String a(BombLobbersMessages bombLobbersMessages) {
+   public String getDisplayName(BombLobbersMessages bombLobbersMessages) {
       return this == RED ? bombLobbersMessages.getTeamRed() : bombLobbersMessages.getTeamBlue();
    }
 
-   public BombLobbersTeamSettings a(BombLobbersMap bombLobbersMap) {
+   public BombLobbersTeamSettings getTeamSettings(BombLobbersMap bombLobbersMap) {
       return this == RED ? bombLobbersMap.getRedTeam() : bombLobbersMap.getBlueTeam();
    }
 

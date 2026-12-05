@@ -174,8 +174,8 @@ public class PartyGamesMap extends BaseGameMap {
       this.partyGamesVolcano = partyGamesVolcano2;
    }
 
-   public void a(PartyRoundType partyRoundType) {
-      switch (PartyGamesRoundSwitchTable.a[partyRoundType.ordinal()]) {
+   public void clearRoundMap(PartyRoundType partyRoundType) {
+      switch (PartyGamesRoundSwitchTable.ROUND_ORDINAL_MAP[partyRoundType.ordinal()]) {
          case 1:
             this.partyGamesAnimalSlaughter = null;
             break;

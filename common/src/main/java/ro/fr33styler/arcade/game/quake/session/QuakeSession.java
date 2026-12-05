@@ -22,11 +22,11 @@ public class QuakeSession extends BaseSession {
 
    @Override
    public void addPlayer(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          QuakeGamer quakeGamer = new QuakeGamer(this.game, defaultUser);
-         this.game.getGamers().a(quakeGamer);
-         quakeGamer.a(this.game.getMessages().getStart());
-         quakeGamer.a(this.game.getMap().getLobby());
+         this.game.getGamers().add(quakeGamer);
+         quakeGamer.sendMessages(this.game.getMessages().getStart());
+         quakeGamer.teleport(this.game.getMap().getLobby());
          return quakeGamer;
       });
    }
@@ -40,7 +40,7 @@ public class QuakeSession extends BaseSession {
    public Result canSpectate(User user) {
       if (user.getGamer() instanceof QuakeGamer var2) {
          QuakeGame quakeGame = var2.getGame();
-         if (quakeGame.getPhase() != quakeGame.getPhaseLifecycle().getEnding() || !var2.g()) {
+         if (quakeGame.getPhase() != quakeGame.getPhaseLifecycle().getEnding() || !var2.isActiveSpectator()) {
             return new Result(false, quakeGame.getMessages().getJoinAlreadyInGame());
          }
       }
@@ -50,12 +50,12 @@ public class QuakeSession extends BaseSession {
 
    @Override
    public void addSpectator(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          QuakeGamer quakeGamer = new QuakeGamer(this.game, defaultUser);
-         this.game.getGamers().a(quakeGamer);
-         quakeGamer.a(this.game.getMap().getSpectator());
-         quakeGamer.b(true);
-         quakeGamer.getSpectatorOptions().e(true);
+         this.game.getGamers().add(quakeGamer);
+         quakeGamer.teleport(this.game.getMap().getSpectator());
+         quakeGamer.setSpectator(true);
+         quakeGamer.getSpectatorOptions().setExternal(true);
          this.game.getSpectatorTeam().addEntry(quakeGamer.getName());
          return quakeGamer;
       });

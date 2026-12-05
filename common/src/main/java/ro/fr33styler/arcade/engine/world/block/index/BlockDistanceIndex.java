@@ -11,43 +11,43 @@ import org.bukkit.block.Block;
 
 public class BlockDistanceIndex {
    private final Location location;
-   private final NavigableMap<Integer, Set<Block>> b = new TreeMap<>();
+   private final NavigableMap<Integer, Set<Block>> blocksByDistance = new TreeMap<>();
 
    public BlockDistanceIndex(Location location2) {
       this.location = location2;
    }
 
-   public void a() {
-      this.b.clear();
+   public void clear() {
+      this.blocksByDistance.clear();
    }
 
-   public int b() {
-      return this.b.size();
+   public int size() {
+      return this.blocksByDistance.size();
    }
 
-   private int d(Block block) {
+   private int distanceSquaredXZ(Block block) {
       int index = block.getX() - this.location.getBlockX();
       int index2 = block.getZ() - this.location.getBlockZ();
       return index * index + index2 * index2;
    }
 
-   public void a(Block block) {
-      this.b.computeIfAbsent(this.d(block), integer -> new LinkedHashSet<>()).add(block);
+   public void add(Block block) {
+      this.blocksByDistance.computeIfAbsent(this.distanceSquaredXZ(block), integer -> new LinkedHashSet<>()).add(block);
    }
 
-   public void b(Block block) {
-      Integer integer = this.d(block);
-      Set set = this.b.get(integer);
+   public void remove(Block block) {
+      Integer integer = this.distanceSquaredXZ(block);
+      Set set = this.blocksByDistance.get(integer);
       if (set != null && set.remove(block) && set.isEmpty()) {
-         this.b.remove(integer);
+         this.blocksByDistance.remove(integer);
       }
    }
 
-   public boolean c(Block block) {
-      return !this.b.isEmpty() && this.b.lastKey() < this.d(block);
+   public boolean isBeyondFarthest(Block block) {
+      return !this.blocksByDistance.isEmpty() && this.blocksByDistance.lastKey() < this.distanceSquaredXZ(block);
    }
 
-   public Collection<Block> c() {
-      return this.b.isEmpty() ? List.of() : this.b.pollLastEntry().getValue();
+   public Collection<Block> pollFarthest() {
+      return this.blocksByDistance.isEmpty() ? List.of() : this.blocksByDistance.pollLastEntry().getValue();
    }
 }

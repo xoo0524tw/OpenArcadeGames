@@ -5,5 +5,5 @@ public enum PropHuntInspection {
    SUSPICIOUS,
    NONE;
 
-   private static final PropHuntInspection[] d = {CHECKED, SUSPICIOUS, NONE};
+   private static final PropHuntInspection[] VALUES = {CHECKED, SUSPICIOUS, NONE};
 }

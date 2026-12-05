@@ -11,15 +11,15 @@ import ro.fr33styler.arcade.api.engine.game.phase.Phase;
 
 public class PropHuntLifecycle implements Lifecycle {
    private final Phase phase;
-   private final Phase phase2;
-   private final Phase phase3;
-   private final Phase phase4;
+   private final Phase playingPhase;
+   private final Phase endingPhase;
+   private final Phase resettingPhase;
 
    public PropHuntLifecycle(PropHuntGame propHuntGame) {
       this.phase = new WaitingPhase(propHuntGame);
-      this.phase2 = new PropHuntPlayingPhase(propHuntGame);
-      this.phase3 = new EndingPhase(propHuntGame);
-      this.phase4 = new ResettingPhase(propHuntGame);
+      this.playingPhase = new PropHuntPlayingPhase(propHuntGame);
+      this.endingPhase = new EndingPhase(propHuntGame);
+      this.resettingPhase = new ResettingPhase(propHuntGame);
    }
 
    public Phase getWaiting() {
@@ -27,14 +27,14 @@ public class PropHuntLifecycle implements Lifecycle {
    }
 
    public Phase getPlaying() {
-      return this.phase2;
+      return this.playingPhase;
    }
 
    public Phase getEnding() {
-      return this.phase3;
+      return this.endingPhase;
    }
 
    public Phase getResetting() {
-      return this.phase4;
+      return this.resettingPhase;
    }
 }

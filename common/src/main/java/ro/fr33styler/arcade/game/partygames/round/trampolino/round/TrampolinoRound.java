@@ -18,101 +18,101 @@ import ro.fr33styler.arcade.platform.compat.ArcadeColor;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class TrampolinoRound extends PartyRound {
-   private int d;
+   private int remainingSeconds;
    private final Map<Block, Entity> map = new HashMap<>();
 
    public TrampolinoRound(PartyGamesGame partyGamesGame) {
       super(partyGamesGame);
    }
 
-   public Map<Block, Entity> getMap29() {
+   public Map<Block, Entity> getMarkers() {
       return this.map;
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getTrampolinoName();
    }
 
-   public TrampolinoMap b() {
+   public TrampolinoMap getRoundMap() {
       return this.game.getMap().getPartyGamesTrampolino();
    }
 
    @Override
-   public PartyRoundGamer c() {
+   public PartyRoundGamer createRoundGamer() {
       return new PartyRoundGamer();
    }
 
    @Override
-   public void f() {
-      this.d = this.game.getSettings().getTrampolinoPlayTime();
+   public void prepareRound() {
+      this.remainingSeconds = this.game.getSettings().getTrampolinoPlayTime();
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            partyGamesGamer.a(this.b().getSpectator());
+         if (partyGamesGamer.isSpectator()) {
+            partyGamesGamer.teleport(this.getRoundMap().getSpectator());
          } else {
-            partyGamesGamer.a(this.b().getSpawn());
+            partyGamesGamer.teleport(this.getRoundMap().getSpawn());
          }
 
-         partyGamesGamer.setGamer(this.c());
+         partyGamesGamer.setGamer(this.createRoundGamer());
          partyGamesGamer.sendMessages(this.game.getMessages().getTrampolinoStart(), this.game);
       }
 
-      super.f();
+      super.prepareRound();
    }
 
    @Override
-   public void g() {
-      super.g();
-      this.a("BOOSTER");
+   public void startRound() {
+      super.startRound();
+      this.spawnMarker("BOOSTER");
 
       for (int index = 0; index < 7; index++) {
-         this.a("§a+1");
+         this.spawnMarker("§a+1");
       }
 
       for (int index2 = 0; index2 < 5; index2++) {
-         this.a("§a+3");
+         this.spawnMarker("§a+3");
       }
 
       for (int index3 = 0; index3 < 4; index3++) {
-         this.a("§c+10");
+         this.spawnMarker("§c+10");
       }
 
       this.game.getBossBar().setVisible(true);
    }
 
    @Override
-   public void h() {
-      super.h();
+   public void finishRound() {
+      super.finishRound();
       this.map.values().forEach(marker -> VersionAdapters.get().removeTrampolinoMarker(marker));
       this.map.clear();
       this.game.getBossBar().setVisible(false);
    }
 
    @Override
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         this.j();
+         this.sortStandings();
          VersionAdapters.get().tickTrampolinoMarkers(this.map.values());
 
-         if (this.d <= 0) {
-            this.h();
+         if (this.remainingSeconds <= 0) {
+            this.finishRound();
             return;
          }
 
-         this.d--;
-         this.game.getBossBar().setTitle(this.game.getMessages().getBossBarTimeLeft().a(this));
+         this.remainingSeconds--;
+         this.game.getBossBar().setTitle(this.game.getMessages().getBossBarTimeLeft().render(this));
       }
 
-      super.a(longVal);
+      super.onTick(longVal);
    }
 
-   public void a(String text) {
+   public void spawnMarker(String text) {
       ArcadeColor colorOrNull = null;
-      Location location = this.b().getSpawn();
-      int index = Randoms.a().nextInt(-15, 15);
-      int index2 = Randoms.a().nextInt(-15, 15);
-      Location location2 = Locations.a(location).add(index, 6.0, index2);
+      Location location = this.getRoundMap().getSpawn();
+      int index = Randoms.current().nextInt(-15, 15);
+      int index2 = Randoms.current().nextInt(-15, 15);
+      Location location2 = Locations.copy(location).add(index, 6.0, index2);
       if ("§a+1".equals(text)) {
          location2.add(0.0, -3.0, 0.0);
          colorOrNull = ArcadeColor.LIME;
@@ -136,7 +136,7 @@ public class TrampolinoRound extends PartyRound {
    @Override
    public String getVariable(String text) {
       if (text.equals("countdown")) {
-         return this.game.isRoundEnding() ? String.valueOf(this.d) : null;
+         return this.game.isRoundEnding() ? String.valueOf(this.remainingSeconds) : null;
       } else {
          return super.getVariable(text);
       }

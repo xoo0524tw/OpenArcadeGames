@@ -17,53 +17,53 @@ import org.bukkit.World;
 
 public class SlimeWorldProvider implements WorldProvider {
    private final SlimeTemplateLoader slimeTemplateLoader;
-   private final AbstractGameManager b;
-   private final SlimePlugin c;
+   private final AbstractGameManager manager;
+   private final SlimePlugin slimePlugin;
 
    public SlimeWorldProvider(AbstractGameManager abstractGameManager) {
-      this.b = abstractGameManager;
+      this.manager = abstractGameManager;
       this.slimeTemplateLoader = new SlimeTemplateLoader(abstractGameManager);
-      this.c = (SlimePlugin)Bukkit.getPluginManager().getPlugin("SlimeWorldManager");
+      this.slimePlugin = (SlimePlugin)Bukkit.getPluginManager().getPlugin("SlimeWorldManager");
    }
 
-   public <M extends BaseGameMap> World a(GameTemplate<M> gameTemplate, String text) {
-      if (gameTemplate.c() == null) {
+   public <M extends BaseGameMap> World createWorld(GameTemplate<M> gameTemplate, String text) {
+      if (gameTemplate.getWorldData() == null) {
          return null;
       }
 
       try {
-         SlimeWorld slimeWorld = this.c.loadWorld(this.slimeTemplateLoader, gameTemplate.a(), true, new SlimePropertyMap());
-         this.c.generateWorld(slimeWorld.clone(text));
+         SlimeWorld slimeWorld = this.slimePlugin.loadWorld(this.slimeTemplateLoader, gameTemplate.getId(), true, new SlimePropertyMap());
+         this.slimePlugin.generateWorld(slimeWorld.clone(text));
          return Bukkit.getWorld(text);
       } catch (Exception ex) {
-         this.b.getLogger().sendWarn("Failed assigning template: " + gameTemplate.a());
+         this.manager.getLogger().sendWarn("Failed assigning template: " + gameTemplate.getId());
          return null;
       }
    }
 
-   public void a(GameTemplate<?> gameTemplate) {
+   public void saveTemplate(GameTemplate<?> gameTemplate) {
       World world = gameTemplate.getMap().getLobby().getWorld();
       if (world != null) {
          CompletableFuture.runAsync(() -> {
-            File file = new File(this.b.getEngine().getDataFolder(), "temp");
+            File file = new File(this.manager.getEngine().getDataFolder(), "temp");
             file.mkdirs();
 
             try {
                File file2 = new File(Bukkit.getWorldContainer(), world.getName());
                File file3 = new File(file2, "region");
                if (file3.exists() && file3.isDirectory()) {
-                  Files.a(file3, new File(file, "region"));
+                  Files.copyDirectory(file3, new File(file, "region"));
                } else {
                   Path path = Path.of("dimensions", "minecraft", "overworld", "region");
-                  Files.a(new File(file2, path.toString()), new File(file, "region"));
+                  Files.copyDirectory(new File(file2, path.toString()), new File(file, "region"));
                }
 
-               this.c.importWorld(file, gameTemplate.a(), this.slimeTemplateLoader);
+               this.slimePlugin.importWorld(file, gameTemplate.getId(), this.slimeTemplateLoader);
             } catch (Exception ex) {
-               this.b.getSessions().f(gameTemplate.a());
-               this.b.getLogger().sendWarn("Failed saving the template: " + ex.getMessage(), ex);
+               this.manager.getSessions().unregisterTemplate(gameTemplate.getId());
+               this.manager.getLogger().sendWarn("Failed saving the template: " + ex.getMessage(), ex);
             } finally {
-               Files.a(file);
+               Files.deleteDirectory(file);
             }
          });
       }

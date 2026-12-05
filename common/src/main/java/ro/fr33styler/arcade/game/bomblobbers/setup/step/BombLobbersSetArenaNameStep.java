@@ -10,12 +10,12 @@ public class BombLobbersSetArenaNameStep implements ChatSetupStep {
       this.bombLobbersSetup = bombLobbersSetup2;
    }
 
-   public void c() {
+   public void sendInstructions() {
       this.bombLobbersSetup.getUser().sendMessage("§e  Type the arena name in chat.");
    }
 
-   public void a(String text) {
-      this.bombLobbersSetup.getMap16().setName(text);
-      this.bombLobbersSetup.a(new BombLobbersSetLobbySpawnStep(this.bombLobbersSetup));
+   public void onChatInput(String text) {
+      this.bombLobbersSetup.getMap().setName(text);
+      this.bombLobbersSetup.advanceStep(new BombLobbersSetLobbySpawnStep(this.bombLobbersSetup));
    }
 }

@@ -13,10 +13,10 @@ public class NetworkSnapshot {
       return this.map;
    }
 
-   public void a(DefaultGameManagerRegistry defaultGameManagerRegistry) {
+   public void captureFrom(DefaultGameManagerRegistry defaultGameManagerRegistry) {
       for (AbstractGameManager abstractGameManager : defaultGameManagerRegistry) {
          ManagerSnapshot managerSnapshot = new ManagerSnapshot();
-         managerSnapshot.a(abstractGameManager.getSessions());
+         managerSnapshot.captureFrom(abstractGameManager.getSessions());
          this.map.put(abstractGameManager.getId(), managerSnapshot);
       }
    }

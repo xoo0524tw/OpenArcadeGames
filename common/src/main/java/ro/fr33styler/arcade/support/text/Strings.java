@@ -14,8 +14,8 @@ import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 
 public final class Strings {
-   public static final String a = "▬".repeat(70);
-   private static final NavigableMap<Integer, String> b = new TreeMap<>(
+   public static final String SEPARATOR_LINE = "▬".repeat(70);
+   private static final NavigableMap<Integer, String> ROMAN_NUMERALS = new TreeMap<>(
       Map.ofEntries(
          Map.entry(1000, "M"),
          Map.entry(900, "CM"),
@@ -33,42 +33,42 @@ public final class Strings {
       )
    );
 
-   public static String a(String text) {
-      return text.isEmpty() ? text : d(ChatColor.translateAlternateColorCodes('&', text));
+   public static String colorize(String text) {
+      return text.isEmpty() ? text : translateHexColors(ChatColor.translateAlternateColorCodes('&', text));
    }
 
-   public static List<String> a(String... texts) {
+   public static List<String> colorizeLines(String... texts) {
       ArrayList list = new ArrayList(texts.length);
 
       for (String text : texts) {
-         list.add(a(text));
+         list.add(colorize(text));
       }
 
       return list;
    }
 
-   public static String b(String text) {
+   public static String decodeBase64(String text) {
       return new String(Base64.getDecoder().decode(text.getBytes()));
    }
 
-   public static boolean a(String text, String text2, boolean flag) {
+   public static boolean startsWith(String text, String text2, boolean flag) {
       return text.regionMatches(flag, 0, text2, 0, text2.length());
    }
 
-   public static String a(int index, int index2) {
+   public static String formatProgressColor(int index, int index2) {
       String text = String.valueOf(index);
       char[] chs = new char[text.length() + 2];
       chs[0] = 167;
-      chs[1] = a((double)index / index2);
+      chs[1] = getRatioColorCode((double)index / index2);
       text.getChars(0, text.length(), chs, 2);
       return new String(chs);
    }
 
-   public static char a(double doubleVal) {
+   public static char getRatioColorCode(double doubleVal) {
       return (char)(doubleVal > 0.66 ? 'a' : (doubleVal > 0.33 ? 'e' : 'c'));
    }
 
-   public static String b(int index, int index2) {
+   public static String groupDigits(int index, int index2) {
       String text = Integer.toString(index);
       int index3 = index < 0 ? 1 : 0;
       int index4 = (text.length() - index3 - 1) / index2;
@@ -84,7 +84,7 @@ public final class Strings {
       return new String(chs);
    }
 
-   public static String a(double doubleVal, int index) {
+   public static String formatFixedDecimal(double doubleVal, int index) {
       Validate.isTrue(index > 0, "The precision must be 1 or higher!");
       int index2 = (int)doubleVal;
       int index3 = IntMath.pow(10, index);
@@ -92,11 +92,11 @@ public final class Strings {
       return index2 + "." + index4;
    }
 
-   public static String a(char ch, int index, double doubleVal) {
-      return a(ch, 'a', 'c', index, doubleVal);
+   public static String formatProgressBar(char ch, int index, double doubleVal) {
+      return formatProgressBar(ch, 'a', 'c', index, doubleVal);
    }
 
-   public static String a(char ch, char ch2, char ch3, int index, double doubleVal) {
+   public static String formatProgressBar(char ch, char ch2, char ch3, int index, double doubleVal) {
       Validate.isTrue(index > 1, "The barLength must be 2 or higher!");
       Validate.isTrue(doubleVal >= 0.0 && doubleVal <= 1.0, "The percentage must be between 0.0 and 1.0");
       char[] chs = new char[index + 4];
@@ -109,22 +109,22 @@ public final class Strings {
       return new String(chs);
    }
 
-   public static String a(int index) {
+   public static String formatDuration(int index) {
       int index2 = index / 3600;
       int index3 = index % 3600 / 60;
       index %= 60;
       char[] chs = new char[]{'0', '0', ':', '0', '0', ':', '0', '0'};
-      a(chs, 3, index3);
-      a(chs, 6, index);
+      writeTwoDigits(chs, 3, index3);
+      writeTwoDigits(chs, 6, index);
       if (index2 > 0) {
-         a(chs, 0, index2 % 24);
+         writeTwoDigits(chs, 0, index2 % 24);
          return new String(chs, 0, 8);
       } else {
          return new String(chs, 3, 5);
       }
    }
 
-   private static void a(char[] chs, int index, int index2) {
+   private static void writeTwoDigits(char[] chs, int index, int index2) {
       if (index2 > 9) {
          chs[index] = Character.forDigit(index2 / 10, 10);
       }
@@ -132,7 +132,7 @@ public final class Strings {
       chs[index + 1] = Character.forDigit(index2 % 10, 10);
    }
 
-   public static String c(String text) {
+   public static String stripHexColors(String text) {
       if (text.isEmpty()) {
          return text;
       }
@@ -167,7 +167,7 @@ public final class Strings {
       return stringBuilder.toString();
    }
 
-   public static String d(String text) {
+   public static String translateHexColors(String text) {
       if (text.isEmpty()) {
          return text;
       }
@@ -211,11 +211,11 @@ public final class Strings {
       return stringBuilder.toString();
    }
 
-   public static <S> String a(CharSequence charSequence, Iterable<S> iterable, Function<S, CharSequence> function) {
-      return a(charSequence, charSequence, iterable, function);
+   public static <S> String join(CharSequence charSequence, Iterable<S> iterable, Function<S, CharSequence> function) {
+      return join(charSequence, charSequence, iterable, function);
    }
 
-   public static <S> String a(CharSequence charSequence, CharSequence charSequence2, Iterable<S> iterable, Function<S, CharSequence> function) {
+   public static <S> String join(CharSequence charSequence, CharSequence charSequence2, Iterable<S> iterable, Function<S, CharSequence> function) {
       StringBuilder stringBuilder = new StringBuilder();
       Iterator<S> iterator = iterable.iterator();
 

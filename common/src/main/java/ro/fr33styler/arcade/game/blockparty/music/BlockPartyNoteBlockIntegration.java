@@ -14,17 +14,17 @@ public class BlockPartyNoteBlockIntegration extends PluginIntegration {
    }
 
    @Override
-   public boolean a() {
+   public boolean canEnable() {
       return Bukkit.getPluginManager().getPlugin("NoteBlockAPI") != null;
    }
 
    @Override
-   public void b() {
+   public void onEnable() {
       this.manager.setBlockPartySong(new BlockPartySong(new File(this.manager.getDataFolder(), "songs")));
    }
 
    @Override
-   public void c() {
+   public void onDisable() {
       this.manager.setBlockPartySong((ro.fr33styler.arcade.game.blockparty.music.BlockPartySong)null);
    }
 }

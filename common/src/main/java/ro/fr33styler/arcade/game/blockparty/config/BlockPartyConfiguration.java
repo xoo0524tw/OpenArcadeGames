@@ -9,7 +9,7 @@ public class BlockPartyConfiguration {
    private final BlockPartyRewards rewards = new BlockPartyRewards();
    private final BlockPartySettings settings = new BlockPartySettings();
 
-   public void a(ConfigManager configManager, File file) {
+   public void load(ConfigManager configManager, File file) {
       configManager.tryLoad(this.rewards, new File(file, "reward.yml"));
       configManager.tryLoad(this.settings, new File(file, "settings.yml"));
    }

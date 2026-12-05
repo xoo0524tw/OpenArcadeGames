@@ -16,25 +16,25 @@ public abstract class ListGamesCommand implements CommandExecutor {
       this.manager = manager2;
    }
 
-   protected void a(CommandSender sender, String text, int index) {
+   protected void sendList(CommandSender sender, String text, int index) {
       int index2 = (index - 1) * 8;
-      if (index >= 1 && index2 <= this.manager.getSessions().f().size()) {
+      if (index >= 1 && index2 <= this.manager.getSessions().getSessions().size()) {
          sender.sendMessage("§8[§3" + this.manager.getName() + "§8] §7- §dList");
-         ArrayList list = this.a();
+         ArrayList list = this.getSortedSessions();
          int index3 = Math.min(index2 + 8, list.size());
 
          for (int index4 = index2; index4 < index3; index4++) {
-            sender.sendMessage(this.a((Entry<String, Session>)list.get(index4)));
+            sender.sendMessage(this.formatSessionEntry((Entry<String, Session>)list.get(index4)));
          }
 
-         this.a(sender, index, text);
+         this.sendPageFooter(sender, index, text);
       } else {
          sender.sendMessage("§cThe page doesn't exists!");
       }
    }
 
-   private ArrayList<Entry<String, Session>> a() {
-      ArrayList<Entry<String, Session>> list = new ArrayList<>(this.manager.getSessions().f().entrySet());
+   private ArrayList<Entry<String, Session>> getSortedSessions() {
+      ArrayList<Entry<String, Session>> list = new ArrayList<>(this.manager.getSessions().getSessions().entrySet());
       list.sort((entry, entry2) -> {
          int index = ((Session)entry.getValue()).getStatus().players();
          int index2 = ((Session)entry2.getValue()).getStatus().players();
@@ -44,15 +44,15 @@ public abstract class ListGamesCommand implements CommandExecutor {
       return list;
    }
 
-   private String a(Entry<String, Session> entry) {
+   private String formatSessionEntry(Entry<String, Session> entry) {
       Status status = ((Session)entry.getValue()).getStatus();
       return status.players() > 0
          ? " - §c" + (String)entry.getKey() + " §8(§d" + status.players() + "§8)§f: §b" + String.join("§7, §b", status.playersNames())
          : " - §c" + (String)entry.getKey() + " §8(§d" + status.players() + "§8)§f: §bNone";
    }
 
-   private void a(CommandSender sender, int index, String text) {
-      int index2 = Math.max(1, (this.manager.getSessions().f().size() + 8 - 1) / 8);
+   private void sendPageFooter(CommandSender sender, int index, String text) {
+      int index2 = Math.max(1, (this.manager.getSessions().getSessions().size() + 8 - 1) / 8);
       if (index2 > 1) {
          sender.sendMessage("§3Page " + index + " out of " + index2 + ". Use §7/§c" + text + " list §8<§bpage§8>§3 to change pages!");
       }

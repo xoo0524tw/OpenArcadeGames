@@ -1,9 +1,9 @@
 package ro.fr33styler.arcade.engine.setup;
 
 public interface SetupStep {
-   void c();
+   void sendInstructions();
 
-   default boolean d() {
+   default boolean usesSelectionTool() {
       return false;
    }
 }

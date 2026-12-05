@@ -5,18 +5,18 @@ import ro.fr33styler.arcade.support.text.Strings;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class VariableText implements Text {
-   private final String a;
+   private final String text;
 
    public VariableText(String text) {
-      this.a = Strings.a(text);
+      this.text = Strings.colorize(text);
    }
 
    @Override
    public String toString() {
-      return Strings.c(this.a).replace('§', '&');
+      return Strings.stripHexColors(this.text).replace('§', '&');
    }
 
-   public String a(Context context) {
-      return this.a;
+   public String render(Context context) {
+      return this.text;
    }
 }

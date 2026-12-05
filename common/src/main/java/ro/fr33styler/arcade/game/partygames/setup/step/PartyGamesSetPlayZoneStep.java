@@ -17,29 +17,29 @@ public class PartyGamesSetPlayZoneStep implements ClickSetupStep {
         this.partyRoundSetup = partyRoundSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.partyRoundSetup.getUser();
         defaultUser.sendMessage("§e  Make a selection using the selection tool, then");
         defaultUser.sendMessage("§e  click the lime dye to set the play zone. If you");
         defaultUser.sendMessage("§e  can't click a block, your feet will be used.");
     }
 
-    public boolean d() {
+    public boolean usesSelectionTool() {
         return true;
     }
 
-    public void a() {
+    public void configureHotbar() {
         DefaultUser defaultUser = this.partyRoundSetup.getUser();
-        this.partyRoundSetup.getHotbar().a(0, () -> {
+        this.partyRoundSetup.getHotbar().setSlot(0, () -> {
         }, new ItemBuilder(Material.DIAMOND_SWORD).setDisplayName("§a§lSelection Tool").build());
-        this.partyRoundSetup.getHotbar().a(1, () -> {
-            Block block = defaultUser.k();
-            Block block2 = defaultUser.l();
+        this.partyRoundSetup.getHotbar().setSlot(1, () -> {
+            Block block = defaultUser.getSelectionPos1();
+            Block block2 = defaultUser.getSelectionPos2();
             if (block != null && block2 != null && block.getWorld() == block2.getWorld()) {
-                defaultUser.a((org.bukkit.block.Block) null);
-                defaultUser.b((org.bukkit.block.Block) null);
-                this.partyRoundSetup.i().setPlayZone(new Cuboid(block, block2));
-                this.partyRoundSetup.a(new PartyGamesSetSpectatorSpawnStep(this.partyRoundSetup));
+                defaultUser.setSelectionPos1((org.bukkit.block.Block) null);
+                defaultUser.setSelectionPos2((org.bukkit.block.Block) null);
+                this.partyRoundSetup.getRoundMap().setPlayZone(new Cuboid(block, block2));
+                this.partyRoundSetup.advanceStep(new PartyGamesSetSpectatorSpawnStep(this.partyRoundSetup));
             } else {
                 defaultUser.sendMessage("§cMust make a selection!");
             }

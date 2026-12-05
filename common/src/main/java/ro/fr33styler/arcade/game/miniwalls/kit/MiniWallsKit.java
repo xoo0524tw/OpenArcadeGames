@@ -9,22 +9,22 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
 public interface MiniWallsKit {
-   String a();
+   String getId();
 
-   int b();
+   int getMaxArrows();
 
-   int c();
+   int getArrowRegenSeconds();
 
-   int d();
+   int getKillHealAmount();
 
-   String a(MiniWallsMessages var1);
+   String getDisplayName(MiniWallsMessages var1);
 
-   void a(MiniWallsGamer var1, boolean var2);
+   void equip(MiniWallsGamer var1, boolean var2);
 
-   ItemBuilder b(MiniWallsMessages var1);
+   ItemBuilder createMenuItemBuilder(MiniWallsMessages var1);
 
-   default ItemStack a(MiniWallsMessages miniWallsMessages, MiniWallsKit miniWallsKit) {
-      ItemBuilder itemBuilder = this.b(miniWallsMessages);
+   default ItemStack createMenuItem(MiniWallsMessages miniWallsMessages, MiniWallsKit miniWallsKit) {
+      ItemBuilder itemBuilder = this.createMenuItemBuilder(miniWallsMessages);
       if (this == miniWallsKit) {
          itemBuilder.addEnchant(Enchantment.ARROW_INFINITE, 1).addFlags(new ItemFlag[]{ItemFlag.HIDE_ENCHANTS});
       }

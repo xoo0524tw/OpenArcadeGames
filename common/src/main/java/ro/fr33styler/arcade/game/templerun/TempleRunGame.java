@@ -27,19 +27,19 @@ import ro.fr33styler.arcade.api.engine.game.phase.Lifecycle;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class TempleRunGame extends AbstractGame implements GameEventHandler {
-   private int c;
+   private int timeLeft;
    private TempleRunGamer[] gamers;
    private final ScoreboardTeam scoreboardTeam;
-   private final ScoreboardTeam scoreboardTeam2;
-   private final TempleRunMap g;
+   private final ScoreboardTeam finishedTeam;
+   private final TempleRunMap map;
    private final TempleRunManager manager;
    private final Lifecycle lifecycle = new TempleRunLifecycle(this);
-   private final DefaultGamerSet<TempleRunGamer> gamers2 = new DefaultGamerSet();
+   private final DefaultGamerSet<TempleRunGamer> gamerSet = new DefaultGamerSet();
    private final Set<GameAction> set = EnumSet.allOf(GameAction.class);
-   private final Map<UUID, Item> l = new HashMap<>();
+   private final Map<UUID, Item> spawnedItems = new HashMap<>();
 
    public TempleRunGame(TempleRunManager manager2, TempleRunMap templeRunMap) {
-      this.g = templeRunMap;
+      this.map = templeRunMap;
       this.manager = manager2;
       this.setPhase(this.lifecycle.getWaiting());
       this.scoreboardTeam = this.getScoreboard().createTeam("Playing");
@@ -47,44 +47,44 @@ public class TempleRunGame extends AbstractGame implements GameEventHandler {
       if (!ro.fr33styler.arcade.platform.compat.VersionAdapters.get().isLatestVariant()) {
          this.scoreboardTeam.setPrefix(ChatColor.RED.toString());
       }
-      this.scoreboardTeam2 = this.getScoreboard().createTeam("Finished");
-      this.scoreboardTeam2.setColor(ChatColor.GREEN);
+      this.finishedTeam = this.getScoreboard().createTeam("Finished");
+      this.finishedTeam.setColor(ChatColor.GREEN);
       if (!ro.fr33styler.arcade.platform.compat.VersionAdapters.get().isLatestVariant()) {
-         this.scoreboardTeam2.setPrefix(ChatColor.GREEN.toString());
+         this.finishedTeam.setPrefix(ChatColor.GREEN.toString());
       }
    }
 
    public TempleRunMap getMap() {
-      return this.g;
+      return this.map;
    }
 
    public Lifecycle getPhaseLifecycle() {
       return this.lifecycle;
    }
 
-   public ScoreboardTeam getScoreboardTeam5() {
+   public ScoreboardTeam getPlayingTeam() {
       return this.scoreboardTeam;
    }
 
-   public ScoreboardTeam getScoreboardTeam2() {
-      return this.scoreboardTeam2;
+   public ScoreboardTeam getFinishedTeam() {
+      return this.finishedTeam;
    }
 
    public TempleRunMessages getMessages() {
       return this.manager.getMessages();
    }
 
-   private TempleRunConfiguration B() {
-      TempleRunConfiguration templeRunConfiguration = (TempleRunConfiguration)this.getManager().G().get(this.getMap().getId());
-      return templeRunConfiguration == null ? this.getManager().getConfiguration7() : templeRunConfiguration;
+   private TempleRunConfiguration getActiveConfiguration() {
+      TempleRunConfiguration templeRunConfiguration = (TempleRunConfiguration)this.getManager().getPerGameConfigurations().get(this.getMap().getId());
+      return templeRunConfiguration == null ? this.getManager().getConfiguration() : templeRunConfiguration;
    }
 
    public TempleRunSettings getSettings() {
-      return this.B().getSettings();
+      return this.getActiveConfiguration().getSettings();
    }
 
-   public TempleRunRewards t() {
-      return this.B().getRewards();
+   public TempleRunRewards getRewards() {
+      return this.getActiveConfiguration().getRewards();
    }
 
    public TempleRunManager getManager() {
@@ -95,7 +95,7 @@ public class TempleRunGame extends AbstractGame implements GameEventHandler {
       return this.set;
    }
 
-   public TempleRunGamer[] getGamers12() {
+   public TempleRunGamer[] getStandings() {
       return this.gamers;
    }
 
@@ -103,27 +103,27 @@ public class TempleRunGame extends AbstractGame implements GameEventHandler {
       this.gamers = gamers3;
    }
 
-   public Map<UUID, Item> w() {
-      return this.l;
+   public Map<UUID, Item> getSpawnedItems() {
+      return this.spawnedItems;
    }
 
-   public int x() {
-      return this.c;
+   public int getTimeLeft() {
+      return this.timeLeft;
    }
 
-   public void a(int index) {
-      this.c = index;
+   public void setTimeLeft(int index) {
+      this.timeLeft = index;
    }
 
    @Override
    public DefaultGamerSet<TempleRunGamer> getGamers() {
-      return this.gamers2;
+      return this.gamerSet;
    }
 
    @Override
    public String getVariable(String text) {
       if (text.equals("time_left")) {
-         return Strings.a(this.c);
+         return Strings.formatDuration(this.timeLeft);
       }
 
       if (this.gamers != null) {
@@ -132,7 +132,7 @@ public class TempleRunGame extends AbstractGame implements GameEventHandler {
          }
 
          if (this.gamers.length > 0 && text.equals("first_position")) {
-            return this.gamers[0].x();
+            return this.gamers[0].getPositionDisplay();
          }
 
          if (this.gamers.length > 1 && text.equals("second")) {
@@ -140,7 +140,7 @@ public class TempleRunGame extends AbstractGame implements GameEventHandler {
          }
 
          if (this.gamers.length > 1 && text.equals("second_position")) {
-            return this.gamers[1].x();
+            return this.gamers[1].getPositionDisplay();
          }
 
          if (this.gamers.length > 2 && text.equals("third")) {
@@ -148,7 +148,7 @@ public class TempleRunGame extends AbstractGame implements GameEventHandler {
          }
 
          if (this.gamers.length > 2 && text.equals("third_position")) {
-            return this.gamers[2].x();
+            return this.gamers[2].getPositionDisplay();
          }
       }
 
@@ -165,56 +165,56 @@ public class TempleRunGame extends AbstractGame implements GameEventHandler {
       };
    }
 
-   public void y() {
-      if (this.gamers2.a() == 0) {
-         this.A();
+   public void checkEndCondition() {
+      if (this.gamerSet.getAliveCount() == 0) {
+         this.finishGame();
       } else {
          int index = 0;
 
-         for (TempleRunGamer templeRunGamer : this.gamers2) {
-            if (templeRunGamer.s()) {
+         for (TempleRunGamer templeRunGamer : this.gamerSet) {
+            if (templeRunGamer.isFinished()) {
                index++;
             }
          }
 
-         if (this.gamers2.size() > 3 && index == 3) {
-            this.c = 30;
-            this.gamers2.a(this.getMessages().getEndingSoon());
+         if (this.gamerSet.size() > 3 && index == 3) {
+            this.timeLeft = 30;
+            this.gamerSet.broadcast(this.getMessages().getEndingSoon());
          }
       }
    }
 
-   public void z() {
+   public void sortStandings() {
       Arrays.sort(this.gamers, (templeRunGamer, templeRunGamer2) -> {
-         if (templeRunGamer.s() && templeRunGamer2.s()) {
-            return Integer.compare(templeRunGamer.m(), templeRunGamer2.m());
-         } else if (!templeRunGamer.s() && !templeRunGamer2.s()) {
-            return Double.compare(templeRunGamer2.w(), templeRunGamer.w());
+         if (templeRunGamer.isFinished() && templeRunGamer2.isFinished()) {
+            return Integer.compare(templeRunGamer.getRank(), templeRunGamer2.getRank());
+         } else if (!templeRunGamer.isFinished() && !templeRunGamer2.isFinished()) {
+            return Double.compare(templeRunGamer2.getProgressPercent(), templeRunGamer.getProgressPercent());
          } else {
-            return templeRunGamer.s() ? -1 : 1;
+            return templeRunGamer.isFinished() ? -1 : 1;
          }
       });
    }
 
-   public void A() {
-      this.z();
-      Context context = Contexts.a(this.manager, this.gamers);
+   public void finishGame() {
+      this.sortStandings();
+      Context context = Contexts.withPodium(this.manager, this.gamers);
 
-      for (TempleRunGamer templeRunGamer : this.gamers2) {
+      for (TempleRunGamer templeRunGamer : this.gamerSet) {
          templeRunGamer.sendMessages(this.getMessages().getEndingTop(), context);
-         templeRunGamer.a(this.getMessages().getSidebarPlaying(), templeRunGamer);
-         if (!templeRunGamer.getSpectatorOptions().g()) {
+         templeRunGamer.updateSidebar(this.getMessages().getSidebarPlaying(), templeRunGamer);
+         if (!templeRunGamer.getSpectatorOptions().isExternal()) {
             if (this.gamers[0] == templeRunGamer) {
-               templeRunGamer.a(1);
+               templeRunGamer.setWins(1);
                templeRunGamer.sendTitle(this.getMessages().getTitleWon(), "", 0, 80, 0);
-               if (this.t().isEnabled()) {
-                  templeRunGamer.b(this.t().getWinner());
+               if (this.getRewards().isEnabled()) {
+                  templeRunGamer.setRewardCommands(this.getRewards().getWinner());
                }
             } else {
-               templeRunGamer.b(1);
+               templeRunGamer.setLoses(1);
                templeRunGamer.sendTitle(this.getMessages().getTitleLost(), "", 0, 80, 0);
-               if (this.t().isEnabled()) {
-                  templeRunGamer.b(this.t().getLosers());
+               if (this.getRewards().isEnabled()) {
+                  templeRunGamer.setRewardCommands(this.getRewards().getLosers());
                }
             }
          }

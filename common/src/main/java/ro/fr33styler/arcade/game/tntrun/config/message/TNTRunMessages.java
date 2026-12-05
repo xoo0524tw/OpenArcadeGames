@@ -12,25 +12,25 @@ public class TNTRunMessages extends BaseGameMessages {
    @Setting("display-name")
    private String displayName = "TNT Run";
    @Setting("player-died")
-   private Text playerDied = TextParser.a("&7%player% &cdied!");
+   private Text playerDied = TextParser.parse("&7%player% &cdied!");
    @Setting("players-left")
-   private Text playersLeft = TextParser.a("&e%players_alive% players remaining!");
+   private Text playersLeft = TextParser.parse("&e%players_alive% players remaining!");
    @Setting("item-double-jump")
-   private String itemDoubleJump = Strings.a("&a&lDouble Jump");
+   private String itemDoubleJump = Strings.colorize("&a&lDouble Jump");
    @Setting("statistic-wins")
-   private String statisticWins = Strings.a("Wins");
+   private String statisticWins = Strings.colorize("Wins");
    @Setting("statistic-win-streak")
-   private String statisticWinStreak = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.colorize("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.colorize("Current Win Streak");
    @Setting("statistic-loses")
-   private String statisticLoses = Strings.a("Loses");
+   private String statisticLoses = Strings.colorize("Loses");
    @Setting("start")
-   private List<Text> start = TextParser.a(
+   private List<Text> start = TextParser.parseAll(
       new String[]{"&a%line%", "     &lTNT Run", " ", "  &eAvoid the falling blocks and try to", "  &esurvive longer than everyone else!", "&a%line%"}
    );
    @Setting("ending-top")
-   private List<Text> endingTop = TextParser.a(
+   private List<Text> endingTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "    &lTNT Run",
@@ -43,7 +43,7 @@ public class TNTRunMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> sidebarPlaying = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.parseAll(
       new String[]{
          "&7Duration: %duration%s",
          " ",

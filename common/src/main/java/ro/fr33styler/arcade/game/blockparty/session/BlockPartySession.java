@@ -25,17 +25,17 @@ public class BlockPartySession extends BaseSession {
    @Override
    public Result canPlay(UUID uuid, Collection<UUID> collection) {
       return this.game.getFloorPatterns().size() < 5
-         ? new Result(false, ChatColor.RED + "You need at least 5 floors! You must add images of " + this.game.getMap().getFloorZone().d() + "x" + this.game.getMap().getFloorZone().f())
+         ? new Result(false, ChatColor.RED + "You need at least 5 floors! You must add images of " + this.game.getMap().getFloorZone().getSizeX() + "x" + this.game.getMap().getFloorZone().getSizeZ())
          : super.canPlay(uuid, collection);
    }
 
    @Override
    public void addPlayer(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          BlockPartyGamer blockPartyGamer = new BlockPartyGamer(this.game, defaultUser);
-         this.game.getGamers().a(blockPartyGamer);
-         blockPartyGamer.a(this.game.getMessages().getStart());
-         blockPartyGamer.a(this.game.getMap().getLobby());
+         this.game.getGamers().add(blockPartyGamer);
+         blockPartyGamer.sendMessages(this.game.getMessages().getStart());
+         blockPartyGamer.teleport(this.game.getMap().getLobby());
          return blockPartyGamer;
       });
    }
@@ -49,7 +49,7 @@ public class BlockPartySession extends BaseSession {
    public Result canSpectate(User user) {
       if (user.getGamer() instanceof BlockPartyGamer var2) {
          BlockPartyGame blockPartyGame = var2.getGame();
-         if (blockPartyGame.getPhase() != blockPartyGame.getPhaseLifecycle().getEnding() || !var2.g()) {
+         if (blockPartyGame.getPhase() != blockPartyGame.getPhaseLifecycle().getEnding() || !var2.isActiveSpectator()) {
             return new Result(false, blockPartyGame.getMessages().getJoinAlreadyInGame());
          }
       }
@@ -59,18 +59,18 @@ public class BlockPartySession extends BaseSession {
 
    @Override
    public void addSpectator(User user) {
-      BlockPartyGamer blockPartyGamer = this.a(user, defaultUser -> {
+      BlockPartyGamer blockPartyGamer = this.joinGamer(user, defaultUser -> {
          BlockPartyGamer blockPartyGamer2 = new BlockPartyGamer(this.game, defaultUser);
-         this.game.getGamers().a(blockPartyGamer2);
-         blockPartyGamer2.a(this.game.getMap().getSpectator());
-         blockPartyGamer2.b(true);
-         blockPartyGamer2.getSpectatorOptions().e(true);
+         this.game.getGamers().add(blockPartyGamer2);
+         blockPartyGamer2.teleport(this.game.getMap().getSpectator());
+         blockPartyGamer2.setSpectator(true);
+         blockPartyGamer2.getSpectatorOptions().setExternal(true);
          this.game.getSpectatorTeam().addEntry(blockPartyGamer2.getName());
          this.game.getBossBar().addPlayer(blockPartyGamer2.toPlayer());
          return blockPartyGamer2;
       });
-      if (blockPartyGamer != null && this.game.getMusic() != null && blockPartyGamer.o()) {
-         this.game.getMusic().a(blockPartyGamer.toPlayer());
+      if (blockPartyGamer != null && this.game.getMusic() != null && blockPartyGamer.isMusicEnabled()) {
+         this.game.getMusic().addPlayer(blockPartyGamer.toPlayer());
       }
    }
 }

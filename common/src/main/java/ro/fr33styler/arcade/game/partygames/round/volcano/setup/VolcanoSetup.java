@@ -16,18 +16,18 @@ public class VolcanoSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "Volcano");
    }
 
-   public VolcanoMap i() {
+   public VolcanoMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new VolcanoSetPlayerSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesVolcano(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesVolcano(this.map);
+      super.finish();
    }
 }

@@ -30,12 +30,12 @@ public class TempleRunManager extends AbstractGameManager {
    private final Command command;
    private final TempleRunStorage storage;
    private final TempleRunMessages messages = new TempleRunMessages();
-   private final Map<UUID, TempleRunStatistics> f = new HashMap<>();
+   private final Map<UUID, TempleRunStatistics> playerStatistics = new HashMap<>();
    private final TempleRunConfiguration configuration = new TempleRunConfiguration();
    private final TempleRunListener listener = new TempleRunListener(this);
-   private final Map<String, TempleRunConfiguration> i = new HashMap<>();
+   private final Map<String, TempleRunConfiguration> perGameConfigurations = new HashMap<>();
    private final TempleRunSessions sessions = new TempleRunSessions(this);
-   private final Map<String, Supplier<String>> k = Map.of(
+   private final Map<String, Supplier<String>> leaderboardSources = Map.of(
       "wins",
       this.messages::getStatisticWins,
       "win_streak",
@@ -75,7 +75,7 @@ public class TempleRunManager extends AbstractGameManager {
       return this.sessions;
    }
 
-   public TempleRunConfiguration getConfiguration7() {
+   public TempleRunConfiguration getConfiguration() {
       return this.configuration;
    }
 
@@ -90,21 +90,21 @@ public class TempleRunManager extends AbstractGameManager {
    @Override
    public void loadPlayerData(Player player) {
       TempleRunStatistics templeRunStatistics = new TempleRunStatistics(this, player.getUniqueId(), player.getName());
-      this.storage.e().a(templeRunStatistics);
-      this.f.put(player.getUniqueId(), templeRunStatistics);
+      this.storage.getStatisticsRepository().loadStatistics(templeRunStatistics);
+      this.playerStatistics.put(player.getUniqueId(), templeRunStatistics);
    }
 
    public TempleRunStatistics getData(UUID uuid) {
-      return this.f.get(uuid);
+      return this.playerStatistics.get(uuid);
    }
 
    @Override
    public void unloadPlayerData(UUID uuid) {
-      this.f.remove(uuid);
+      this.playerStatistics.remove(uuid);
    }
 
-   public Map<String, TempleRunConfiguration> G() {
-      return this.i;
+   public Map<String, TempleRunConfiguration> getPerGameConfigurations() {
+      return this.perGameConfigurations;
    }
 
    @Override
@@ -121,7 +121,7 @@ public class TempleRunManager extends AbstractGameManager {
 
    @Override
    public Map<String, Supplier<String>> getLeaderboardSources() {
-      return this.k;
+      return this.leaderboardSources;
    }
 
    @Override
@@ -129,16 +129,16 @@ public class TempleRunManager extends AbstractGameManager {
       return new StoredLeaderboard(this, gameLeaderboardSettings, "temple_run");
    }
 
-   private void H() {
+   private void loadPerGameConfigurations() {
       File file = new File(this.getDataFolder(), "tweaks/per game/");
       TempleRunConfiguration templeRunConfiguration = new TempleRunConfiguration();
-      templeRunConfiguration.a(this.getConfigManager(), new File(file, "id_1"));
-      this.i.put("id_1", this.configuration);
-      Files.a(file, file2 -> {
+      templeRunConfiguration.load(this.getConfigManager(), new File(file, "id_1"));
+      this.perGameConfigurations.put("id_1", this.configuration);
+      Files.forEachChild(file, file2 -> {
          if (file2.isDirectory()) {
             TempleRunConfiguration templeRunConfiguration2 = new TempleRunConfiguration();
-            templeRunConfiguration2.a(this.getConfigManager(), file2);
-            this.i.put(file2.getName(), templeRunConfiguration2);
+            templeRunConfiguration2.load(this.getConfigManager(), file2);
+            this.perGameConfigurations.put(file2.getName(), templeRunConfiguration2);
          }
       });
    }
@@ -146,18 +146,18 @@ public class TempleRunManager extends AbstractGameManager {
    @Override
    protected void reloadConfig() {
       super.reloadConfig();
-      this.configuration.a(this.getEngine().getConfigManager(), this.getDataFolder());
-      this.H();
+      this.configuration.load(this.getEngine().getConfigManager(), this.getDataFolder());
+      this.loadPerGameConfigurations();
    }
 
    @Override
    public void start() {
-      this.storage.e().b();
-      this.configuration.a(this.getEngine().getConfigManager(), this.getDataFolder());
+      this.storage.getStatisticsRepository().createTables();
+      this.configuration.load(this.getEngine().getConfigManager(), this.getDataFolder());
       this.getConfigManager().tryLoad(this.messages, new File(this.getDataFolder(), "messages.yml"));
-      this.H();
+      this.loadPerGameConfigurations();
       super.start();
-      this.getMenuPage().page().a(35, null, null);
+      this.getMenuPage().page().setSlot(35, null, null);
       this.getEngine().getAddonManager().registerListener(this.listener);
    }
 

@@ -29,16 +29,16 @@ public enum BlockPartyDyeColor {
    BLACK(Color.BLACK, BlockPartyMessages::getColorBlackFormat, BlockPartyMessages::getColorBlack);
 
    private final Color color;
-   private final Function<BlockPartyMessages, String> v;
-   private final Function<BlockPartyMessages, String> w;
-   public static final BlockPartyDyeColor[] q = values();
-   private static final BlockPartyDyeColor[] x = new BlockPartyDyeColor[]{ORANGE, MAGENTA, LIGHT_BLUE, YELLOW, LIME, PINK, CYAN, PURPLE, BLUE, BROWN, GREEN, RED};
-   private static final BlockPartyDyeColor[] z = values();
+   private final Function<BlockPartyMessages, String> colorFormatResolver;
+   private final Function<BlockPartyMessages, String> displayNameResolver;
+   public static final BlockPartyDyeColor[] VALUES = values();
+   private static final BlockPartyDyeColor[] VIBRANT_COLORS = new BlockPartyDyeColor[]{ORANGE, MAGENTA, LIGHT_BLUE, YELLOW, LIME, PINK, CYAN, PURPLE, BLUE, BROWN, GREEN, RED};
+   private static final BlockPartyDyeColor[] ENUM_VALUES = values();
 
    BlockPartyDyeColor(Color color2, Function<BlockPartyMessages, String> function, Function<BlockPartyMessages, String> function2) {
       this.color = color2;
-      this.v = function;
-      this.w = function2;
+      this.colorFormatResolver = function;
+      this.displayNameResolver = function2;
    }
 
    public ArcadeColor toArcadeColor() {
@@ -57,20 +57,20 @@ public enum BlockPartyDyeColor {
       return this.color;
    }
 
-   public String a(BlockPartyMessages blockPartyMessages) {
-      return this.v.apply(blockPartyMessages);
+   public String getColorFormat(BlockPartyMessages blockPartyMessages) {
+      return this.colorFormatResolver.apply(blockPartyMessages);
    }
 
-   public String b(BlockPartyMessages blockPartyMessages) {
-      return this.w.apply(blockPartyMessages);
+   public String getDisplayName(BlockPartyMessages blockPartyMessages) {
+      return this.displayNameResolver.apply(blockPartyMessages);
    }
 
-   public static BlockPartyDyeColor a(Block block) {
+   public static BlockPartyDyeColor fromBlock(Block block) {
       int index = VersionAdapters.get().readBlockPartyColorIndex(block);
-      return index >= 0 && index < q.length ? q[index] : null;
+      return index >= 0 && index < VALUES.length ? VALUES[index] : null;
    }
 
-   public static BlockPartyDyeColor a(Color color2) {
+   public static BlockPartyDyeColor nearestToColor(Color color2) {
       if (Math.max(color2.getRed(), Math.max(color2.getGreen(), color2.getBlue())) - Math.min(color2.getRed(), Math.min(color2.getGreen(), color2.getBlue())) <= 30) {
          int index = (color2.getRed() + color2.getGreen() + color2.getBlue()) / 3;
          if (index >= 215) {
@@ -84,7 +84,7 @@ public enum BlockPartyDyeColor {
          BlockPartyDyeColor blockPartyDyeColor = null;
          double doubleVal = Double.MAX_VALUE;
 
-         for (BlockPartyDyeColor blockPartyDyeColor2 : x) {
+         for (BlockPartyDyeColor blockPartyDyeColor2 : VIBRANT_COLORS) {
             Color color3 = blockPartyDyeColor2.getColor();
             int index2 = IntMath.pow(color3.getRed() - color2.getRed(), 2);
             int index3 = IntMath.pow(color3.getGreen() - color2.getGreen(), 2);

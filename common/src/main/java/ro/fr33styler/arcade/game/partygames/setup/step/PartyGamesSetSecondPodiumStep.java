@@ -15,17 +15,17 @@ public class PartyGamesSetSecondPodiumStep implements ClickSetupStep {
         this.partyGamesSetup = partyGamesSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.partyGamesSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the npc");
         defaultUser.sendMessage("§e  of the top second player spawns at.");
     }
 
-    public void a() {
-        this.partyGamesSetup.getHotbar().a(0, () -> {
+    public void configureHotbar() {
+        this.partyGamesSetup.getHotbar().setSlot(0, () -> {
             Location location = this.partyGamesSetup.getUser().toPlayer().getLocation();
-            this.partyGamesSetup.getMap33().setTopSecond(location);
-            this.partyGamesSetup.a(new PartyGamesSetThirdPodiumStep(this.partyGamesSetup));
+            this.partyGamesSetup.getMap().setTopSecond(location);
+            this.partyGamesSetup.advanceStep(new PartyGamesSetThirdPodiumStep(this.partyGamesSetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet top second").build());
     }
 }

@@ -61,7 +61,7 @@ public class MiniWallsTeamContext implements Context {
    }
 
    public String getDisplayName() {
-      return this.teamSettings.getColor().a(this.game.getMessages());
+      return this.teamSettings.getColor().getDisplayName(this.game.getMessages());
    }
 
    public String getFormattedName() {
@@ -104,7 +104,7 @@ public class MiniWallsTeamContext implements Context {
       int index = 0;
 
       for (MiniWallsGamer miniWallsGamer : this.members) {
-         if (!miniWallsGamer.g()) {
+         if (!miniWallsGamer.isActiveSpectator()) {
             index++;
          }
       }
@@ -116,7 +116,7 @@ public class MiniWallsTeamContext implements Context {
       if (text.equals("color")) {
          return this.teamSettings.getColor().getChatColor().toString();
       } else if (text.equals("team")) {
-         return this.teamSettings.getColor().a(this.game.getMessages());
+         return this.teamSettings.getColor().getDisplayName(this.game.getMessages());
       } else {
          return this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying() && !this.wither.isDead() && text.equals("health")
             ? String.valueOf((int)this.wither.getHealth())

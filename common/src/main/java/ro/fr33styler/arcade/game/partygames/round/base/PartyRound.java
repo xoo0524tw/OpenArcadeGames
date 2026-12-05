@@ -12,117 +12,117 @@ import ro.fr33styler.arcade.api.engine.text.Context;
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public abstract class PartyRound implements Context {
-   protected int a;
-   protected List<PartyGamesGamer> list2;
+   protected int elapsedSeconds;
+   protected List<PartyGamesGamer> roundStandings;
    protected final PartyGamesGame game;
 
    protected PartyRound(PartyGamesGame game2) {
       this.game = game2;
    }
 
-   public abstract String a();
+   public abstract String getRoundName();
 
-   public abstract PartyRoundMap b();
+   public abstract PartyRoundMap getRoundMap();
 
-   public abstract PartyRoundGamer c();
+   public abstract PartyRoundGamer createRoundGamer();
 
-   public List<PartyGamesGamer> getList2() {
-      return this.list2;
+   public List<PartyGamesGamer> getRoundStandings() {
+      return this.roundStandings;
    }
 
-   protected List<Text> e() {
+   protected List<Text> getSidebarLines() {
       return this.game.getMessages().getPartyGameSidebar();
    }
 
-   public void f() {
-      this.list2 = new ArrayList<>(this.game.getStandings());
-      this.b().getPlayZone().b(chunk -> VersionAdapters.get().loadArenaChunk(this.game.getManager().getEngine().getPlugin(), chunk));
-      this.game.getBossBar().setTitle(this.game.getMessages().getPartyGameBossBarStart().a(this.game));
+   public void prepareRound() {
+      this.roundStandings = new ArrayList<>(this.game.getStandings());
+      this.getRoundMap().getPlayZone().forEachChunk(chunk -> VersionAdapters.get().loadArenaChunk(this.game.getManager().getEngine().getPlugin(), chunk));
+      this.game.getBossBar().setTitle(this.game.getMessages().getPartyGameBossBarStart().render(this.game));
       this.game.getBossBar().setVisible(true);
-      this.game.getGamers().a(this.e());
+      this.game.getGamers().updateSidebars(this.getSidebarLines());
    }
 
-   public void g() {
+   public void startRound() {
       this.game.getBossBar().setVisible(false);
    }
 
-   public void h() {
-      this.j();
-      if (!this.list2.isEmpty()) {
-         PartyGamesGamer partyGamesGamer = this.list2.get(0);
-         partyGamesGamer.c(partyGamesGamer.m() + 3);
+   public void finishRound() {
+      this.sortStandings();
+      if (!this.roundStandings.isEmpty()) {
+         PartyGamesGamer partyGamesGamer = this.roundStandings.get(0);
+         partyGamesGamer.setStars(partyGamesGamer.getStars() + 3);
       }
 
-      if (this.list2.size() > 1) {
-         PartyGamesGamer partyGamesGamer2 = this.list2.get(1);
-         partyGamesGamer2.c(partyGamesGamer2.m() + 2);
+      if (this.roundStandings.size() > 1) {
+         PartyGamesGamer partyGamesGamer2 = this.roundStandings.get(1);
+         partyGamesGamer2.setStars(partyGamesGamer2.getStars() + 2);
       }
 
-      if (this.list2.size() > 2) {
-         PartyGamesGamer partyGamesGamer3 = this.list2.get(2);
-         partyGamesGamer3.c(partyGamesGamer3.m() + 1);
+      if (this.roundStandings.size() > 2) {
+         PartyGamesGamer partyGamesGamer3 = this.roundStandings.get(2);
+         partyGamesGamer3.setStars(partyGamesGamer3.getStars() + 1);
       }
 
       for (PartyGamesGamer partyGamesGamer4 : this.game.getGamers()) {
-         partyGamesGamer4.a(this.game.getMessages().getRoundTop());
+         partyGamesGamer4.sendMessages(this.game.getMessages().getRoundTop());
       }
 
-      this.game.getStandings().sort(Comparator.comparingInt(PartyGamesGamer::m).reversed());
+      this.game.getStandings().sort(Comparator.comparingInt(PartyGamesGamer::getStars).reversed());
       this.game.setRoundTicks(3);
       this.game.setRoundEnding(false);
       this.game.setRoundRunning(true);
-      this.game.getGamers().a(this.game.getMessages().getSidebarPlaying());
+      this.game.getGamers().updateSidebars(this.game.getMessages().getSidebarPlaying());
    }
 
-   public void i() {
-      this.list2 = null;
-      this.a = 0;
+   public void cleanupRound() {
+      this.roundStandings = null;
+      this.elapsedSeconds = 0;
 
       for (PartyGamesGamer partyGamesGamer : this.game.getGamers()) {
-         if (partyGamesGamer.f()) {
-            if (partyGamesGamer.getSpectatorOptions().f()) {
-               partyGamesGamer.a(false);
+         if (partyGamesGamer.isSpectator()) {
+            if (partyGamesGamer.getSpectatorOptions().isTemporary()) {
+               partyGamesGamer.setTemporarySpectator(false);
             }
          } else {
-            Players.a(partyGamesGamer);
-            partyGamesGamer.getGamer().a(partyGamesGamer);
+            Players.reset(partyGamesGamer);
+            partyGamesGamer.getGamer().awardSurvivalPoints(partyGamesGamer);
          }
       }
 
-      this.b().getPlayZone().b(chunk -> VersionAdapters.get().unloadArenaChunk(this.game.getManager().getEngine().getPlugin(), chunk));
+      this.getRoundMap().getPlayZone().forEachChunk(chunk -> VersionAdapters.get().unloadArenaChunk(this.game.getManager().getEngine().getPlugin(), chunk));
    }
 
-   protected void j() {
-      this.list2.sort(Comparator.comparingInt(PartyGamesGamer::n).reversed());
+   protected void sortStandings() {
+      this.roundStandings.sort(Comparator.comparingInt(PartyGamesGamer::getRoundScore).reversed());
    }
 
    public String getVariable(String text) {
       return switch (text) {
-         case "left" -> String.valueOf(this.game.getGamers().a());
-         case "elapsed" -> String.valueOf(this.a);
-         case "first" -> !this.list2.isEmpty() ? this.list2.get(0).getName() : null;
-         case "second" -> this.list2.size() > 1 ? this.list2.get(1).getName() : null;
-         case "third" -> this.list2.size() > 2 ? this.list2.get(2).getName() : null;
-         case "first_score" -> !this.list2.isEmpty() ? String.valueOf(this.list2.get(0).getGamer().a()) : null;
-         case "second_score" -> this.list2.size() > 1 ? String.valueOf(this.list2.get(1).getGamer().a()) : null;
-         case "third_score" -> this.list2.size() > 2 ? String.valueOf(this.list2.get(2).getGamer().a()) : null;
+         case "left" -> String.valueOf(this.game.getGamers().getAliveCount());
+         case "elapsed" -> String.valueOf(this.elapsedSeconds);
+         case "first" -> !this.roundStandings.isEmpty() ? this.roundStandings.get(0).getName() : null;
+         case "second" -> this.roundStandings.size() > 1 ? this.roundStandings.get(1).getName() : null;
+         case "third" -> this.roundStandings.size() > 2 ? this.roundStandings.get(2).getName() : null;
+         case "first_score" -> !this.roundStandings.isEmpty() ? String.valueOf(this.roundStandings.get(0).getGamer().getScore()) : null;
+         case "second_score" -> this.roundStandings.size() > 1 ? String.valueOf(this.roundStandings.get(1).getGamer().getScore()) : null;
+         case "third_score" -> this.roundStandings.size() > 2 ? String.valueOf(this.roundStandings.get(2).getGamer().getScore()) : null;
          default -> null;
       };
    }
 
    public Boolean getCondition(String text) {
       return switch (text) {
-         case "FIRST" -> !this.list2.isEmpty();
-         case "SECOND" -> this.list2.size() > 1;
-         case "THIRD" -> this.list2.size() > 2;
+         case "FIRST" -> !this.roundStandings.isEmpty();
+         case "SECOND" -> this.roundStandings.size() > 1;
+         case "THIRD" -> this.roundStandings.size() > 2;
          default -> null;
       };
    }
 
-   public void a(long longVal) {
+   public void onTick(long longVal) {
       if (longVal % 20L == 0L) {
-         this.a++;
-         this.game.getGamers().a(this.e());
+         this.elapsedSeconds++;
+         this.game.getGamers().updateSidebars(this.getSidebarLines());
       }
    }
 }

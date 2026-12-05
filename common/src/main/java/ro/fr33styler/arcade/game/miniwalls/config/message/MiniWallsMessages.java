@@ -13,153 +13,153 @@ public class MiniWallsMessages extends BaseGameMessages {
    @Setting("display-name")
    private String displayName = "MiniWalls";
    @Setting("color-blue")
-   private String colorBlue = Strings.a("Blue");
+   private String colorBlue = Strings.colorize("Blue");
    @Setting("color-green")
-   private String colorGreen = Strings.a("Green");
+   private String colorGreen = Strings.colorize("Green");
    @Setting("color-red")
-   private String colorRed = Strings.a("Red");
+   private String colorRed = Strings.colorize("Red");
    @Setting("color-yellow")
-   private String colorYellow = Strings.a("Yellow");
+   private String colorYellow = Strings.colorize("Yellow");
    @Setting("color-spectator")
-   private String colorSpectator = Strings.a("Spectator");
+   private String colorSpectator = Strings.colorize("Spectator");
    @Setting("statistic-wins")
-   private String statisticWins = Strings.a("Wins");
+   private String statisticWins = Strings.colorize("Wins");
    @Setting("statistic-win-streak")
-   private String statisticWinStreak = Strings.a("Win Streak");
+   private String statisticWinStreak = Strings.colorize("Win Streak");
    @Setting("statistic-current-win-streak")
-   private String statisticCurrentWinStreak = Strings.a("Current Win Streak");
+   private String statisticCurrentWinStreak = Strings.colorize("Current Win Streak");
    @Setting("statistic-loses")
-   private String statisticLoses = Strings.a("Loses");
+   private String statisticLoses = Strings.colorize("Loses");
    @Setting("statistic-kills")
-   private String statisticKills = Strings.a("Kills");
+   private String statisticKills = Strings.colorize("Kills");
    @Setting("statistic-kills-final")
-   private String statisticKillsFinal = Strings.a("Final Kills");
+   private String statisticKillsFinal = Strings.colorize("Final Kills");
    @Setting("statistic-deaths")
-   private String statisticDeaths = Strings.a("Deaths");
+   private String statisticDeaths = Strings.colorize("Deaths");
    @Setting("statistic-arrows-hit")
-   private String statisticArrowsHit = Strings.a("Arrows Hit");
+   private String statisticArrowsHit = Strings.colorize("Arrows Hit");
    @Setting("statistic-arrows-shot")
-   private String statisticArrowsShot = Strings.a("Arrows Shot");
+   private String statisticArrowsShot = Strings.colorize("Arrows Shot");
    @Setting("statistic-wither-kills")
-   private String statisticWitherKills = Strings.a("Wither Kills");
+   private String statisticWitherKills = Strings.colorize("Wither Kills");
    @Setting("statistic-wither-damage")
-   private String statisticWitherDamage = Strings.a("Wither Damage");
+   private String statisticWitherDamage = Strings.colorize("Wither Damage");
    @Setting("walls-fall")
-   private Text wallsFall = TextParser.a("&7The Walls fall in %duration%");
+   private Text wallsFall = TextParser.parse("&7The Walls fall in %duration%");
    @Setting("walls-fallen")
-   private String wallsFallen = Strings.a("&eThe Walls have fallen!");
+   private String wallsFallen = Strings.colorize("&eThe Walls have fallen!");
    @Setting("stage-walls-fall")
-   private String stageWallsFall = Strings.a("Walls Fall");
+   private String stageWallsFall = Strings.colorize("Walls Fall");
    @Setting("stage-midgame")
-   private String stageMidgame = Strings.a("Deathmatch");
+   private String stageMidgame = Strings.colorize("Deathmatch");
    @Setting("stage-deathmatch")
-   private String stageDeathmatch = Strings.a("Time Left");
+   private String stageDeathmatch = Strings.colorize("Time Left");
    @Setting("gui-kit-format")
-   private Text guiKitFormat = TextParser.a("&a&l%kit% Kit &7(Right Click)");
+   private Text guiKitFormat = TextParser.parse("&a&l%kit% Kit &7(Right Click)");
    @Setting("gui-kit-selected")
-   private Text guiKitSelected = TextParser.a("&eYou selected the &a%kit% Kit&e!");
+   private Text guiKitSelected = TextParser.parse("&eYou selected the &a%kit% Kit&e!");
    @Setting("gui-kit-already")
-   private String guiKitAlready = Strings.a("&aYou already have that kit selected!");
+   private String guiKitAlready = Strings.colorize("&aYou already have that kit selected!");
    @Setting("gui-team-format")
-   private Text guiTeamFormat = TextParser.a("%color%&l%team% Team &7(Right Click)");
+   private Text guiTeamFormat = TextParser.parse("%color%&l%team% Team &7(Right Click)");
    @Setting("gui-team-already")
-   private String guiTeamAlready = Strings.a("&aYou already joined that team!");
+   private String guiTeamAlready = Strings.colorize("&aYou already joined that team!");
    @Setting("gui-team-selected")
-   private Text guiTeamSelected = TextParser.a("&eYou have joined the %color%%team%&e team!");
+   private Text guiTeamSelected = TextParser.parse("&eYou have joined the %color%%team%&e team!");
    @Setting("kit-soldier")
-   private String kitSoldier = Strings.a("Soldier");
+   private String kitSoldier = Strings.colorize("Soldier");
    @Setting("kit-archer")
-   private String kitArcher = Strings.a("Archer");
+   private String kitArcher = Strings.colorize("Archer");
    @Setting("kit-builder")
-   private String kitBuilder = Strings.a("Builder");
+   private String kitBuilder = Strings.colorize("Builder");
    @Setting("deathmatch-start-title")
-   private String deathmatchStartTitle = Strings.a("&cDeathmatch");
+   private String deathmatchStartTitle = Strings.colorize("&cDeathmatch");
    @Setting("deathmatch-start-subtitle")
-   private String deathmatchStartSubtitle = Strings.a("&7Watch your step!");
+   private String deathmatchStartSubtitle = Strings.colorize("&7Watch your step!");
    @Setting("respawn-title")
-   private String respawnTitle = Strings.a("&c&lYOU DIED!");
+   private String respawnTitle = Strings.colorize("&c&lYOU DIED!");
    @Setting("respawn-subtitle")
-   private Text respawnSubtitle = TextParser.a("&7Respawning in %respawn%");
+   private Text respawnSubtitle = TextParser.parse("&7Respawning in %respawn%");
    @Setting("block-break-wall")
-   private String blockBreakWall = Strings.a("&cDo not break the wall!");
+   private String blockBreakWall = Strings.colorize("&cDo not break the wall!");
    @Setting("block-break-generic")
-   private String blockBreakGeneric = Strings.a("&cYou cannot break blocks there.");
+   private String blockBreakGeneric = Strings.colorize("&cYou cannot break blocks there.");
    @Setting("block-break-mini-wither")
-   private String blockBreakMiniWither = Strings.a("&cYou cannot break blocks that close to the Mini Wither!");
+   private String blockBreakMiniWither = Strings.colorize("&cYou cannot break blocks that close to the Mini Wither!");
    @Setting("block-place-wall")
-   private String blockPlaceWall = Strings.a("&cYou cannot build that close to the wall.");
+   private String blockPlaceWall = Strings.colorize("&cYou cannot build that close to the wall.");
    @Setting("block-place-generic")
-   private String blockPlaceGeneric = Strings.a("&cYou cannot place blocks there.");
+   private String blockPlaceGeneric = Strings.colorize("&cYou cannot place blocks there.");
    @Setting("block-place-mini-wither")
-   private String blockPlaceMiniWither = Strings.a("&cYou cannot place that close to the Mini Wither!");
+   private String blockPlaceMiniWither = Strings.colorize("&cYou cannot place that close to the Mini Wither!");
    @Setting("player-killed-by-you")
-   private Text playerKilledByYou = TextParser.a("&7You killed %damaged_color%%damaged%!");
+   private Text playerKilledByYou = TextParser.parse("&7You killed %damaged_color%%damaged%!");
    @Setting("player-killed-by-player")
-   private Text playerKilledByPlayer = TextParser.a("%color%%player% &7was killed by %damager_color%%damager%");
+   private Text playerKilledByPlayer = TextParser.parse("%color%%player% &7was killed by %damager_color%%damager%");
    @Setting("player-killed-you")
-   private Text playerKilledYou = TextParser.a("&7You were killed by %damager_color%%damager%!");
+   private Text playerKilledYou = TextParser.parse("&7You were killed by %damager_color%%damager%!");
    @Setting("player-shot-by-you")
-   private Text playerShotByYou = TextParser.a("&7You shot %damager_color%%damager%");
+   private Text playerShotByYou = TextParser.parse("&7You shot %damager_color%%damager%");
    @Setting("player-shot-by-you-hp")
-   private Text playerShotByYouHp = TextParser.a("&7%player% is on &c%health% &7HP!");
+   private Text playerShotByYouHp = TextParser.parse("&7%player% is on &c%health% &7HP!");
    @Setting("player-shot-by-player")
-   private Text playerShotByPlayer = TextParser.a("%color%%player% &7was shot by %damager_color%%damager%");
+   private Text playerShotByPlayer = TextParser.parse("%color%%player% &7was shot by %damager_color%%damager%");
    @Setting("player-shot-you")
-   private Text playerShotYou = TextParser.a("&7You were shot by %damager_color%%damager%&7!");
+   private Text playerShotYou = TextParser.parse("&7You were shot by %damager_color%%damager%&7!");
    @Setting("player-void-by-you")
-   private Text playerVoidByYou = TextParser.a("&7You knocked %color%%player%&7 into the void!");
+   private Text playerVoidByYou = TextParser.parse("&7You knocked %color%%player%&7 into the void!");
    @Setting("player-void-by-player")
-   private Text playerVoidByPlayer = TextParser.a("%color%%player% &7was knocked into the void by %damager_color%%damager%");
+   private Text playerVoidByPlayer = TextParser.parse("%color%%player% &7was knocked into the void by %damager_color%%damager%");
    @Setting("player-void-you")
-   private Text playerVoidYou = TextParser.a("&7You were knocked into the void by %damager_color%%damager%&7!");
+   private Text playerVoidYou = TextParser.parse("&7You were knocked into the void by %damager_color%%damager%&7!");
    @Setting("player-fell-you")
-   private String playerFellYou = Strings.a("&7You fell to your death.");
+   private String playerFellYou = Strings.colorize("&7You fell to your death.");
    @Setting("player-fell")
-   private Text playerFell = TextParser.a("%color%%player% &7fell to their death.");
+   private Text playerFell = TextParser.parse("%color%%player% &7fell to their death.");
    @Setting("player-died")
-   private Text playerDied = TextParser.a("%color%%player% &7died.");
+   private Text playerDied = TextParser.parse("%color%%player% &7died.");
    @Setting("player-died-you")
-   private String playerDiedYou = Strings.a("&7You died.");
+   private String playerDiedYou = Strings.colorize("&7You died.");
    @Setting("end-draw")
-   private String endDraw = Strings.a("&eDRAW!");
+   private String endDraw = Strings.colorize("&eDRAW!");
    @Setting("end-win")
-   private String endWin = Strings.a("&aYou Win!");
+   private String endWin = Strings.colorize("&aYou Win!");
    @Setting("end-lose")
-   private String endLose = Strings.a("&cYou Lose!");
+   private String endLose = Strings.colorize("&cYou Lose!");
    @Setting("wither-died")
-   private Text witherDied = TextParser.a("%color%%team% Mini Wither died!");
+   private Text witherDied = TextParser.parse("%color%%team% Mini Wither died!");
    @Setting("wither-low-hp")
-   private String witherLowHp = Strings.a("&cYour wither is at low HP!");
+   private String witherLowHp = Strings.colorize("&cYour wither is at low HP!");
    @Setting("wither-died-title")
-   private String witherDiedTitle = Strings.a("&c&lYour Mini Wither died!");
+   private String witherDiedTitle = Strings.colorize("&c&lYour Mini Wither died!");
    @Setting("wither-died-subtitle")
-   private String witherDiedSubtitle = Strings.a("&7You can no longer respawn!");
+   private String witherDiedSubtitle = Strings.colorize("&7You can no longer respawn!");
    @Setting("wither-killed-by-you")
-   private Text witherKilledByYou = TextParser.a("&7You killed the %color%%team% Mini Wither&7!");
+   private Text witherKilledByYou = TextParser.parse("&7You killed the %color%%team% Mini Wither&7!");
    @Setting("wither-killed-by-player")
-   private Text witherKilledByPlayer = TextParser.a("%damager_color%%damager% &7killed the %color%%team% Mini Wither&7!");
+   private Text witherKilledByPlayer = TextParser.parse("%damager_color%%damager% &7killed the %color%%team% Mini Wither&7!");
    @Setting("wither-killed-you")
-   private Text witherKilledYou = TextParser.a("&7You were killed by the %color%%team% Mini Wither&7");
+   private Text witherKilledYou = TextParser.parse("&7You were killed by the %color%%team% Mini Wither&7");
    @Setting("wither-killed-you-with-help")
-   private Text witherKilledYouWithHelp = TextParser.a("&7You were killed by the %damager_color%%damager% &7with help from the %color%%team% Mini Wither&7!");
+   private Text witherKilledYouWithHelp = TextParser.parse("&7You were killed by the %damager_color%%damager% &7with help from the %color%%team% Mini Wither&7!");
    @Setting("wither-killed-player")
-   private Text witherKilledPlayer = TextParser.a("%player_color%%player% was killed by the %color%%team% Mini Wither&7!");
+   private Text witherKilledPlayer = TextParser.parse("%player_color%%player% was killed by the %color%%team% Mini Wither&7!");
    @Setting("wither-killed-player-with-help")
-   private Text witherKilledPlayerWithHelp = TextParser.a("%player_color%%player% &7was killed by %damager_color%%damager% &7with help from the %color%%team% Mini Wither&7!");
+   private Text witherKilledPlayerWithHelp = TextParser.parse("%player_color%%player% &7was killed by %damager_color%%damager% &7with help from the %color%%team% Mini Wither&7!");
    @Setting("wither-damage-by-arrow")
-   private String witherDamageByArrow = Strings.a("&cYou cannot damage Mini Withers with arrows!");
+   private String witherDamageByArrow = Strings.colorize("&cYou cannot damage Mini Withers with arrows!");
    @Setting("wither-actionbar-dead")
-   private Text witherActionbarDead = TextParser.a("%color%YOUR WITHER IS DEAD!");
+   private Text witherActionbarDead = TextParser.parse("%color%YOUR WITHER IS DEAD!");
    @Setting("wither-actionbar-alive")
-   private Text witherActionbarAlive = TextParser.a("%color%YOUR WITHER&7: ");
+   private Text witherActionbarAlive = TextParser.parse("%color%YOUR WITHER&7: ");
    @Setting("team-health")
-   private String teamHealth = Strings.a("&c ❤");
+   private String teamHealth = Strings.colorize("&c ❤");
    @Setting("team-start")
-   private Text teamStart = TextParser.a("%color%You are %team%");
+   private Text teamStart = TextParser.parse("%color%You are %team%");
    @Setting("team-wither-name")
-   private Text teamWitherName = TextParser.a("%color%%team% Mini Wither");
+   private Text teamWitherName = TextParser.parse("%color%%team% Mini Wither");
    @Setting("start")
-   private List<Text> start = TextParser.a(
+   private List<Text> start = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "     &lMiniWalls",
@@ -171,7 +171,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("ending-top")
-   private List<Text> endingTop = TextParser.a(
+   private List<Text> endingTop = TextParser.parseAll(
       new String[]{
          "&a%line%",
          "    &lMiniWalls",
@@ -184,7 +184,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("sidebar-playing")
-   private List<Text> sidebarPlaying = TextParser.a(
+   private List<Text> sidebarPlaying = TextParser.parseAll(
       new String[]{
          "&7%month%/%day%/%year% ",
          " ",
@@ -204,7 +204,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("kit-soldier-lore")
-   private List<String> kitSoldierLore = Strings.a(
+   private List<String> kitSoldierLore = Strings.colorizeLines(
       new String[]{
          "&7Stone Sword",
          "&7Stone Pickaxe",
@@ -220,7 +220,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("kit-archer-lore")
-   private List<String> kitArcherLore = Strings.a(
+   private List<String> kitArcherLore = Strings.colorizeLines(
       new String[]{
          "&7Wood Sword",
          "&7Stone Pickaxe",
@@ -236,7 +236,7 @@ public class MiniWallsMessages extends BaseGameMessages {
       }
    );
    @Setting("kit-builder-lore")
-   private List<String> kitBuilderLore = Strings.a(
+   private List<String> kitBuilderLore = Strings.colorizeLines(
       new String[]{
          "&7Wood Sword",
          "&7Iron Pickaxe",
@@ -253,9 +253,9 @@ public class MiniWallsMessages extends BaseGameMessages {
    );
 
    public MiniWallsMessages() {
-      this.chatInGame = TextParser.a("%color%[%team%%color%] &7%player%&f: %message%");
-      this.spectatorTargetLore = new ArrayList<>(TextParser.a(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
-      this.statisticsView = TextParser.a(
+      this.chatInGame = TextParser.parse("%color%[%team%%color%] &7%player%&f: %message%");
+      this.spectatorTargetLore = new ArrayList<>(TextParser.parseAll(new String[]{"&7Health: &f%health%%", "&7Left-click to spectate"}));
+      this.statisticsView = TextParser.parseAll(
          new String[]{
             "  ",
             "   &l%display_name% Statistics",

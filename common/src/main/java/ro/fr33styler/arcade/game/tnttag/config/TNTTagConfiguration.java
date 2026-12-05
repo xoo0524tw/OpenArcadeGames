@@ -9,7 +9,7 @@ public class TNTTagConfiguration {
    private final TNTTagRewards rewards = new TNTTagRewards();
    private final TNTTagSettings settings = new TNTTagSettings();
 
-   public void a(ConfigManager configManager, File file) {
+   public void load(ConfigManager configManager, File file) {
       configManager.tryLoad(this.rewards, new File(file, "reward.yml"));
       configManager.tryLoad(this.settings, new File(file, "settings.yml"));
    }

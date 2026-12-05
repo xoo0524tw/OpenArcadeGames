@@ -22,18 +22,18 @@ public class BlockPartySessions extends BaseSessions<BlockPartyGame, BlockPartyM
    }
 
    @Override
-   public void a() {
-      this.manager.getStorage().getStorage().a(blockPartyMap -> this.registerGame(new BlockPartyGame(this.manager, blockPartyMap)));
-      this.manager.getStorage().getStorage5().a(this::b);
+   public void load() {
+      this.manager.getStorage().getStorage().loadAll(blockPartyMap -> this.registerGame(new BlockPartyGame(this.manager, blockPartyMap)));
+      this.manager.getStorage().getTemplateStorage().loadAll(this::registerTemplate);
    }
 
-   protected BlockPartyMap h(String text) {
+   protected BlockPartyMap createMap(String text) {
       BlockPartyMap blockPartyMap = new BlockPartyMap();
       blockPartyMap.setId(text);
       return blockPartyMap;
    }
 
-   protected BlockPartyGame a(BlockPartyMap blockPartyMap) {
+   protected BlockPartyGame createGame(BlockPartyMap blockPartyMap) {
       return new BlockPartyGame(this.manager, blockPartyMap);
    }
 
@@ -41,23 +41,23 @@ public class BlockPartySessions extends BaseSessions<BlockPartyGame, BlockPartyM
       return blockPartyGame == null ? null : new BlockPartySession(blockPartyGame);
    }
 
-   protected void a(BlockPartyMap blockPartyMap, World world, BlockPartyMap blockPartyMap2) {
-      super.a(blockPartyMap, world, blockPartyMap2);
+   protected void copyMap(BlockPartyMap blockPartyMap, World world, BlockPartyMap blockPartyMap2) {
+      super.copyMap(blockPartyMap, world, blockPartyMap2);
       blockPartyMap2.getSpawns().clear();
-      blockPartyMap2.getSpawns().addAll(Locations.a(world, blockPartyMap.getSpawns()));
-      blockPartyMap2.setSpectator(Locations.a(world, blockPartyMap.getSpectator()));
-      blockPartyMap2.setPlayZone(blockPartyMap.getPlayZone().a(world));
-      blockPartyMap2.setFloorZone(blockPartyMap.getFloorZone().a(world));
+      blockPartyMap2.getSpawns().addAll(Locations.withWorld(world, blockPartyMap.getSpawns()));
+      blockPartyMap2.setSpectator(Locations.withWorld(world, blockPartyMap.getSpectator()));
+      blockPartyMap2.setPlayZone(blockPartyMap.getPlayZone().withWorld(world));
+      blockPartyMap2.setFloorZone(blockPartyMap.getFloorZone().withWorld(world));
       blockPartyMap2.getFloors().clear();
 
       for (BlockPartyFloorPattern blockPartyFloorPattern : blockPartyMap.getFloors()) {
-         blockPartyMap2.getFloors().add(blockPartyFloorPattern.e());
+         blockPartyMap2.getFloors().add(blockPartyFloorPattern.copy());
       }
 
-      blockPartyMap2.setEndFloor(blockPartyMap.getEndFloor().e());
-      blockPartyMap2.setTopLobby(Locations.a(world, blockPartyMap.getTopLobby()));
-      blockPartyMap2.setTopFirst(Locations.a(world, blockPartyMap.getTopFirst()));
-      blockPartyMap2.setTopSecond(Locations.a(world, blockPartyMap.getTopSecond()));
-      blockPartyMap2.setTopThird(Locations.a(world, blockPartyMap.getTopThird()));
+      blockPartyMap2.setEndFloor(blockPartyMap.getEndFloor().copy());
+      blockPartyMap2.setTopLobby(Locations.withWorld(world, blockPartyMap.getTopLobby()));
+      blockPartyMap2.setTopFirst(Locations.withWorld(world, blockPartyMap.getTopFirst()));
+      blockPartyMap2.setTopSecond(Locations.withWorld(world, blockPartyMap.getTopSecond()));
+      blockPartyMap2.setTopThird(Locations.withWorld(world, blockPartyMap.getTopThird()));
    }
 }

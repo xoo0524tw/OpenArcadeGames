@@ -116,7 +116,7 @@ public class DefaultEngine implements Engine {
    }
 
    public PartyManager getPartyManager() {
-      return this.partyManagerFactory.c();
+      return this.partyManagerFactory.getPartyManager();
    }
 
    public DisplayManager getDisplayManager() {
@@ -156,26 +156,26 @@ public class DefaultEngine implements Engine {
    }
 
    public void start() {
-      this.users.a();
+      this.users.loadOnlineUsers();
       this.loadConfigs();
       this.registerIntegrations();
-      this.databaseManager.g();
+      this.databaseManager.start();
       if (this.plugin.isEnabled()) {
-         this.ticker.a();
-         this.gameManagerRegistry.d();
+         this.ticker.start();
+         this.gameManagerRegistry.start();
          this.addonManager.start();
-         this.networkManager.d();
-         this.partyManagerFactory.a();
-         this.users.a(player -> VersionAdapters.get().updatePlayerCommands(player));
+         this.networkManager.start();
+         this.partyManagerFactory.load();
+         this.users.forEachPlayer(player -> VersionAdapters.get().updatePlayerCommands(player));
          this.plugin.getServer().getPluginManager().registerEvents(this.inventoryListener, this.plugin);
          this.plugin.getServer().getPluginManager().registerEvents(this.gameActionListener, this.plugin);
          this.gameActionListener.registerExtraListeners();
-         VersionAdapters.get().registerSwapHandListener(this.plugin, this.platform, player -> this.gameActionListener.a(player, GameAction.CLICK) ? true : null);
+         VersionAdapters.get().registerSwapHandListener(this.plugin, this.platform, player -> this.gameActionListener.isActionBlocked(player, GameAction.CLICK) ? true : null);
       }
    }
 
    private void registerIntegrations() {
-      this.integrations.a(new PlaceholderApiIntegration(this));
+      this.integrations.register(new PlaceholderApiIntegration(this));
    }
 
    private void loadConfigs() {
@@ -186,17 +186,17 @@ public class DefaultEngine implements Engine {
    }
 
    public void stop() {
-      this.ticker.b();
+      this.ticker.stop();
       this.addonManager.stop();
-      this.networkManager.e();
-      this.partyManagerFactory.b();
-      this.displayManager.getViewers().a();
-      this.gameManagerRegistry.e();
-      this.databaseManager.l();
-      this.users.b();
+      this.networkManager.stop();
+      this.partyManagerFactory.unload();
+      this.displayManager.getViewers().clear();
+      this.gameManagerRegistry.stop();
+      this.databaseManager.stop();
+      this.users.unloadOnlineUsers();
       HandlerList.unregisterAll(this.inventoryListener);
       HandlerList.unregisterAll(this.gameActionListener);
       VersionAdapters.get().unregisterSwapHandListener();
-      this.integrations.a();
+      this.integrations.disableAll();
    }
 }

@@ -3,11 +3,11 @@ package ro.fr33styler.arcade.internal.compatibility.marker;
 import org.bukkit.plugin.Plugin;
 
 public class LeakMarkerProbe {
-   private static boolean a;
-   private static boolean b;
-   private static final int[] c = new int[]{76, 101, 97, 107};
+   private static boolean detected;
+   private static boolean checked;
+   private static final int[] MARKER_BYTES = new int[]{76, 101, 97, 107};
 
-   public static boolean a(Plugin plugin) {
+   public static boolean probe(Plugin plugin) {
       return true;
    }
 }

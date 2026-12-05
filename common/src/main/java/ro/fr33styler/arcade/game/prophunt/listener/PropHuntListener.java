@@ -31,77 +31,77 @@ import ro.fr33styler.arcade.api.engine.event.packet.AsyncPacketEntityInteractEve
 import ro.fr33styler.arcade.platform.compat.VersionAdapters;
 
 public class PropHuntListener extends GameListener {
-   private final PropHuntManager manager2;
+   private final PropHuntManager propHuntManager;
 
    public PropHuntListener(PropHuntManager manager22) {
       super(manager22);
-      this.manager2 = manager22;
+      this.propHuntManager = manager22;
    }
 
    @EventHandler
-   public void a(ProjectileHitEvent event) {
-      if (event.getEntity().getShooter() instanceof Player var2 && this.a(var2, PropHuntGamer.class) != null) {
+   public void onProjectileHit(ProjectileHitEvent event) {
+      if (event.getEntity().getShooter() instanceof Player var2 && this.getActiveGamer(var2, PropHuntGamer.class) != null) {
          event.getEntity().remove();
       }
    }
 
    @EventHandler
-   public void a(EntityDamageEvent event) {
-      if (event.getCause() != DamageCause.CUSTOM && this.a(event.getEntity(), PropHuntGamer.class) != null) {
+   public void onEntityDamage(EntityDamageEvent event) {
+      if (event.getCause() != DamageCause.CUSTOM && this.getActiveGamer(event.getEntity(), PropHuntGamer.class) != null) {
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(EntityDamageByEntityEvent event) {
+   public void onEntityDamageByProjectile(EntityDamageByEntityEvent event) {
       if (event.getDamager() instanceof Projectile var2 && var2.getShooter() instanceof Player var3) {
-         PropHuntGamer propHuntGamer = this.a(var3, PropHuntGamer.class);
-         if (propHuntGamer == null || propHuntGamer.f()) {
+         PropHuntGamer propHuntGamer = this.getActiveGamer(var3, PropHuntGamer.class);
+         if (propHuntGamer == null || propHuntGamer.isSpectator()) {
             return;
          }
 
          PropHuntGame propHuntGame = propHuntGamer.getGame();
-         if (propHuntGamer.getTeam6() != propHuntGame.getTeam2()) {
+         if (propHuntGamer.getTeam() != propHuntGame.getSeekerTeam()) {
             event.setCancelled(true);
             return;
          }
 
-         PropHuntGamer propHuntGamer2 = this.a(event.getEntity(), PropHuntGamer.class);
+         PropHuntGamer propHuntGamer2 = this.getActiveGamer(event.getEntity(), PropHuntGamer.class);
          if (propHuntGamer2 == null) {
-            PropHuntProp propHuntProp = propHuntGame.a(event.getEntity().getLocation());
+            PropHuntProp propHuntProp = propHuntGame.findPropAt(event.getEntity().getLocation());
             if (propHuntProp != null && propHuntProp.getOwner() != null) {
-               propHuntGamer2 = this.a(propHuntProp.getOwner(), PropHuntGamer.class);
+               propHuntGamer2 = this.getActiveGamer(propHuntProp.getOwner(), PropHuntGamer.class);
             }
          }
 
-         if (propHuntGamer2 == null || propHuntGamer2.f()) {
+         if (propHuntGamer2 == null || propHuntGamer2.isSpectator()) {
             return;
          }
 
          event.setCancelled(true);
-         propHuntGamer.a(propHuntGamer2, 2.0);
+         propHuntGamer.damageHider(propHuntGamer2, 2.0);
       }
    }
 
    @EventHandler
-   public void b(EntityDamageByEntityEvent event) {
+   public void onEntityDamageByPlayer(EntityDamageByEntityEvent event) {
       if (event.getDamager() instanceof Player var2) {
-         PropHuntGamer propHuntGamer = this.a(var2, PropHuntGamer.class);
-         if (propHuntGamer == null || propHuntGamer.f()) {
+         PropHuntGamer propHuntGamer = this.getActiveGamer(var2, PropHuntGamer.class);
+         if (propHuntGamer == null || propHuntGamer.isSpectator()) {
             return;
          }
 
          PropHuntGame propHuntGame = propHuntGamer.getGame();
-         if (propHuntGamer.getTeam6() == propHuntGame.getTeam4()) {
-            propHuntGamer.x();
+         if (propHuntGamer.getTeam() == propHuntGame.getHiderTeam()) {
+            propHuntGamer.handleLeftClick();
          }
 
-         if (propHuntGamer.getTeam6() == propHuntGame.getTeam4() || propHuntGamer.v() > 0) {
+         if (propHuntGamer.getTeam() == propHuntGame.getHiderTeam() || propHuntGamer.getStunTimer() > 0) {
             event.setCancelled(true);
             return;
          }
 
-         PropHuntProp propHuntProp = propHuntGame.b(var2.getEyeLocation());
+         PropHuntProp propHuntProp = propHuntGame.raycastProp(var2.getEyeLocation());
          if (propHuntProp == null || propHuntProp.getOwner() == null) {
             event.setCancelled(true);
             return;
@@ -113,36 +113,36 @@ public class PropHuntListener extends GameListener {
          }
 
          event.setCancelled(true);
-         propHuntGamer.a(propHuntGamer2, 2.0);
+         propHuntGamer.damageHider(propHuntGamer2, 2.0);
       }
    }
 
    @EventHandler
-   public void a(AsyncPacketEntityInteractEvent event) {
-      Bukkit.getScheduler().runTask(this.manager2.getEngine().getPlugin(), () -> {
+   public void onAsyncPacketEntityInteract(AsyncPacketEntityInteractEvent event) {
+      Bukkit.getScheduler().runTask(this.propHuntManager.getEngine().getPlugin(), () -> {
          Player player = event.getPlayer();
-         PropHuntGamer propHuntGamer = this.a(player, PropHuntGamer.class);
-         if (propHuntGamer != null && !propHuntGamer.f()) {
+         PropHuntGamer propHuntGamer = this.getActiveGamer(player, PropHuntGamer.class);
+         if (propHuntGamer != null && !propHuntGamer.isSpectator()) {
             PropHuntGame propHuntGame = propHuntGamer.getGame();
 
-            for (PropHuntInspectionMarker propHuntInspectionMarker : propHuntGamer.getMap34().values()) {
+            for (PropHuntInspectionMarker propHuntInspectionMarker : propHuntGamer.getInspectionMarkers().values()) {
                if (propHuntInspectionMarker.getHologramEntity().getEntity().getEntityId() == event.getId()) {
                   if (event.isAttack()) {
-                     PropHuntProp propHuntProp = propHuntGame.b(player.getEyeLocation());
-                     if (propHuntProp == null || propHuntProp.getOwner() == null || propHuntGamer.getTeam6() != propHuntGame.getTeam2()) {
+                     PropHuntProp propHuntProp = propHuntGame.raycastProp(player.getEyeLocation());
+                     if (propHuntProp == null || propHuntProp.getOwner() == null || propHuntGamer.getTeam() != propHuntGame.getSeekerTeam()) {
                         return;
                      }
 
                      PropHuntGamer propHuntGamer2 = (PropHuntGamer)propHuntGame.getGamers().c(propHuntProp.getOwner());
                      if (propHuntGamer2 != null) {
-                        if (propHuntGamer2.u() > 0) {
+                        if (propHuntGamer2.getCamouflageTimer() > 0) {
                            player.leaveVehicle();
                         }
 
-                        propHuntGamer.a(propHuntGamer2, 2.0);
+                        propHuntGamer.damageHider(propHuntGamer2, 2.0);
                      }
                   } else {
-                     propHuntGamer.y();
+                     propHuntGamer.handleRightClick();
                   }
                   break;
                }
@@ -154,31 +154,31 @@ public class PropHuntListener extends GameListener {
    }
 
    @EventHandler
-   public void b(PlayerInteractAtEntityEvent event) {
+   public void onPropInteractAtEntity(PlayerInteractAtEntityEvent event) {
       Player player = event.getPlayer();
-      PropHuntGamer propHuntGamer = this.a(player, PropHuntGamer.class);
-      if (propHuntGamer != null && !propHuntGamer.f() && VersionAdapters.get().isMainHandInteract(this.manager2.getEngine().getPlatform(), event)) {
-         propHuntGamer.y();
+      PropHuntGamer propHuntGamer = this.getActiveGamer(player, PropHuntGamer.class);
+      if (propHuntGamer != null && !propHuntGamer.isSpectator() && VersionAdapters.get().isMainHandInteract(this.propHuntManager.getEngine().getPlatform(), event)) {
+         propHuntGamer.handleRightClick();
          event.setCancelled(true);
       }
    }
 
    @EventHandler
-   public void a(PlayerInteractEvent event) {
+   public void onPlayerInteract(PlayerInteractEvent event) {
       Player player = event.getPlayer();
-      PropHuntGamer propHuntGamer = this.a(player, PropHuntGamer.class);
-      if (propHuntGamer != null && !propHuntGamer.f()) {
-         if (!VersionAdapters.get().isMainHandInteract(this.manager2.getEngine().getPlatform(), event)) {
+      PropHuntGamer propHuntGamer = this.getActiveGamer(player, PropHuntGamer.class);
+      if (propHuntGamer != null && !propHuntGamer.isSpectator()) {
+         if (!VersionAdapters.get().isMainHandInteract(this.propHuntManager.getEngine().getPlatform(), event)) {
             event.setCancelled(true);
          } else {
-            if (System.currentTimeMillis() - propHuntGamer.toUser().f() > 100L) {
-               if (EngineUtils.a(event.getAction())) {
-                  propHuntGamer.x();
-               } else if (EngineUtils.b(event.getAction())) {
-                  propHuntGamer.y();
+            if (System.currentTimeMillis() - propHuntGamer.toUser().getLastInteractionTime() > 100L) {
+               if (EngineUtils.isLeftClick(event.getAction())) {
+                  propHuntGamer.handleLeftClick();
+               } else if (EngineUtils.isRightClick(event.getAction())) {
+                  propHuntGamer.handleRightClick();
                }
 
-               propHuntGamer.toUser().a(System.currentTimeMillis());
+               propHuntGamer.toUser().setLastInteractionTime(System.currentTimeMillis());
             }
 
             if (event.getMaterial() != Material.BOW) {
@@ -189,20 +189,20 @@ public class PropHuntListener extends GameListener {
    }
 
    @EventHandler
-   public void a(PlayerMoveEvent event) {
+   public void onPlayerMove(PlayerMoveEvent event) {
       Location location = event.getTo();
       Player player = event.getPlayer();
-      PropHuntGamer propHuntGamer = this.a(player, PropHuntGamer.class);
-      if (propHuntGamer != null && location != null && !Locations.a(location, event.getFrom())) {
+      PropHuntGamer propHuntGamer = this.getActiveGamer(player, PropHuntGamer.class);
+      if (propHuntGamer != null && location != null && !Locations.isSameBlock(location, event.getFrom())) {
          PropHuntGame propHuntGame = propHuntGamer.getGame();
-         if (propHuntGamer.f()) {
-            if (!propHuntGame.getMap().getPlayZone().a(location)) {
+         if (propHuntGamer.isSpectator()) {
+            if (!propHuntGame.getMap().getPlayZone().contains(location)) {
                player.setFlying(true);
-               propHuntGamer.a(propHuntGame.getMap().getSpectator());
+               propHuntGamer.teleport(propHuntGame.getMap().getSpectator());
             }
-         } else if (propHuntGamer.getTeam6() == propHuntGame.getTeam4()) {
+         } else if (propHuntGamer.getTeam() == propHuntGame.getHiderTeam()) {
             PropHuntProp propHuntProp = propHuntGamer.getProp();
-            List list = (List)propHuntGame.x().get(propHuntProp.getUniqueId());
+            List list = (List)propHuntGame.getPropInspectors().get(propHuntProp.getUniqueId());
             if (list == null) {
                return;
             }
@@ -210,9 +210,9 @@ public class PropHuntListener extends GameListener {
             for (UUID uuid : new ArrayList<UUID>(list)) {
                PropHuntGamer propHuntGamer2 = (PropHuntGamer)propHuntGame.getGamers().a(uuid);
                if (propHuntGamer2 != null) {
-                  PropHuntInspectionMarker propHuntInspectionMarker = (PropHuntInspectionMarker)propHuntGamer2.getMap34().get(propHuntProp.getUniqueId());
+                  PropHuntInspectionMarker propHuntInspectionMarker = (PropHuntInspectionMarker)propHuntGamer2.getInspectionMarkers().get(propHuntProp.getUniqueId());
                   if (propHuntInspectionMarker != null) {
-                     propHuntGamer2.a(propHuntProp.getUniqueId(), propHuntInspectionMarker);
+                     propHuntGamer2.removeInspectionMarker(propHuntProp.getUniqueId(), propHuntInspectionMarker);
                   }
                }
             }
@@ -221,12 +221,12 @@ public class PropHuntListener extends GameListener {
    }
 
    @EventHandler
-   public void a(EntityDismountEvent event) {
-      PropHuntGamer propHuntGamer = this.a(event.getEntity(), PropHuntGamer.class);
-      if (propHuntGamer != null && !propHuntGamer.f()) {
-         PropHuntProp propHuntProp = (PropHuntProp)propHuntGamer.getGame().s().get(event.getDismounted().getUniqueId());
+   public void onEntityDismount(EntityDismountEvent event) {
+      PropHuntGamer propHuntGamer = this.getActiveGamer(event.getEntity(), PropHuntGamer.class);
+      if (propHuntGamer != null && !propHuntGamer.isSpectator()) {
+         PropHuntProp propHuntProp = (PropHuntProp)propHuntGamer.getGame().getProps().get(event.getDismounted().getUniqueId());
          if (propHuntProp != null) {
-            propHuntGamer.f(0);
+            propHuntGamer.setCamouflageTimer(0);
             Player player = propHuntGamer.toPlayer();
             player.setExp(0.0F);
             player.setLevel(0);

@@ -17,19 +17,19 @@ public class AnimalSlaughterSetPlayerSpawnStep implements ClickSetupStep {
         this.animalSlaughterSetup = animalSlaughterSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.animalSlaughterSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  are teleported to on game start.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.animalSlaughterSetup.getUser().toPlayer();
-        this.animalSlaughterSetup.getHotbar().a(0, () -> {
+        this.animalSlaughterSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.animalSlaughterSetup.i().getPlayZone().a(location)) {
-                this.animalSlaughterSetup.i().setSpawn(location);
-                this.animalSlaughterSetup.a((ro.fr33styler.arcade.engine.setup.SetupStep) null);
+            if (this.animalSlaughterSetup.getRoundMap().getPlayZone().contains(location)) {
+                this.animalSlaughterSetup.getRoundMap().setSpawn(location);
+                this.animalSlaughterSetup.advanceStep((ro.fr33styler.arcade.engine.setup.SetupStep) null);
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

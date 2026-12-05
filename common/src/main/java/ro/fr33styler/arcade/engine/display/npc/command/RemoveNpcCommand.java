@@ -32,14 +32,14 @@ public class RemoveNpcCommand extends BaseCommandExecutor {
 
       for (int index2 = 0; index2 < 20; index2++) {
          location.add(vector);
-         Iterator iterator = this.manager.getStorage().getStorage2().getNpcs().iterator();
+         Iterator iterator = this.manager.getStorage().getNpcStorage().getNpcs().iterator();
 
          while (iterator.hasNext()) {
             Location location2 = (Location)iterator.next();
-            if (Locations.b(location2, location) <= 4.0) {
+            if (Locations.distanceSquared(location2, location) <= 4.0) {
                iterator.remove();
-               this.manager.getEngine().getDisplayManager().b(location2);
-               this.manager.getStorage().getStorage2().c();
+               this.manager.getEngine().getDisplayManager().removeNpcDisplay(location2);
+               this.manager.getStorage().getNpcStorage().save();
                player.sendMessage("§aNPC removed!");
                return;
             }

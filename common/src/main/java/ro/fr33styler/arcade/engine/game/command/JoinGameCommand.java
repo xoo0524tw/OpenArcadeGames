@@ -20,7 +20,7 @@ public class JoinGameCommand implements CommandExecutor {
 
     public JoinGameCommand(AbstractGameManager manager2) {
         this.manager = manager2;
-        this.arguments = new DefaultArgumentSet(new Argument[] { new CollectionArgument("id", null, manager2.getSessions().f().keySet()) });
+        this.arguments = new DefaultArgumentSet(new Argument[] { new CollectionArgument("id", null, manager2.getSessions().getSessions().keySet()) });
     }
 
     public boolean isPlayerOnly() {

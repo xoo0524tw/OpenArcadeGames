@@ -51,8 +51,8 @@ public class MiniWallsMap extends BaseGameMap {
       return this.walls;
    }
 
-   public MiniWallsTeamSettings a(MiniWallsTeamColor miniWallsTeamColor) {
-      return switch (MiniWallsStageSwitchTable.a[miniWallsTeamColor.ordinal()]) {
+   public MiniWallsTeamSettings getTeamSettings(MiniWallsTeamColor miniWallsTeamColor) {
+      return switch (MiniWallsStageSwitchTable.STAGE_ORDINAL_MAP[miniWallsTeamColor.ordinal()]) {
          case 1 -> this.teamRed;
          case 2 -> this.teamBlue;
          case 3 -> this.teamGreen;

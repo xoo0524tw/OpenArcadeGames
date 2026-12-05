@@ -18,7 +18,7 @@ public class BombLobbersAddBlueTeamSpawnStep implements ClickSetupStep, Repeatab
         this.bombLobbersSetup = bombLobbersSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.bombLobbersSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the blue");
         defaultUser.sendMessage("§e  team players spawn at. If you made a mistake");
@@ -26,31 +26,31 @@ public class BombLobbersAddBlueTeamSpawnStep implements ClickSetupStep, Repeatab
         defaultUser.sendMessage("§e  click the yellow dye to continue.");
     }
 
-    public void b() {
-        this.bombLobbersSetup.getMap16().getBlueTeam().getSpawns().clear();
+    public void onUndo() {
+        this.bombLobbersSetup.getMap().getBlueTeam().getSpawns().clear();
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.bombLobbersSetup.getUser().toPlayer();
-        this.bombLobbersSetup.getHotbar().a(0, () -> {
+        this.bombLobbersSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.bombLobbersSetup.getMap16().getBlueTeam().getPlayZone().a(location)) {
-                this.bombLobbersSetup.getMap16().getBlueTeam().getSpawns().add(location);
-                player.sendMessage("§eSpawn location added. §8(§b" + this.bombLobbersSetup.getMap16().getBlueTeam().getSpawns().size() + "§8)");
-                if (this.bombLobbersSetup.getMap16().getBlueTeam().getSpawns().size() == 1) {
-                    this.e();
+            if (this.bombLobbersSetup.getMap().getBlueTeam().getPlayZone().contains(location)) {
+                this.bombLobbersSetup.getMap().getBlueTeam().getSpawns().add(location);
+                player.sendMessage("§eSpawn location added. §8(§b" + this.bombLobbersSetup.getMap().getBlueTeam().getSpawns().size() + "§8)");
+                if (this.bombLobbersSetup.getMap().getBlueTeam().getSpawns().size() == 1) {
+                    this.addFinishButton();
                 }
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lAdd spawn").build());
-        this.bombLobbersSetup.getHotbar().a(1, () -> {
-            this.b();
+        this.bombLobbersSetup.getHotbar().setSlot(1, () -> {
+            this.onUndo();
             player.sendMessage("§eBlue team spawns have been reset!");
         }, new ItemBuilder(ArcadeMaterial.RED_DYE).setDisplayName("§c§lReset blue team spawns").build());
     }
 
-    private void e() {
-        this.bombLobbersSetup.getHotbar().a(2, () -> this.bombLobbersSetup.a((ro.fr33styler.arcade.engine.setup.SetupStep) null), new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§a§lFinish setup").build());
+    private void addFinishButton() {
+        this.bombLobbersSetup.getHotbar().setSlot(2, () -> this.bombLobbersSetup.advanceStep((ro.fr33styler.arcade.engine.setup.SetupStep) null), new ItemBuilder(ArcadeMaterial.YELLOW_DYE).setDisplayName("§a§lFinish setup").build());
     }
 }

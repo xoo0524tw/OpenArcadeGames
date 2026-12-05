@@ -9,13 +9,13 @@ import ro.fr33styler.arcade.support.text.Strings;
 
 public class QuakeGamer extends BaseGamer {
 
-    private int b;
+    private int kills;
 
-    private int c;
+    private int deaths;
 
-    private int d;
+    private int shotCooldown;
 
-    private int e;
+    private int dashCooldown;
 
     private final QuakeGame game;
 
@@ -28,56 +28,56 @@ public class QuakeGamer extends BaseGamer {
         return this.game;
     }
 
-    public int m() {
-        return this.b;
+    public int getKills() {
+        return this.kills;
     }
 
-    public void c(int index) {
-        this.b = index;
+    public void setKills(int index) {
+        this.kills = index;
     }
 
-    public int n() {
-        return this.c;
+    public int getDeaths() {
+        return this.deaths;
     }
 
-    public void d(int index) {
-        this.c = index;
+    public void setDeaths(int index) {
+        this.deaths = index;
     }
 
-    public int o() {
-        return this.d;
+    public int getShotCooldown() {
+        return this.shotCooldown;
     }
 
-    public void e(int index) {
-        this.d = index;
+    public void setShotCooldown(int index) {
+        this.shotCooldown = index;
     }
 
-    public int q() {
-        return this.e;
+    public int getDashCooldown() {
+        return this.dashCooldown;
     }
 
-    public void f(int index) {
-        this.e = index;
+    public void setDashCooldown(int index) {
+        this.dashCooldown = index;
     }
 
-    private void s() {
+    private void saveStatistics() {
         QuakeStatistics quakeStatistics = this.game.getManager().getData(this.getUUID());
-        if (quakeStatistics.a()) {
-            quakeStatistics.a(quakeStatistics.getWins() + this.getWins());
+        if (quakeStatistics.isLoaded()) {
+            quakeStatistics.setWins(quakeStatistics.getWins() + this.getWins());
             if (this.getWins() > 0) {
-                quakeStatistics.d(quakeStatistics.getCurrentWinStreak() + 1);
+                quakeStatistics.setCurrentWinStreak(quakeStatistics.getCurrentWinStreak() + 1);
                 if (quakeStatistics.getWinStreak() < quakeStatistics.getCurrentWinStreak()) {
-                    quakeStatistics.c(quakeStatistics.getCurrentWinStreak());
+                    quakeStatistics.setWinStreak(quakeStatistics.getCurrentWinStreak());
                 }
             } else if (this.getLoses() > 0) {
-                quakeStatistics.d(0);
+                quakeStatistics.setCurrentWinStreak(0);
             }
-            quakeStatistics.b(quakeStatistics.getLoses() + this.getLoses());
-            quakeStatistics.e(quakeStatistics.d() + this.b);
-            quakeStatistics.f(quakeStatistics.e() + this.c);
-            this.b(quakeStatistics.getMap());
-            this.game.getManager().getStorage().e().b(quakeStatistics);
-            this.game.getManager().getStorage().e().a(this);
+            quakeStatistics.setLoses(quakeStatistics.getLoses() + this.getLoses());
+            quakeStatistics.setKills(quakeStatistics.getKills() + this.kills);
+            quakeStatistics.setDeaths(quakeStatistics.getDeaths() + this.deaths);
+            this.saveProperties(quakeStatistics.getMap());
+            this.game.getManager().getStorage().getStatisticsRepository().saveStatistics(quakeStatistics);
+            this.game.getManager().getStorage().getStatisticsRepository().savePeriodicStatistics(this);
         }
     }
 
@@ -85,13 +85,13 @@ public class QuakeGamer extends BaseGamer {
     public String getVariable(String text) {
         return switch(text) {
             case "kills" ->
-                String.valueOf(this.b);
+                String.valueOf(this.kills);
             case "shot_cooldown_bar" ->
-                Strings.a('■', 10, (double) this.d / this.game.getSettings().getShotCooldown());
+                Strings.formatProgressBar('■', 10, (double) this.shotCooldown / this.game.getSettings().getShotCooldown());
             case "shot_remaining" ->
-                Strings.a(this.d / 20.0F, 1);
+                Strings.formatFixedDecimal(this.shotCooldown / 20.0F, 1);
             case "dash_remaining" ->
-                Strings.a(this.e / 20.0F, 1);
+                Strings.formatFixedDecimal(this.dashCooldown / 20.0F, 1);
             default ->
                 super.getVariable(text);
         };
@@ -100,7 +100,7 @@ public class QuakeGamer extends BaseGamer {
     @Override
     public Boolean getCondition(String text) {
         if (text.equals("IN_TOP")) {
-            QuakeGamer[] quakeGamers = this.game.getGamers8();
+            QuakeGamer[] quakeGamers = this.game.getStandings();
             if (quakeGamers == null) {
                 return null;
             }
@@ -114,12 +114,12 @@ public class QuakeGamer extends BaseGamer {
             }
             return false;
         } else {
-            return text.equals("HAS_DASH") ? this.e > 0 : super.getCondition(text);
+            return text.equals("HAS_DASH") ? this.dashCooldown > 0 : super.getCondition(text);
         }
     }
 
-    public void r() {
-        if (!this.f()) {
+    public void updateCompassTarget() {
+        if (!this.isSpectator()) {
             double doubleVal = 0.0;
             Location location = null;
             Location location2 = this.player.getLocation();
@@ -141,15 +141,15 @@ public class QuakeGamer extends BaseGamer {
 
     @Override
     public void leave() {
-        this.s();
-        this.game.getGamers().b(this);
-        if (this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying() && this.game.getGamers().a() == 1) {
+        this.saveStatistics();
+        this.game.getGamers().remove(this);
+        if (this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying() && this.game.getGamers().getAliveCount() == 1) {
             for (QuakeGamer quakeGamer : this.game.getGamers()) {
-                if (!quakeGamer.f()) {
-                    quakeGamer.c(this.game.getSettings().getKillsToWin());
+                if (!quakeGamer.isSpectator()) {
+                    quakeGamer.setKills(this.game.getSettings().getKillsToWin());
                 }
             }
-            this.game.w();
+            this.game.finishGame();
         }
         super.leave();
     }

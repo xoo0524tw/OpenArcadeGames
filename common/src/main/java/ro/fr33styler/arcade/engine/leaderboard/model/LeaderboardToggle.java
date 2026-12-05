@@ -8,22 +8,22 @@ import java.util.List;
 import org.bukkit.Location;
 
 public class LeaderboardToggle {
-   private final String a;
+   private final String id;
    private final LeaderboardToggleSettings settings;
    private final DefaultEngine engine;
    private final List<String> list = new ArrayList<>();
 
    public LeaderboardToggle(DefaultEngine engine2, String text, LeaderboardToggleSettings settings2) {
-      this.a = text;
+      this.id = text;
       this.settings = settings2;
       this.engine = engine2;
    }
 
-   public String a() {
-      return this.a;
+   public String getId() {
+      return this.id;
    }
 
-   public Location b() {
+   public Location getLocation() {
       return this.settings.getLocation();
    }
 
@@ -39,11 +39,11 @@ public class LeaderboardToggle {
       return this.list;
    }
 
-   public void f() {
+   public void refreshAvailableModes() {
       this.list.clear();
 
       for (String text : this.settings.getLeaderboardIds()) {
-         LeaderboardGroup leaderboardGroup = (LeaderboardGroup)this.engine.getDisplayManager().b().get(text);
+         LeaderboardGroup leaderboardGroup = (LeaderboardGroup)this.engine.getDisplayManager().getLeaderboardGroups().get(text);
          if (leaderboardGroup != null) {
             if (this.list.isEmpty() && leaderboardGroup.getMap().isEmpty()) {
                return;

@@ -18,13 +18,13 @@ public abstract class LeaderboardSource {
       return this.settings;
    }
 
-   public abstract String b();
+   public abstract String getSourceTitle();
 
-   public abstract String c();
+   public abstract String getModeTitle();
 
-   public abstract LeaderboardEntry[] a(LeaderboardPeriod var1);
+   public abstract LeaderboardEntry[] getTopEntries(LeaderboardPeriod var1);
 
-   public abstract void a(Player var1, LeaderboardPeriod var2, BiConsumer<LeaderboardEntry, Integer> var3);
+   public abstract void fetchPlayerRank(Player var1, LeaderboardPeriod var2, BiConsumer<LeaderboardEntry, Integer> var3);
 
-   public abstract void d();
+   public abstract void refreshCache();
 }

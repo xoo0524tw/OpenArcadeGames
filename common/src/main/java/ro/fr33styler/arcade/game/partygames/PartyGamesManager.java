@@ -93,7 +93,7 @@ public class PartyGamesManager extends AbstractGameManager {
    @Override
    public void loadPlayerData(Player player) {
       PartyGamesStatistics partyGamesStatistics = new PartyGamesStatistics(this, player.getUniqueId(), player.getName());
-      this.storage.e().a(partyGamesStatistics);
+      this.storage.getStatisticsRepository().loadStatistics(partyGamesStatistics);
       this.playerStats.put(player.getUniqueId(), partyGamesStatistics);
    }
 
@@ -112,14 +112,14 @@ public class PartyGamesManager extends AbstractGameManager {
 
    public void updateTeamStats(UUID uuid, PartyGamesTeamMember partyGamesTeamMember) {
       PartyGamesStatistics partyGamesStatistics = this.getData(uuid);
-      if (partyGamesStatistics != null && partyGamesStatistics.a()) {
-         partyGamesStatistics.a(partyGamesTeamMember);
-         this.storage.e().b(partyGamesStatistics);
+      if (partyGamesStatistics != null && partyGamesStatistics.isLoaded()) {
+         partyGamesStatistics.recordMatchStats(partyGamesTeamMember);
+         this.storage.getStatisticsRepository().saveStatistics(partyGamesStatistics);
       } else {
-         this.storage.e().a(uuid, partyGamesTeamMember);
+         this.storage.getStatisticsRepository().saveAllTimeMatchStats(uuid, partyGamesTeamMember);
       }
 
-      this.storage.e().b(uuid, partyGamesTeamMember);
+      this.storage.getStatisticsRepository().savePeriodicMatchStats(uuid, partyGamesTeamMember);
    }
 
    @Override
@@ -136,9 +136,9 @@ public class PartyGamesManager extends AbstractGameManager {
    @Override
    protected void populateMenu(GameMenuPage gameMenuPage, Context context) {
       super.populateMenu(gameMenuPage, context);
-      gameMenuPage.page().a(35, defaultUser -> {
+      gameMenuPage.page().setSlot(35, defaultUser -> {
          defaultUser.toPlayer().closeInventory();
-         this.getSessions().a(defaultUser);
+         this.getSessions().rejoin(defaultUser);
       }, new ItemBuilder(Material.ENDER_PEARL).setDisplayName(this.getMessages().getJoinGuiRejoinName()).setLore(this.getMessages().getJoinGuiRejoinLore()).build());
    }
 
@@ -160,12 +160,12 @@ public class PartyGamesManager extends AbstractGameManager {
    private void loadArenaConfigs() {
       File file = new File(this.getDataFolder(), "tweaks/per game/");
       PartyGamesConfiguration partyGamesConfiguration = new PartyGamesConfiguration();
-      partyGamesConfiguration.a(this.getConfigManager(), new File(file, "id_1"));
+      partyGamesConfiguration.load(this.getConfigManager(), new File(file, "id_1"));
       this.configurations.put("id_1", this.defaultConfiguration);
-      Files.a(file, file2 -> {
+      Files.forEachChild(file, file2 -> {
          if (file2.isDirectory()) {
             PartyGamesConfiguration partyGamesConfiguration2 = new PartyGamesConfiguration();
-            partyGamesConfiguration2.a(this.getConfigManager(), file2);
+            partyGamesConfiguration2.load(this.getConfigManager(), file2);
             this.configurations.put(file2.getName(), partyGamesConfiguration2);
          }
       });
@@ -174,14 +174,14 @@ public class PartyGamesManager extends AbstractGameManager {
    @Override
    protected void reloadConfig() {
       super.reloadConfig();
-      this.defaultConfiguration.a(this.getEngine().getConfigManager(), this.getDataFolder());
+      this.defaultConfiguration.load(this.getEngine().getConfigManager(), this.getDataFolder());
       this.loadArenaConfigs();
    }
 
    @Override
    public void start() {
       this.fallingBlockFactory = VersionAdapters.get().createPartyGamesFallingBlockFactorySelector().select();
-      this.storage.e().b();
+      this.storage.getStatisticsRepository().createTables();
       super.start();
       this.getEngine().getAddonManager().registerListener(this.listener);
    }

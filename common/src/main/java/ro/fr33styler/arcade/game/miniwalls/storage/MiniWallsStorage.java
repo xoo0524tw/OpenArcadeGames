@@ -12,20 +12,20 @@ import ro.fr33styler.arcade.game.miniwalls.statistics.storage.MiniWallsStatistic
 
 public class MiniWallsStorage extends GameStorage {
    private final GameMapStorage<MiniWallsMap> storage;
-   private final NpcStorage storage2;
-   private final SignStorage storage3;
+   private final NpcStorage npcStorage;
+   private final SignStorage signStorage;
    private final MiniWallsStatisticsRepository miniWallsStatisticsRepository;
-   private final LeaderboardStorage storage4;
-   private final GameTemplateStorage<MiniWallsMap> storage5;
+   private final LeaderboardStorage leaderboardStorage;
+   private final GameTemplateStorage<MiniWallsMap> templateStorage;
 
    public MiniWallsStorage(MiniWallsManager miniWallsManager) {
       super(miniWallsManager);
       this.storage = new GameMapStorage(miniWallsManager.getConfigManager(), this.file, MiniWallsMap::new);
-      this.storage2 = new NpcStorage(miniWallsManager.getConfigManager(), this.file);
-      this.storage3 = new SignStorage(miniWallsManager.getConfigManager(), this.file);
+      this.npcStorage = new NpcStorage(miniWallsManager.getConfigManager(), this.file);
+      this.signStorage = new SignStorage(miniWallsManager.getConfigManager(), this.file);
       this.miniWallsStatisticsRepository = new MiniWallsStatisticsRepository(miniWallsManager.getEngine());
-      this.storage4 = new LeaderboardStorage(miniWallsManager.getConfigManager(), this.file);
-      this.storage5 = new GameTemplateStorage(miniWallsManager.getConfigManager(), this.file, MiniWallsMap::new);
+      this.leaderboardStorage = new LeaderboardStorage(miniWallsManager.getConfigManager(), this.file);
+      this.templateStorage = new GameTemplateStorage(miniWallsManager.getConfigManager(), this.file, MiniWallsMap::new);
    }
 
    @Override
@@ -34,26 +34,26 @@ public class MiniWallsStorage extends GameStorage {
    }
 
    @Override
-   public NpcStorage getStorage2() {
-      return this.storage2;
+   public NpcStorage getNpcStorage() {
+      return this.npcStorage;
    }
 
    @Override
-   public SignStorage getStorage3() {
-      return this.storage3;
+   public SignStorage getSignStorage() {
+      return this.signStorage;
    }
 
-   public MiniWallsStatisticsRepository e() {
+   public MiniWallsStatisticsRepository getStatisticsRepository() {
       return this.miniWallsStatisticsRepository;
    }
 
    @Override
-   public LeaderboardStorage getStorage4() {
-      return this.storage4;
+   public LeaderboardStorage getLeaderboardStorage() {
+      return this.leaderboardStorage;
    }
 
    @Override
-   public GameTemplateStorage<MiniWallsMap> getStorage5() {
-      return this.storage5;
+   public GameTemplateStorage<MiniWallsMap> getTemplateStorage() {
+      return this.templateStorage;
    }
 }

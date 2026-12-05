@@ -21,22 +21,22 @@ public class MinecartRacingSetMinecartSpawnStep implements ClickSetupStep {
         this.minecartRacingSetup = minecartRacingSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.minecartRacingSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the minecart");
         defaultUser.sendMessage("§e  spawns.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.minecartRacingSetup.getUser().toPlayer();
-        this.minecartRacingSetup.getHotbar().a(0, () -> {
+        this.minecartRacingSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.minecartRacingSetup.i().getPlayZone().a(location)) {
+            if (this.minecartRacingSetup.getRoundMap().getPlayZone().contains(location)) {
                 this.minecartRacingLane.setMinecart(location);
-                if (this.minecartRacingSetup.getMap2().getMaximumPlayers() == this.minecartRacingSetup.i().getColorsData().size()) {
-                    this.minecartRacingSetup.a((ro.fr33styler.arcade.engine.setup.SetupStep) null);
+                if (this.minecartRacingSetup.getPartyGamesMap().getMaximumPlayers() == this.minecartRacingSetup.getRoundMap().getColorsData().size()) {
+                    this.minecartRacingSetup.advanceStep((ro.fr33styler.arcade.engine.setup.SetupStep) null);
                 } else {
-                    this.minecartRacingSetup.a(new MinecartRacingAddLaneStep(this.minecartRacingSetup));
+                    this.minecartRacingSetup.advanceStep(new MinecartRacingAddLaneStep(this.minecartRacingSetup));
                 }
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");

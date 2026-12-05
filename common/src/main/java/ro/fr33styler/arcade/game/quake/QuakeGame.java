@@ -24,13 +24,13 @@ import ro.fr33styler.arcade.api.engine.game.phase.Lifecycle;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class QuakeGame extends AbstractGame implements GameEventHandler {
-   private int c;
+   private int timeLeft;
    private QuakeGamer[] gamers;
    private final QuakeMap map;
    private final QuakeManager manager;
    private final ScoreboardTeam scoreboardTeam;
    private final Lifecycle lifecycle = new QuakeLifecycle(this);
-   private final DefaultGamerSet<QuakeGamer> gamers2 = new DefaultGamerSet();
+   private final DefaultGamerSet<QuakeGamer> gamerSet = new DefaultGamerSet();
    private final Set<GameAction> set = EnumSet.allOf(GameAction.class);
 
    public QuakeGame(QuakeManager manager2, QuakeMap map2) {
@@ -58,17 +58,17 @@ public class QuakeGame extends AbstractGame implements GameEventHandler {
       return this.manager.getMessages();
    }
 
-   private QuakeConfiguration x() {
-      QuakeConfiguration quakeConfiguration = (QuakeConfiguration)this.getManager().G().get(this.getMap().getId());
-      return quakeConfiguration == null ? this.getManager().getConfiguration5() : quakeConfiguration;
+   private QuakeConfiguration getActiveConfiguration() {
+      QuakeConfiguration quakeConfiguration = (QuakeConfiguration)this.getManager().getPerGameConfigurations().get(this.getMap().getId());
+      return quakeConfiguration == null ? this.getManager().getConfiguration() : quakeConfiguration;
    }
 
    public QuakeSettings getSettings() {
-      return this.x().getSettings();
+      return this.getActiveConfiguration().getSettings();
    }
 
-   public QuakeRewards s() {
-      return this.x().getRewards();
+   public QuakeRewards getRewards() {
+      return this.getActiveConfiguration().getRewards();
    }
 
    public QuakeManager getManager() {
@@ -79,7 +79,7 @@ public class QuakeGame extends AbstractGame implements GameEventHandler {
       return this.set;
    }
 
-   public QuakeGamer[] getGamers8() {
+   public QuakeGamer[] getStandings() {
       return this.gamers;
    }
 
@@ -87,23 +87,23 @@ public class QuakeGame extends AbstractGame implements GameEventHandler {
       this.gamers = gamers3;
    }
 
-   public int v() {
-      return this.c;
+   public int getTimeLeft() {
+      return this.timeLeft;
    }
 
-   public void a(int index) {
-      this.c = index;
+   public void setTimeLeft(int index) {
+      this.timeLeft = index;
    }
 
    @Override
    public DefaultGamerSet<QuakeGamer> getGamers() {
-      return this.gamers2;
+      return this.gamerSet;
    }
 
    @Override
    public String getVariable(String text) {
       if (text.equals("time_left")) {
-         return Strings.a(this.c);
+         return Strings.formatDuration(this.timeLeft);
       }
 
       if (this.gamers != null) {
@@ -112,7 +112,7 @@ public class QuakeGame extends AbstractGame implements GameEventHandler {
          }
 
          if (this.gamers.length > 0 && text.equals("first_kills")) {
-            return String.valueOf(this.gamers[0].m());
+            return String.valueOf(this.gamers[0].getKills());
          }
 
          if (this.gamers.length > 1 && text.equals("second")) {
@@ -120,11 +120,11 @@ public class QuakeGame extends AbstractGame implements GameEventHandler {
          }
 
          if (this.gamers.length > 1 && text.equals("second_kills")) {
-            return String.valueOf(this.gamers[1].m());
+            return String.valueOf(this.gamers[1].getKills());
          }
 
          if (this.gamers.length > 2 && text.equals("third_kills")) {
-            return String.valueOf(this.gamers[2].m());
+            return String.valueOf(this.gamers[2].getKills());
          }
 
          if (this.gamers.length > 2 && text.equals("third")) {
@@ -145,25 +145,25 @@ public class QuakeGame extends AbstractGame implements GameEventHandler {
       };
    }
 
-   public void w() {
-      Arrays.sort(this.gamers, Comparator.comparingInt(QuakeGamer::m).reversed());
-      Context context = Contexts.a(this.manager, this.gamers);
+   public void finishGame() {
+      Arrays.sort(this.gamers, Comparator.comparingInt(QuakeGamer::getKills).reversed());
+      Context context = Contexts.withPodium(this.manager, this.gamers);
 
-      for (QuakeGamer quakeGamer : this.gamers2) {
+      for (QuakeGamer quakeGamer : this.gamerSet) {
          quakeGamer.sendMessages(this.getMessages().getEndingTop(), context);
-         quakeGamer.a(this.getMessages().getSidebarPlaying(), quakeGamer);
-         if (!quakeGamer.getSpectatorOptions().g()) {
+         quakeGamer.updateSidebar(this.getMessages().getSidebarPlaying(), quakeGamer);
+         if (!quakeGamer.getSpectatorOptions().isExternal()) {
             if (this.gamers[0] == quakeGamer) {
-               quakeGamer.a(1);
+               quakeGamer.setWins(1);
                quakeGamer.sendTitle(this.getMessages().getTitleWon(), "", 0, 80, 0);
-               if (this.s().isEnabled()) {
-                  quakeGamer.b(this.s().getWinner());
+               if (this.getRewards().isEnabled()) {
+                  quakeGamer.setRewardCommands(this.getRewards().getWinner());
                }
             } else {
-               quakeGamer.b(1);
+               quakeGamer.setLoses(1);
                quakeGamer.sendTitle(this.getMessages().getTitleLost(), "", 0, 80, 0);
-               if (this.s().isEnabled()) {
-                  quakeGamer.b(this.s().getLosers());
+               if (this.getRewards().isEnabled()) {
+                  quakeGamer.setRewardCommands(this.getRewards().getLosers());
                }
             }
          }

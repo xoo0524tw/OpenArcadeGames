@@ -16,19 +16,19 @@ public class PropHuntSetSeekerSpawnStep implements ClickSetupStep {
         this.propHuntSetup = propHuntSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.propHuntSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the seekers");
         defaultUser.sendMessage("§e  are teleported to.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.propHuntSetup.getUser().toPlayer();
-        this.propHuntSetup.getHotbar().a(0, () -> {
+        this.propHuntSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.propHuntSetup.getMap35().getPlayZone().a(location)) {
-                this.propHuntSetup.getMap35().setSeekerSpawn(location);
-                this.propHuntSetup.a(new PropHuntSetSeekerGraceSpawnStep(this.propHuntSetup));
+            if (this.propHuntSetup.getMap().getPlayZone().contains(location)) {
+                this.propHuntSetup.getMap().setSeekerSpawn(location);
+                this.propHuntSetup.advanceStep(new PropHuntSetSeekerGraceSpawnStep(this.propHuntSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

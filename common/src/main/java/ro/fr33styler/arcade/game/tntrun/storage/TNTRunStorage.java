@@ -12,20 +12,20 @@ import ro.fr33styler.arcade.game.tntrun.statistics.storage.TNTRunStatisticsRepos
 
 public class TNTRunStorage extends GameStorage {
    private final GameMapStorage<TNTRunMap> storage;
-   private final NpcStorage storage2;
-   private final SignStorage storage3;
+   private final NpcStorage npcStorage;
+   private final SignStorage signStorage;
    private final TNTRunStatisticsRepository tNTRunStatisticsRepository;
-   private final LeaderboardStorage storage4;
-   private final GameTemplateStorage<TNTRunMap> storage5;
+   private final LeaderboardStorage leaderboardStorage;
+   private final GameTemplateStorage<TNTRunMap> templateStorage;
 
    public TNTRunStorage(TNTRunManager tNTRunManager) {
       super(tNTRunManager);
       this.storage = new GameMapStorage(tNTRunManager.getConfigManager(), this.file, TNTRunMap::new);
-      this.storage2 = new NpcStorage(tNTRunManager.getConfigManager(), this.file);
-      this.storage3 = new SignStorage(tNTRunManager.getConfigManager(), this.file);
+      this.npcStorage = new NpcStorage(tNTRunManager.getConfigManager(), this.file);
+      this.signStorage = new SignStorage(tNTRunManager.getConfigManager(), this.file);
       this.tNTRunStatisticsRepository = new TNTRunStatisticsRepository(tNTRunManager.getEngine());
-      this.storage4 = new LeaderboardStorage(tNTRunManager.getConfigManager(), this.file);
-      this.storage5 = new GameTemplateStorage(tNTRunManager.getConfigManager(), this.file, TNTRunMap::new);
+      this.leaderboardStorage = new LeaderboardStorage(tNTRunManager.getConfigManager(), this.file);
+      this.templateStorage = new GameTemplateStorage(tNTRunManager.getConfigManager(), this.file, TNTRunMap::new);
    }
 
    @Override
@@ -34,26 +34,26 @@ public class TNTRunStorage extends GameStorage {
    }
 
    @Override
-   public NpcStorage getStorage2() {
-      return this.storage2;
+   public NpcStorage getNpcStorage() {
+      return this.npcStorage;
    }
 
    @Override
-   public SignStorage getStorage3() {
-      return this.storage3;
+   public SignStorage getSignStorage() {
+      return this.signStorage;
    }
 
-   public TNTRunStatisticsRepository e() {
+   public TNTRunStatisticsRepository getStatisticsRepository() {
       return this.tNTRunStatisticsRepository;
    }
 
    @Override
-   public LeaderboardStorage getStorage4() {
-      return this.storage4;
+   public LeaderboardStorage getLeaderboardStorage() {
+      return this.leaderboardStorage;
    }
 
    @Override
-   public GameTemplateStorage<TNTRunMap> getStorage5() {
-      return this.storage5;
+   public GameTemplateStorage<TNTRunMap> getTemplateStorage() {
+      return this.templateStorage;
    }
 }

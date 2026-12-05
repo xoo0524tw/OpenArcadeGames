@@ -15,17 +15,17 @@ public class PartyGamesSetEndingSpawnStep implements ClickSetupStep {
         this.partyGamesSetup = partyGamesSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.partyGamesSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  are teleported to at the end of the game.");
     }
 
-    public void a() {
-        this.partyGamesSetup.getHotbar().a(0, () -> {
+    public void configureHotbar() {
+        this.partyGamesSetup.getHotbar().setSlot(0, () -> {
             Location location = this.partyGamesSetup.getUser().toPlayer().getLocation();
-            this.partyGamesSetup.getMap33().setTopLobby(location);
-            this.partyGamesSetup.a(new PartyGamesSetFirstPodiumStep(this.partyGamesSetup));
+            this.partyGamesSetup.getMap().setTopLobby(location);
+            this.partyGamesSetup.advanceStep(new PartyGamesSetFirstPodiumStep(this.partyGamesSetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet top lobby").build());
     }
 }

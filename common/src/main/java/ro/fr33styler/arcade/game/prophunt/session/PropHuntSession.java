@@ -23,10 +23,10 @@ public class PropHuntSession extends BaseSession {
 
    @Override
    public void addPlayer(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          PropHuntGamer propHuntGamer = new PropHuntGamer(this.game, defaultUser);
-         this.game.getGamers().a(propHuntGamer);
-         propHuntGamer.a(this.game.getMap().getLobby());
+         this.game.getGamers().add(propHuntGamer);
+         propHuntGamer.teleport(this.game.getMap().getLobby());
          return propHuntGamer;
       });
    }
@@ -40,7 +40,7 @@ public class PropHuntSession extends BaseSession {
    public Result canSpectate(User user) {
       if (user.getGamer() instanceof PropHuntGamer var2) {
          PropHuntGame propHuntGame = var2.getGame();
-         if (propHuntGame.getPhase() != propHuntGame.getPhaseLifecycle().getEnding() || !var2.g()) {
+         if (propHuntGame.getPhase() != propHuntGame.getPhaseLifecycle().getEnding() || !var2.isActiveSpectator()) {
             return new Result(false, propHuntGame.getMessages().getJoinAlreadyInGame());
          }
       }
@@ -50,16 +50,16 @@ public class PropHuntSession extends BaseSession {
 
    @Override
    public void addSpectator(User user) {
-      this.a(user, defaultUser -> {
+      this.joinGamer(user, defaultUser -> {
          PropHuntGamer propHuntGamer = new PropHuntGamer(this.game, defaultUser);
-         this.game.getGamers().a(propHuntGamer);
-         propHuntGamer.a(this.game.getMap().getSpectator());
-         propHuntGamer.b(true);
-         propHuntGamer.getSpectatorOptions().e(true);
+         this.game.getGamers().add(propHuntGamer);
+         propHuntGamer.teleport(this.game.getMap().getSpectator());
+         propHuntGamer.setSpectator(true);
+         propHuntGamer.getSpectatorOptions().setExternal(true);
          this.game.getSpectatorTeam().addEntry(propHuntGamer.getName());
 
-         for (PropHuntGamer propHuntGamer2 : this.game.getTeam4().getList()) {
-            PlayerVisibility.b(this.game.getEngine().getPlugin(), propHuntGamer2.toPlayer(), this.game.getGamers());
+         for (PropHuntGamer propHuntGamer2 : this.game.getHiderTeam().getList()) {
+            PlayerVisibility.hideFromRegistry(this.game.getEngine().getPlugin(), propHuntGamer2.toPlayer(), this.game.getGamers());
          }
 
          return propHuntGamer;

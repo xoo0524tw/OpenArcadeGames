@@ -13,7 +13,7 @@ import java.util.List;
 import ro.fr33styler.arcade.api.engine.text.Context;
 
 public class PartyGamesGamer extends BaseGamer implements PartyGamesTeamMember {
-   private int b;
+   private int stars;
    private PartyRoundGamer gamer;
    private final PartyGamesGame game;
 
@@ -26,16 +26,16 @@ public class PartyGamesGamer extends BaseGamer implements PartyGamesTeamMember {
       return this.game;
    }
 
-   public int m() {
-      return this.b;
+   public int getStars() {
+      return this.stars;
    }
 
-   public void c(int index) {
-      this.b = index;
+   public void setStars(int index) {
+      this.stars = index;
    }
 
-   public int n() {
-      return this.gamer.a();
+   public int getRoundScore() {
+      return this.gamer.getScore();
    }
 
    public PartyRoundGamer getGamer() {
@@ -56,9 +56,9 @@ public class PartyGamesGamer extends BaseGamer implements PartyGamesTeamMember {
       }
 
       if (text.equals("stars")) {
-         return String.valueOf(this.b);
+         return String.valueOf(this.stars);
       } else {
-         return text.equals("score") ? String.valueOf(this.getGamer().a()) : super.getVariable(text);
+         return text.equals("score") ? String.valueOf(this.getGamer().getScore()) : super.getVariable(text);
       }
    }
 
@@ -68,7 +68,7 @@ public class PartyGamesGamer extends BaseGamer implements PartyGamesTeamMember {
          return super.getCondition(text);
       }
 
-      List list = !this.game.isRoundStarting() && !this.game.isRoundEnding() ? this.game.getStandings() : this.game.getCurrentRound().getList2();
+      List list = !this.game.isRoundStarting() && !this.game.isRoundEnding() ? this.game.getStandings() : this.game.getCurrentRound().getRoundStandings();
 
       for (int index = 0; index < Math.min(list.size(), 3); index++) {
          if (list.get(index) == this) {
@@ -79,19 +79,19 @@ public class PartyGamesGamer extends BaseGamer implements PartyGamesTeamMember {
       return false;
    }
 
-   private void c(boolean flag) {
+   private void saveStatistics(boolean flag) {
       PartyGamesStatistics partyGamesStatistics = this.game.getManager().getData(this.getUUID());
-      this.b(partyGamesStatistics.getMap());
+      this.saveProperties(partyGamesStatistics.getMap());
       if (flag) {
          this.game.getManager().updateTeamStats(this.getUUID(), this);
-      } else if (partyGamesStatistics.a()) {
-         this.game.getManager().getStorage().e().b(partyGamesStatistics);
+      } else if (partyGamesStatistics.isLoaded()) {
+         this.game.getManager().getStorage().getStatisticsRepository().saveStatistics(partyGamesStatistics);
       }
    }
 
    @Override
    public void leave() {
-      this.game.getGamers().b(this);
+      this.game.getGamers().remove(this);
       this.game.getStandings().remove(this);
       if (this.game.getPhase() == this.game.getPhaseLifecycle().getEnding()) {
          for (Npc npc : this.game.getPodiumNpcs()) {
@@ -101,17 +101,17 @@ public class PartyGamesGamer extends BaseGamer implements PartyGamesTeamMember {
       }
 
       if (this.game.getPhase() == this.game.getPhaseLifecycle().getPlaying()) {
-         this.game.getCurrentRound().getList2().remove(this);
-         if (!this.g()) {
-            this.getGamer().a(this);
+         this.game.getCurrentRound().getRoundStandings().remove(this);
+         if (!this.isActiveSpectator()) {
+            this.getGamer().awardSurvivalPoints(this);
             this.game.getPlayerTeams().put(this.player.getUniqueId(), new PartyGamesTeam(this));
-            this.game.getManager().getSessions().e().put(this.player.getUniqueId(), this.game.getMap().getId());
+            this.game.getManager().getSessions().getRejoinGames().put(this.player.getUniqueId(), this.game.getMap().getId());
          }
 
-         this.c(false);
+         this.saveStatistics(false);
          this.game.getBossBar().removePlayer(this.player);
       } else {
-         this.c(true);
+         this.saveStatistics(true);
       }
 
       super.leave();

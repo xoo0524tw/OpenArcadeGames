@@ -7,7 +7,7 @@ import ro.fr33styler.arcade.api.engine.party.Party;
 
 public class SessionRequest {
    private Party party;
-   private int b;
+   private int elapsedSeconds;
    private final Session session;
    private final SessionRequestType sessionRequestType;
    private final AbstractGameManager manager;
@@ -34,11 +34,11 @@ public class SessionRequest {
       this.party = party2;
    }
 
-   public int d() {
-      return this.b;
+   public int getElapsedSeconds() {
+      return this.elapsedSeconds;
    }
 
-   public void a(int index) {
-      this.b = index;
+   public void setElapsedSeconds(int index) {
+      this.elapsedSeconds = index;
    }
 }

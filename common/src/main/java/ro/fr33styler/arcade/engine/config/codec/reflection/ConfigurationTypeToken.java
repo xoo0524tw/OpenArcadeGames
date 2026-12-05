@@ -22,7 +22,7 @@ public class ConfigurationTypeToken implements TypeToken {
    }
 
    public Object deserialize(TypeContext typeContext, Object obj) {
-      Configuration configuration = (Configuration)ConfigurationReflection.a(typeContext.getField());
+      Configuration configuration = (Configuration)ConfigurationReflection.getOrCreateConfiguration(typeContext.getField());
       if (obj instanceof ConfigurationSection var4) {
          this.configManager.load(configuration, var4);
       }

@@ -16,18 +16,18 @@ public class FrozenFloorSetup extends PartyRoundSetup {
       super(defaultUser, partyGamesManager, partyGamesMap, setupTarget, "Frozen Floor");
    }
 
-   public FrozenFloorMap i() {
+   public FrozenFloorMap getRoundMap() {
       return this.map;
    }
 
    @Override
-   public SetupStep j() {
+   public SetupStep createInitialStep() {
       return new FrozenFloorSetPlayerSpawnStep(this);
    }
 
    @Override
-   public void f() {
-      this.map2.setPartyGamesFrozenFloor(this.map);
-      super.f();
+   public void finish() {
+      this.partyGamesMap.setPartyGamesFrozenFloor(this.map);
+      super.finish();
    }
 }

@@ -24,19 +24,19 @@ public class MinecartRacingAddLaneStep implements ChatSetupStep, RepeatableSetup
       this.minecartRacingSetup = minecartRacingSetup2;
    }
 
-   public void b() {
+   public void onUndo() {
       if (this.teamColor != null) {
-         this.minecartRacingSetup.i().getColorsData().remove(this.teamColor.name());
+         this.minecartRacingSetup.getRoundMap().getColorsData().remove(this.teamColor.name());
       }
    }
 
-   public void c() {
+   public void sendInstructions() {
       TextComponent textComponent = null;
       Player player = this.minecartRacingSetup.getUser().toPlayer();
       ArrayList<TextComponent> list = new ArrayList<>();
 
       for (PartyGamesTeamColor partyGamesTeamColor : PartyGamesTeamColor.values()) {
-         if (!this.minecartRacingSetup.i().getColorsData().containsKey(partyGamesTeamColor.name()) || this.teamColor == partyGamesTeamColor) {
+         if (!this.minecartRacingSetup.getRoundMap().getColorsData().containsKey(partyGamesTeamColor.name()) || this.teamColor == partyGamesTeamColor) {
             TextComponent textComponent2 = new TextComponent(partyGamesTeamColor.name());
             textComponent2.setColor(partyGamesTeamColor.getChatColor().asBungee());
             textComponent2.setClickEvent(new ClickEvent(Action.RUN_COMMAND, "/color " + partyGamesTeamColor.name()));
@@ -69,23 +69,23 @@ public class MinecartRacingAddLaneStep implements ChatSetupStep, RepeatableSetup
       }
    }
 
-   private void c(String text) {
+   private void selectLaneColor(String text) {
       PartyGamesTeamColor teamColor2 = PartyGamesTeamColor.valueOf(text);
-      if (this.minecartRacingSetup.i().getColorsData().containsKey(text) && this.teamColor != teamColor2) {
+      if (this.minecartRacingSetup.getRoundMap().getColorsData().containsKey(text) && this.teamColor != teamColor2) {
          this.minecartRacingSetup.getUser().sendMessage("§cThis color has been already set!");
       } else {
          MinecartRacingLane minecartRacingLane = new MinecartRacingLane();
          minecartRacingLane.setColor(this.teamColor = teamColor2);
-         this.minecartRacingSetup.i().getColorsData().put(teamColor2.name(), minecartRacingLane);
-         this.minecartRacingSetup.a(new MinecartRacingSetPlayerSpawnStep(minecartRacingLane, this.minecartRacingSetup));
+         this.minecartRacingSetup.getRoundMap().getColorsData().put(teamColor2.name(), minecartRacingLane);
+         this.minecartRacingSetup.advanceStep(new MinecartRacingSetPlayerSpawnStep(minecartRacingLane, this.minecartRacingSetup));
       }
    }
 
-   public boolean b(String text) {
+   public boolean onCommandInput(String text) {
       try {
          String[] texts = text.split(" ");
          if (texts.length == 2 && texts[0].equals("color")) {
-            this.c(texts[1]);
+            this.selectLaneColor(texts[1]);
          }
 
          return true;
@@ -94,17 +94,17 @@ public class MinecartRacingAddLaneStep implements ChatSetupStep, RepeatableSetup
       }
    }
 
-   public void a(String text) {
+   public void onChatInput(String text) {
       DefaultUser defaultUser = this.minecartRacingSetup.getUser();
 
       try {
-         this.c(text);
+         this.selectLaneColor(text);
       } catch (IllegalArgumentException ex) {
          defaultUser.sendMessage("§cInvalid color!");
          StringJoiner stringJoiner = new StringJoiner(", ");
 
          for (PartyGamesTeamColor partyGamesTeamColor : PartyGamesTeamColor.values()) {
-            if (!this.minecartRacingSetup.i().getColorsData().containsKey(partyGamesTeamColor.name())) {
+            if (!this.minecartRacingSetup.getRoundMap().getColorsData().containsKey(partyGamesTeamColor.name())) {
                stringJoiner.add(partyGamesTeamColor.name());
             }
          }

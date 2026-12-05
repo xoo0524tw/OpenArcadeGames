@@ -28,7 +28,7 @@ public class InternalPartyManager implements PartyManager {
    private BukkitTask task;
    private final List<InternalParty> list = new ArrayList<>();
    private final Map<UUID, InternalParty> map = new HashMap<>();
-   private final Listener d = new InternalPartyListener(this);
+   private final Listener listener = new InternalPartyListener(this);
    private final DefaultEngine engine;
    private final InternalPartySettings settings;
    private final Command command;
@@ -37,10 +37,10 @@ public class InternalPartyManager implements PartyManager {
       this.engine = engine2;
       this.settings = settings2;
       this.command = new DefaultCommand(engine2, "Party", settings2.getCommand(), settings2.getAliases());
-      this.c();
+      this.registerCommands();
    }
 
-   public EngineMessages a() {
+   public EngineMessages getMessages() {
       return this.engine.getMessages();
    }
 
@@ -48,7 +48,7 @@ public class InternalPartyManager implements PartyManager {
       return this.settings;
    }
 
-   public void c() {
+   public void registerCommands() {
       this.command.putExecutor(Path.of("accept"), new PartyAcceptCommand(this));
       this.command.putExecutor(Path.of("deny"), new PartyDenyCommand(this));
       this.command.putExecutor(Path.of("invite"), new PartyInviteCommand(this));
@@ -60,26 +60,26 @@ public class InternalPartyManager implements PartyManager {
    public void load() {
       VersionAdapters.get().registerCommand(this.engine.getPlugin(), this.engine.getPlatform(), this.command, this.engine.getSettings().isUseBrigadierCommands());
 
-      this.engine.getAddonManager().registerListener(this.d);
-      this.task = Bukkit.getScheduler().runTaskTimer(this.engine.getPlugin(), this::d, 0L, 20L);
+      this.engine.getAddonManager().registerListener(this.listener);
+      this.task = Bukkit.getScheduler().runTaskTimer(this.engine.getPlugin(), this::onTick, 0L, 20L);
    }
 
    public void unload() {
       this.task.cancel();
-      this.engine.getAddonManager().unregisterListener(this.d);
+      this.engine.getAddonManager().unregisterListener(this.listener);
       VersionAdapters.get().unregisterCommand(this.engine.getPlatform(), this.command, this.engine.getSettings().isUseBrigadierCommands());
    }
 
-   private void d() {
+   private void onTick() {
       this.list.removeIf(internalParty -> {
-         internalParty.e();
+         internalParty.tickInvitations();
          if (Bukkit.getPlayer(internalParty.getLeader()) != null) {
-            internalParty.a(this.settings.getPurgeOfflinePartiesInSeconds());
-         } else if (internalParty.a() > 0) {
-            internalParty.a(internalParty.a() - 1);
+            internalParty.setOfflinePurgeTimer(this.settings.getPurgeOfflinePartiesInSeconds());
+         } else if (internalParty.getOfflinePurgeTimer() > 0) {
+            internalParty.setOfflinePurgeTimer(internalParty.getOfflinePurgeTimer() - 1);
          }
 
-         boolean flag = internalParty.a() == 0 || internalParty.getMembers().isEmpty() && internalParty.getList().isEmpty();
+         boolean flag = internalParty.getOfflinePurgeTimer() == 0 || internalParty.getMembers().isEmpty() && internalParty.getList().isEmpty();
          if (flag) {
             internalParty.forEach(this.map::remove);
          }
@@ -92,7 +92,7 @@ public class InternalPartyManager implements PartyManager {
       return this.map.get(uuid);
    }
 
-   public void a(UUID uuid, String text, InternalParty internalParty) {
+   public void registerMember(UUID uuid, String text, InternalParty internalParty) {
       this.map.put(uuid, internalParty);
       internalParty.getMap().put(uuid, text);
       if (uuid.equals(internalParty.getLeader())) {
@@ -100,7 +100,7 @@ public class InternalPartyManager implements PartyManager {
       }
    }
 
-   public void b(UUID uuid) {
+   public void removeMember(UUID uuid) {
       InternalParty internalParty = this.map.remove(uuid);
       if (internalParty != null) {
          internalParty.getMap().remove(uuid);

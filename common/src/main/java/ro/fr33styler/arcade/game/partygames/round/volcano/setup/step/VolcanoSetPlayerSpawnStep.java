@@ -16,19 +16,19 @@ public class VolcanoSetPlayerSpawnStep implements ClickSetupStep {
         this.volcanoSetup = volcanoSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.volcanoSetup.getUser();
         defaultUser.sendMessage("§e  Click the green dye to set where the players");
         defaultUser.sendMessage("§e  are teleported to on game start.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.volcanoSetup.getUser().toPlayer();
-        this.volcanoSetup.getHotbar().a(0, () -> {
+        this.volcanoSetup.getHotbar().setSlot(0, () -> {
             Location location = player.getLocation();
-            if (this.volcanoSetup.i().getPlayZone().a(location)) {
-                this.volcanoSetup.i().setSpawn(location);
-                this.volcanoSetup.a(new VolcanoSetFloorZoneStep(this.volcanoSetup));
+            if (this.volcanoSetup.getRoundMap().getPlayZone().contains(location)) {
+                this.volcanoSetup.getRoundMap().setSpawn(location);
+                this.volcanoSetup.advanceStep(new VolcanoSetFloorZoneStep(this.volcanoSetup));
             } else {
                 player.sendMessage("§cMust be inside the Play Zone!");
             }

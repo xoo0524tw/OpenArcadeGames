@@ -40,20 +40,20 @@ public class PartyAcceptCommand implements CommandExecutor {
             Player player2 = (Player)sender;
 
             for (PartyInvitation partyInvitation : internalParty.getList()) {
-               if (partyInvitation.a().equals(player2.getUniqueId())) {
+               if (partyInvitation.getTarget().equals(player2.getUniqueId())) {
                   internalParty.getList().remove(partyInvitation);
                   internalParty.getMembers().add(player2.getUniqueId());
-                  this.manager.a(player2.getUniqueId(), player2.getName(), internalParty);
-                  sender.sendMessage(this.manager.a().getPartyInvitationAccepted());
-                  Context context = Contexts.a((VariableProvider) text2 -> text2.equals("player") ? player2.getName() : null);
-                  internalParty.forEachOnline(player3 -> player3.sendMessage(this.manager.a().getPartyInvitationAcceptedByPlayer().a(context)));
+                  this.manager.registerMember(player2.getUniqueId(), player2.getName(), internalParty);
+                  sender.sendMessage(this.manager.getMessages().getPartyInvitationAccepted());
+                  Context context = Contexts.ofVariables((VariableProvider) text2 -> text2.equals("player") ? player2.getName() : null);
+                  internalParty.forEachOnline(player3 -> player3.sendMessage(this.manager.getMessages().getPartyInvitationAcceptedByPlayer().render(context)));
                   return;
                }
             }
 
-            sender.sendMessage(this.manager.a().getPartyInvitationNotFound());
+            sender.sendMessage(this.manager.getMessages().getPartyInvitationNotFound());
          } else {
-            sender.sendMessage(this.manager.a().getPartyNotAvailable());
+            sender.sendMessage(this.manager.getMessages().getPartyNotAvailable());
          }
       }
    }

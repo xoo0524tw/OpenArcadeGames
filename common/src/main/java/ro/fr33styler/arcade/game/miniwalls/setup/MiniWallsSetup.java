@@ -13,24 +13,24 @@ import org.bukkit.World;
 
 public class MiniWallsSetup extends ArenaSetup {
    private final MiniWallsMap map;
-   private final MiniWallsManager d;
+   private final MiniWallsManager manager;
    private final SetupTarget setupTarget;
 
    public MiniWallsSetup(DefaultUser defaultUser, MiniWallsMap map2, MiniWallsManager miniWallsManager, SetupTarget setupTarget2) {
       super(defaultUser, miniWallsManager.getName());
-      this.d = miniWallsManager;
+      this.manager = miniWallsManager;
       this.map = map2;
       this.setupTarget = setupTarget2;
       this.setupStep = new MiniWallsSetArenaNameStep(this);
    }
 
-   public MiniWallsMap getMap17() {
+   public MiniWallsMap getMap() {
       return this.map;
    }
 
    @Override
-   public void f() {
-      super.f();
+   public void finish() {
+      super.finish();
       if (this.setupTarget == SetupTarget.TEMPLATE) {
          World world = this.map.getLobby().getWorld();
          if (world == null) {
@@ -38,11 +38,11 @@ public class MiniWallsSetup extends ArenaSetup {
          }
 
          GameTemplate gameTemplate = new GameTemplate(this.map.getId(), this.map);
-         this.d.getSessions().b(gameTemplate);
-         this.d.getWorldProvider().a(gameTemplate);
+         this.manager.getSessions().registerTemplate(gameTemplate);
+         this.manager.getWorldProvider().saveTemplate(gameTemplate);
       } else if (this.setupTarget == SetupTarget.MAP) {
-         this.d.getSessions().registerGame(new MiniWallsGame(this.d, this.map));
-         this.d.getStorage().getStorage().a(this.map);
+         this.manager.getSessions().registerGame(new MiniWallsGame(this.manager, this.map));
+         this.manager.getStorage().getStorage().save(this.map);
       }
    }
 }

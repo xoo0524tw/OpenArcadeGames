@@ -9,41 +9,41 @@ import ro.fr33styler.arcade.game.tnttag.map.TNTTagMap;
 import org.bukkit.World;
 
 public class TNTTagSessions extends BaseSessions<TNTTagGame, TNTTagMap> {
-   private final TNTTagManager a;
+   private final TNTTagManager manager;
 
    public TNTTagSessions(TNTTagManager tNTTagManager) {
       super(tNTTagManager);
-      this.a = tNTTagManager;
+      this.manager = tNTTagManager;
    }
 
    public TNTTagManager getManager() {
-      return this.a;
+      return this.manager;
    }
 
    @Override
-   public void a() {
-      this.a.getStorage().getStorage().a(tNTTagMap -> this.registerGame(new TNTTagGame(this.a, tNTTagMap)));
-      this.a.getStorage().getStorage5().a(this::b);
+   public void load() {
+      this.manager.getStorage().getStorage().loadAll(tNTTagMap -> this.registerGame(new TNTTagGame(this.manager, tNTTagMap)));
+      this.manager.getStorage().getTemplateStorage().loadAll(this::registerTemplate);
    }
 
-   protected TNTTagMap h(String text) {
+   protected TNTTagMap createMap(String text) {
       TNTTagMap tNTTagMap = new TNTTagMap();
       tNTTagMap.setId(text);
       return tNTTagMap;
    }
 
-   protected TNTTagGame a(TNTTagMap tNTTagMap) {
-      return new TNTTagGame(this.a, tNTTagMap);
+   protected TNTTagGame createGame(TNTTagMap tNTTagMap) {
+      return new TNTTagGame(this.manager, tNTTagMap);
    }
 
    public TNTTagSession createSession(TNTTagGame tNTTagGame) {
       return tNTTagGame == null ? null : new TNTTagSession(tNTTagGame);
    }
 
-   protected void a(TNTTagMap tNTTagMap, World world, TNTTagMap tNTTagMap2) {
-      super.a(tNTTagMap, world, tNTTagMap2);
-      tNTTagMap2.setSpawn(Locations.a(world, tNTTagMap.getSpawn()));
-      tNTTagMap2.setPlayZone(tNTTagMap.getPlayZone().a(world));
-      tNTTagMap2.setSpectator(Locations.a(world, tNTTagMap.getSpectator()));
+   protected void copyMap(TNTTagMap tNTTagMap, World world, TNTTagMap tNTTagMap2) {
+      super.copyMap(tNTTagMap, world, tNTTagMap2);
+      tNTTagMap2.setSpawn(Locations.withWorld(world, tNTTagMap.getSpawn()));
+      tNTTagMap2.setPlayZone(tNTTagMap.getPlayZone().withWorld(world));
+      tNTTagMap2.setSpectator(Locations.withWorld(world, tNTTagMap.getSpectator()));
    }
 }

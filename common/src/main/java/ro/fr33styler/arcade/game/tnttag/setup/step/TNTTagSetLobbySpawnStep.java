@@ -15,17 +15,17 @@ public class TNTTagSetLobbySpawnStep implements ClickSetupStep {
         this.tNTTagSetup = tNTTagSetup2;
     }
 
-    public void c() {
+    public void sendInstructions() {
         DefaultUser defaultUser = this.tNTTagSetup.getUser();
         defaultUser.sendMessage("§e  Please click the green dye to set where the");
         defaultUser.sendMessage("§e  players spawn in the lobby.");
     }
 
-    public void a() {
+    public void configureHotbar() {
         Player player = this.tNTTagSetup.getUser().toPlayer();
-        this.tNTTagSetup.getHotbar().a(0, () -> {
-            this.tNTTagSetup.getMap42().setLobby(player.getLocation());
-            this.tNTTagSetup.a(new TNTTagSetLobbyRemovalRegionStep(this.tNTTagSetup));
+        this.tNTTagSetup.getHotbar().setSlot(0, () -> {
+            this.tNTTagSetup.getMap().setLobby(player.getLocation());
+            this.tNTTagSetup.advanceStep(new TNTTagSetLobbyRemovalRegionStep(this.tNTTagSetup));
         }, new ItemBuilder(ArcadeMaterial.LIME_DYE).setDisplayName("§a§lSet lobby").build());
     }
 }

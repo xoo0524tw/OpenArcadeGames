@@ -13,16 +13,16 @@ public class JungleJumpRound extends ParkourRound {
    }
 
    @Override
-   public String a() {
+   public String getRoundName() {
       return this.game.getMessages().getJungleJumpName();
    }
 
-   public JungleJumpMap b() {
+   public JungleJumpMap getRoundMap() {
       return this.game.getMap().getPartyGamesJungleJump();
    }
 
    @Override
-   public List<Text> l() {
+   public List<Text> getStartMessages() {
       return this.game.getMessages().getJungleJumpStart();
    }
 }
